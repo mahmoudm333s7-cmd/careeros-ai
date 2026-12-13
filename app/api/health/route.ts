@@ -15,7 +15,7 @@ export async function GET() {
       ai: {
         configured: Boolean(apiKey) || stub,
         mode: stub ? "stub" : apiKey ? "gemini" : "unconfigured",
-        model: stub ? null : process.env.GEMINI_MODEL?.trim() || "gemini-2.5-flash",
+        model: stub ? null : process.env.GEMINI_MODEL?.trim() || "gemini-flash-lite-latest",
       },
       data: {
         roles: ROLES.length,

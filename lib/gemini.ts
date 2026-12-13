@@ -41,8 +41,19 @@ export interface AIInput {
 }
 
 const API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
-const DEFAULT_MODEL = "gemini-2.5-flash";
-const FALLBACK_MODELS = ["gemini-2.5-flash", "gemini-2.0-flash"];
+/**
+ * Google retires model names for new API keys: gemini-2.5-flash returns 404
+ * "no longer available to new users" as of December 2026, so this uses the
+ * -latest aliases, which follow whatever Google currently serves.
+ *
+ * It is the lite tier on purpose. Measured on 2026-12-13 with this exact prompt:
+ * gemini-flash-lite-latest answered in 2.5s, gemini-flash-latest in 82s, which
+ * would blow the 60s serverless limit. A CV review does not need the bigger
+ * model; the rewrite and keyword validation in this file is what keeps the
+ * output honest, not the model tier.
+ */
+const DEFAULT_MODEL = "gemini-flash-lite-latest";
+const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"];
 
 const RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -131,10 +142,10 @@ function buildUserPrompt(input: AIInput): string {
     `- contact: email ${facts.hasEmail ? "yes" : "no"}, phone ${facts.hasPhone ? "yes" : "no"}, LinkedIn ${facts.hasLinkedIn ? "yes" : "no"}, GitHub ${facts.hasGitHub ? "yes" : "no"}`,
     "",
     "JOB DESCRIPTION:",
-    truncate(input.jobText, 6000),
+    truncate(input.jobText, 5000),
     "",
     "CV TEXT (the whole document, as extracted):",
-    truncate(input.cvText, 14000),
+    truncate(input.cvText, 12000),
     "",
     "Produce:",
     "- summary: two sentences on how this CV reads against this job.",
@@ -270,7 +281,7 @@ async function callModel(model: string, input: AIInput, signal: AbortSignal): Pr
         generationConfig: {
           temperature: 0.35,
           topP: 0.9,
-          maxOutputTokens: 4096,
+          maxOutputTokens: 2048,
           responseMimeType: "application/json",
           responseSchema: RESPONSE_SCHEMA,
         },
@@ -384,7 +395,7 @@ export async function analyseWithGemini(input: AIInput): Promise<AIAnalysis> {
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
-        const { text } = await callModel(model, input, AbortSignal.timeout(50_000));
+        const { text } = await callModel(model, input, AbortSignal.timeout(45_000));
         const parsed = parseAIResponse(text, input);
         return { ...parsed, model };
       } catch (error) {

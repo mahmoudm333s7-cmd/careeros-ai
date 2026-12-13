@@ -92,7 +92,7 @@ Environment:
 | Variable | Purpose |
 | --- | --- |
 | `GEMINI_API_KEY` | Google AI Studio key. Without it the app refuses to analyse and says so on screen. |
-| `GEMINI_MODEL` | Optional, defaults to `gemini-2.5-flash`, falls back to `gemini-2.0-flash`. |
+| `GEMINI_MODEL` | Optional. Defaults to `gemini-flash-lite-latest`, falling back to `gemini-3.1-flash-lite` then `gemini-flash-latest`. Measured 2026-12-13 on this exact prompt: lite answered in 2.5s, full flash in 82s, which exceeds the 60s serverless limit. Pinned names get retired: `gemini-2.5-flash` already returns 404 "no longer available to new users". |
 | `GEMINI_MODE=stub` | Development only. Runs the pipeline with a locally generated, clearly badged STUB analysis so the UI can be built without a key. Never set this in production. |
 
 ### Why the stub exists
