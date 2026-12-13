@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { analyseWithGemini, AIError } from "@/lib/gemini";
 import { scoreLocally } from "@/lib/score";
 import { redactCV, describeRedaction } from "@/lib/redact";
-import { COOKIE_NAME, evaluate, ipCheck, readCookie } from "@/lib/ratelimit";
+import { COOKIE_NAME, DAILY_LIMIT, evaluate, ipCheck, readCookie } from "@/lib/ratelimit";
 import { roleById } from "@/lib/benchmark";
 import type { ApiError } from "@/lib/types";
 
@@ -27,8 +27,13 @@ function clientIp(request: NextRequest): string {
 /**
  * Step two: the part that needs a model. The CV is redacted here, on the server,
  * so identifying details never leave our infrastructure no matter what the
- * browser sends. Nothing is stored. If this call fails, the score the browser
- * already computed is untouched.
+ * browser sends. Nothing is stored. If the model fails, the deterministic score
+ * the browser already computed is untouched and this stream says so.
+ *
+ * Every check that can refuse the request happens before the stream opens, so a
+ * client still gets a normal HTTP status and a JSON body for those. Once the
+ * stream is open it carries stage events and exactly one terminal event, and
+ * never any CV text.
  */
 export async function POST(request: NextRequest) {
   const now = Date.now();
@@ -37,7 +42,7 @@ export async function POST(request: NextRequest) {
   const ipState = ipCheck(ip, now);
   const verdict = evaluate(ipState.count, cookieState.count, ipState.resetAt);
   if (!verdict.allowed) {
-    return fail("rate_limited", "You've used today's 3 analyses. Try again tomorrow.", 429);
+    return fail("rate_limited", `You've used today's ${DAILY_LIMIT} analyses. Try again tomorrow.`, 429);
   }
 
   let body: {
@@ -74,67 +79,92 @@ export async function POST(request: NextRequest) {
       "Your score and keyword analysis do not depend on it.",
     );
   }
-  if (stubMode) {
-    const { report } = redactCV(cvText);
-    return NextResponse.json({
-      ok: true as const,
-      summary: "STUB REVIEW. No model was called: this deployment is running with GEMINI_MODE=stub.",
-      strengths: [],
-      gaps: [],
-      rewrites: [],
-      keywordSuggestions: [],
-      droppedForHallucination: 0,
-      model: null,
-      stub: true,
-      redaction: report,
-      redactionNote: describeRedaction(report),
-    });
-  }
 
   const { text: redacted, report } = redactCV(cvText);
   const local = scoreLocally({ cvText, jobTitle, jobText, roleId });
+  const encoder = new TextEncoder();
 
-  try {
-    const ai = await analyseWithGemini({
-      apiKey,
-      model: process.env.GEMINI_MODEL,
-      jobTitle,
-      jobText,
-      cvText: redacted,
-      facts: local.facts,
-      benchmark: local.benchmark,
-      keywords: local.keywords,
-    });
+  const stream = new ReadableStream<Uint8Array>({
+    async start(controller) {
+      let closed = false;
+      const send = (event: unknown) => {
+        if (closed) return;
+        controller.enqueue(encoder.encode(`${JSON.stringify(event)}\n`));
+      };
 
-    return NextResponse.json(
-      {
-        ok: true as const,
-        summary: ai.summary,
-        strengths: ai.strengths,
-        gaps: ai.gaps,
-        rewrites: ai.rewrites,
-        keywordSuggestions: ai.keywordSuggestions,
-        droppedForHallucination: ai.droppedRewrites,
-        model: ai.model,
-        stub: false,
-        redaction: report,
-        redactionNote: describeRedaction(report),
-      },
-      { headers: { "cache-control": "no-store" } },
-    );
-  } catch (error) {
-    if (error instanceof AIError) {
-      const status = error.code === "auth" || error.code === "not_configured" ? 503 : 502;
-      return fail(
-        `ai_${error.code}`,
-        error.message,
-        status,
-        "Your score above is complete; only the written review is missing.",
-      );
-    }
-    console.error("explain failed", error instanceof Error ? error.message : error);
-    return fail("internal", "The written review failed. Your score is unaffected.", 500);
-  }
+      send({ type: "stage", id: "review", label: "Reviewing with AI" });
+
+      try {
+        if (stubMode) {
+          send({
+            type: "ai",
+            payload: {
+              ok: true,
+              summary: "STUB REVIEW. No model was called: this deployment is running with GEMINI_MODE=stub.",
+              strengths: [],
+              gaps: [],
+              rewrites: [],
+              keywordSuggestions: [],
+              droppedForHallucination: 0,
+              model: null,
+              stub: true,
+              redaction: report,
+              redactionNote: describeRedaction(report),
+            },
+          });
+        } else {
+          const ai = await analyseWithGemini({
+            apiKey,
+            model: process.env.GEMINI_MODEL,
+            jobTitle,
+            jobText,
+            cvText: redacted,
+            facts: local.facts,
+            benchmark: local.benchmark,
+            keywords: local.keywords,
+          });
+          send({
+            type: "ai",
+            payload: {
+              ok: true,
+              summary: ai.summary,
+              strengths: ai.strengths,
+              gaps: ai.gaps,
+              rewrites: ai.rewrites,
+              keywordSuggestions: ai.keywordSuggestions,
+              droppedForHallucination: ai.droppedRewrites,
+              model: ai.model,
+              stub: false,
+              redaction: report,
+              redactionNote: describeRedaction(report),
+            },
+          });
+        }
+      } catch (error) {
+        const message =
+          error instanceof AIError
+            ? error.message
+            : "The written review failed. Your score is unaffected.";
+        if (!(error instanceof AIError)) {
+          console.error("explain failed", error instanceof Error ? error.message : error);
+        }
+        send({ type: "ai_unavailable", message });
+      } finally {
+        send({ type: "done" });
+        closed = true;
+        controller.close();
+      }
+    },
+  });
+
+  return new Response(stream, {
+    status: 200,
+    headers: {
+      "content-type": "application/x-ndjson; charset=utf-8",
+      "cache-control": "no-store, no-transform",
+      "x-accel-buffering": "no",
+    },
+  });
 }
 
 export async function GET() {

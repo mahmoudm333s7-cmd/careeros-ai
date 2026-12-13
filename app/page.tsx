@@ -1,4 +1,7 @@
 import Nav from "@/components/Nav";
+import Reveal from "@/components/Reveal";
+import SampleReportTrigger from "@/components/SampleReportTrigger";
+import Story from "@/components/Story";
 import SamplePaper from "@/components/SamplePaper";
 import ScoringBar from "@/components/ScoringBar";
 import Tool from "@/components/Tool";
@@ -17,16 +20,17 @@ export default function Home() {
         <section className="hero">
           <div className="wrap hero-grid">
             <div className="hero-copy">
+              <p className="hero-eyebrow">Free ATS-style CV check</p>
               <h1>Find out why your CV gets filtered before a person reads it.</h1>
               <p>
                 Upload your CV and the job you want. CareerOS reads both, highlights the lines that lose interviews,
                 and shows the skills the posting asks for that your CV never mentions.
               </p>
               <div className="hero-actions">
-                <a className="btn btn-primary" href="#tool">Analyse my CV</a>
-                <a className="btn-link" href="#sample">See a sample report</a>
+                <a className="btn btn-primary" href="#tool">Analyse my CV for free</a>
+                <SampleReportTrigger />
               </div>
-              <p className="hero-note">Free, no account needed.</p>
+              <p className="hero-note">No account · Free to try · Your report stays in this browser tab</p>
             </div>
             <SamplePaper />
           </div>
@@ -37,41 +41,15 @@ export default function Home() {
         </section>
 
         <section className="section" id="how">
-          <div className="wrap">
+          <Reveal className="wrap">
             <h2>How it works</h2>
             <p className="lede">Three things happen, in this order. Two are measurements, one is judgement.</p>
-            <div className="steps-row">
-              <div className="step-card">
-                <span className="n">1</span>
-                <h3>Read</h3>
-                <p>
-                  PDF text is pulled out page by page, Word files through their own document format, TXT decoded as
-                  text. A scanned PDF is refused with a message saying so instead of being analysed as noise.
-                </p>
-              </div>
-              <div className="step-card">
-                <span className="n">2</span>
-                <h3>Count</h3>
-                <p>
-                  Sections, contact details, dates, bullets, how many carry a number, how many open with a real verb,
-                  word count, density, and the skills this posting asks for. All in code, so the same CV always scores
-                  the same.
-                </p>
-              </div>
-              <div className="step-card">
-                <span className="n">3</span>
-                <h3>Judge</h3>
-                <p>
-                  Gemini reads the redacted text and writes the strengths, the gaps and the line rewrites, each with a
-                  confidence. Every rewrite is checked against your real text and dropped if the line is not there.
-                </p>
-              </div>
-            </div>
-          </div>
+            <Story />
+          </Reveal>
         </section>
 
         <section className="section" id="scoring">
-          <div className="wrap">
+          <Reveal className="wrap">
             <h2>How the score is built</h2>
             <p className="lede">Five subscores, each weighted. Pick one to see what it measures.</p>
             <ScoringBar />
@@ -79,11 +57,11 @@ export default function Home() {
               {ROLES.length} role benchmarks, last reviewed {BENCHMARK_REVIEWED}. They list requirements that recur in
               public job postings; they never contain anyone&apos;s CV.
             </p>
-          </div>
+          </Reveal>
         </section>
 
         <section className="section" id="limits">
-          <div className="wrap">
+          <Reveal className="wrap">
             <h2>Limits</h2>
             <p className="lede">Worth knowing before you trust a number on a screen.</p>
             <div className="two-col">
@@ -111,11 +89,11 @@ export default function Home() {
                 </ul>
               </div>
             </div>
-          </div>
+          </Reveal>
         </section>
 
         <section className="section" id="privacy">
-          <div className="wrap">
+          <Reveal className="wrap">
             <h2>Privacy</h2>
             <div className="flow" aria-label="What happens to your CV">
               <span className="flow-node">Your browser</span>
@@ -162,7 +140,7 @@ export default function Home() {
               {COURSES.length} courses in the recommendations, each with a real provider link, checked when the list was
               last reviewed.
             </p>
-          </div>
+          </Reveal>
         </section>
       </main>
 

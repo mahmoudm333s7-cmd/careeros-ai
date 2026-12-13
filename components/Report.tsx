@@ -7,6 +7,9 @@ import type { LocalScore } from "@/lib/score";
 import type { AIExplanation } from "@/lib/types";
 import { isBulletLine, isQuantified, normaliseForMatch, startsWithActionVerb, stripBulletMarker } from "@/lib/text";
 import { suggestLine } from "@/lib/suggest";
+import { hasPlaceholder, splitPlaceholders } from "@/lib/placeholders";
+import { categoriseLine, whyFor } from "@/lib/why";
+import Disclosure from "./Disclosure";
 
 type Tab = "fixes" | "keywords" | "courses";
 
@@ -21,6 +24,19 @@ interface Props {
   rateLimit: { limit: number; remaining: number; resetAt: string } | null;
   jobTitle: string;
   onReset: () => void;
+  sample?: boolean;
+}
+
+/**
+ * One line of interpretation, chosen in code from five bands. No model, no
+ * invented certainty: each band says what the number does and does not mean.
+ */
+function bandLine(score: number): string {
+  if (score < 40) return "Large parts of this CV are hard for a parser to read. Start with the weak lines below.";
+  if (score < 60) return "Several basics are missing. The fixes below are the shortest path to a higher score.";
+  if (score < 75) return "Strong foundation, but several role-specific keywords are missing.";
+  if (score < 90) return "Close to ready. What is left is detail work on the lines below.";
+  return "This reads well to a parser. Check the posting's own words before you send it.";
 }
 
 function toneFor(score: number): "good" | "warn" | "bad" {
@@ -45,7 +61,46 @@ function classify(line: string): "good" | "warn" | "bad" | null {
   return "bad";
 }
 
-function ScoreCircle({ score }: { score: number }) {
+function WithPlaceholders({ text }: { text: string }) {
+  return (
+    <>
+      {splitPlaceholders(text).map((segment, index) =>
+        segment.placeholder ? (
+          <mark className="ph" key={index}>
+            {segment.text}
+          </mark>
+        ) : (
+          <span key={index}>{segment.text}</span>
+        ),
+      )}
+    </>
+  );
+}
+
+function ScoreCircle({ score, animate = true }: { score: number; animate?: boolean }) {
+  const [display, setDisplay] = useState(animate ? 0 : score);
+
+  useEffect(() => {
+    if (!animate) {
+      setDisplay(score);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(score);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const duration = 900;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      setDisplay(Math.round(score * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [score, animate]);
+
   const tone = toneFor(score);
   const radius = 70;
   const circumference = 2 * Math.PI * radius;
@@ -64,12 +119,12 @@ function ScoreCircle({ score }: { score: number }) {
             strokeWidth="10"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - Math.max(0, Math.min(100, score)) / 100)}
+            strokeDashoffset={circumference * (1 - Math.max(0, Math.min(100, display)) / 100)}
             style={{ transition: "stroke-dashoffset 240ms var(--ease), stroke 240ms var(--ease)" }}
           />
         </svg>
-        <div className="score-inner">
-          <span className="score-value">{score}</span>
+        <div className="score-inner" aria-hidden="true">
+          <span className="score-value">{display}</span>
           <span className="score-of">out of 100</span>
         </div>
       </div>
@@ -92,6 +147,7 @@ export default function Report({
   rateLimit,
   jobTitle,
   onReset,
+  sample = false,
 }: Props) {
   const [tab, setTab] = useState<Tab>("fixes");
   const [openBar, setOpenBar] = useState<string | null>(null);
@@ -241,14 +297,20 @@ export default function Report({
         }}
       />
       <p className="small muted">The score and bars update as you type. No model is called for this.</p>
+      <p className="small why-note">
+        <strong>Why this matters.</strong> {whyFor(categoriseLine(selectedText))}
+      </p>
       {selectedRewrite ? (
         <>
           <div className="beforeafter">
             <div className="ba ba-after">
               <span className="ba-tag">AI suggestion</span>
-              {selectedRewrite.after}
+              <WithPlaceholders text={selectedRewrite.after} />
             </div>
           </div>
+          {hasPlaceholder(selectedRewrite.after) ? (
+            <p className="small ph-note">Add your real number where the bracket is. Nothing here was invented for you.</p>
+          ) : null}
           <div className="meta-row">
             <span>{selectedRewrite.why}</span>
             <span className="conf">confidence {selectedRewrite.confidence.toFixed(2)}</span>
@@ -262,9 +324,12 @@ export default function Report({
           <div className="beforeafter">
             <div className="ba ba-after">
               <span className="ba-tag">Rule-based suggestion</span>
-              {selectedSuggestion.after}
+              <WithPlaceholders text={selectedSuggestion.after} />
             </div>
           </div>
+          {hasPlaceholder(selectedSuggestion.after) ? (
+            <p className="small ph-note">Add your real number where the bracket is. Nothing here was invented for you.</p>
+          ) : null}
           <div className="meta-row">
             <span className="label label-counted">Counted</span>
             <span>{selectedSuggestion.why}</span>
@@ -284,8 +349,15 @@ export default function Report({
   );
 
   return (
-    <section className="report" aria-live="polite">
-      <div className="report-top">
+    <section className="report" aria-labelledby={sample ? "sample-report-title" : "report-title"}>
+      {sample ? (
+        <p className="report-banner">Sample report - fictional CV</p>
+      ) : null}
+      <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
+        {sample ? "Sample report" : "Your report"}
+      </h2>
+      <div className="report-top report-card" style={{ ["--i" as string]: 0 }}>
+        <span className="card-label">A · Score overview</span>
         <div>
           <ScoreCircle score={local.scores.overall} />
           <p className="small muted" style={{ marginTop: 12, maxWidth: 200 }}>
@@ -300,6 +372,15 @@ export default function Report({
           <p className="small muted" style={{ marginTop: 6 }}>
             {jobTitle || "Untitled role"} · {meta.fileName} ({meta.kind.toUpperCase()}
             {meta.pages ? `, ${meta.pages} page${meta.pages === 1 ? "" : "s"}` : ""})
+          </p>
+          <p className="report-read">{bandLine(local.scores.overall)}</p>
+          <p className="small muted num report-counts">
+            {local.facts.quantifiedBullets} quantified bullets · {local.keywords.missing.length} missing keywords ·{" "}
+            {ai ? ai.rewrites.length : 0} rewrites
+          </p>
+          <p className="small muted">
+            This measures what a parser and a fast reader see, not whether a human will hire you.{" "}
+            <a href="#limits">What that means</a>
           </p>
           <div className="bars" style={{ marginTop: 16 }}>
             {local.scores.subscores.map((sub) => {
@@ -360,6 +441,7 @@ export default function Report({
         {tab === "fixes" && (
           <div className="tab-panel">
             <div>
+              <span className="card-label">D · Lines that weaken your CV</span>
               <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
                 <h3>Your CV, line by line</h3>
                 <span className="label label-counted">Counted</span>
@@ -396,6 +478,7 @@ export default function Report({
             </div>
 
             <div>
+              <span className="card-label">E · Suggested rewrites</span>
               <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
                 <h3>The written review</h3>
                 <span className="label label-ai">AI</span>
@@ -405,8 +488,11 @@ export default function Report({
                 <div className="alert alert-warn" role="status">
                   <span className="icon" aria-hidden="true">!</span>
                   <span>
-                    <strong>The written review is unavailable.</strong>
-                    <span className="small">{aiError} Your score and keyword analysis above are complete.</span>
+                    <strong>AI review unavailable right now.</strong>
+                    <span className="small">
+                      Everything measured on this page, the score, the subscores, the keywords and the courses, was
+                      computed without it and is complete. {aiError}
+                    </span>
                   </span>
                 </div>
               )}
@@ -433,7 +519,7 @@ export default function Report({
                               <h4>{gap.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{gap.confidence.toFixed(2)}</span>
                             </div>
-                            <p>{gap.detail}</p>
+                            <Disclosure label="Read the full explanation">{gap.detail}</Disclosure>
                             <p className="small" style={{ marginTop: 4 }}>Why: {gap.reason}</p>
                             {gap.fix ? (
                               <p className="small" style={{ marginTop: 8, color: "var(--text)" }}>
@@ -447,6 +533,7 @@ export default function Report({
                   )}
                   {ai.strengths.length > 0 && (
                     <>
+                      <span className="card-label">B · What is working</span>
                       <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Already strong</h4>
                       <div style={{ marginTop: 8 }}>
                         {ai.strengths.map((strength, index) => (
@@ -455,7 +542,7 @@ export default function Report({
                               <h4>{strength.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{strength.confidence.toFixed(2)}</span>
                             </div>
-                            <p>{strength.detail}</p>
+                            <Disclosure label="Read the full explanation">{strength.detail}</Disclosure>
                           </div>
                         ))}
                       </div>
@@ -469,6 +556,7 @@ export default function Report({
 
         {tab === "keywords" && (
           <div>
+            <span className="card-label">C · What is missing</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
               <h3>Skills this role needs that your CV does not show</h3>
               <span className="label label-counted">Counted</span>
@@ -476,6 +564,9 @@ export default function Report({
             <p className="small muted" style={{ marginBottom: 16 }}>
               {local.keywords.missing.length} of {allHits.length} tracked skills are absent from your text. Grouped by how
               much each one matters for {local.benchmark.roleTitle}.
+            </p>
+            <p className="small why-note" style={{ marginBottom: 16 }}>
+              <strong>Why this matters.</strong> {whyFor("missingKeyword")}
             </p>
             {groups.map((group) => {
               const missing = allHits.filter((hit) => hit.weight === group.weight && !hit.inCV);
@@ -564,6 +655,7 @@ export default function Report({
 
         {tab === "courses" && (
           <div>
+            <span className="card-label">F · Recommended learning</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
               <h3>Courses that close these gaps</h3>
               <span className="label label-counted">Counted</span>
@@ -596,7 +688,7 @@ export default function Report({
         <span className="small muted">This report disappears when you close the tab.</span>
         {rateLimit && <span className="small muted num">{rateLimit.remaining} of {rateLimit.limit} left today</span>}
         <button type="button" className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }} onClick={onReset}>
-          Analyse another CV
+          Start another analysis
         </button>
       </div>
 
