@@ -777,3 +777,8 @@ mark.ph {
 }
 .score-bar .score-seg:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
 .score-bar .score-seg:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }
+
+/* The card label is a grid item too, so it must span the report's two columns
+   instead of taking the first cell and pushing the score into the second. */
+.report-top > .card-label { grid-column: 1 / -1; }
+.report { scroll-margin-top: calc(var(--header-h) + 16px); }
