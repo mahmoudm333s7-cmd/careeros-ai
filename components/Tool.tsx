@@ -411,6 +411,7 @@ export default function Tool() {
 
   return (
     <div id="tool" ref={reportRef}>
+      <h2 className="sr-only">Analyse your CV</h2>
       <ol className="steps-inline" aria-label="Analysis steps">
         {[
           { n: "01", label: "Upload", state: step1 },
