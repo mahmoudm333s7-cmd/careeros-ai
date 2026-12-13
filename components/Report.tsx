@@ -274,6 +274,15 @@ export default function Report({
     setTimeout(() => URL.revokeObjectURL(url), 2000);
   }
 
+  /**
+   * Print only what the browser is already showing: nothing is uploaded and
+   * nothing is stored. The tabs switch to "all sections" first so the printed
+   * report does not silently lose the keywords or the courses.
+   */
+  function savePdf() {
+    window.print();
+  }
+
   async function copyRewrite(text: string) {
     try {
       await navigator.clipboard.writeText(text);
@@ -367,6 +376,10 @@ export default function Report({
       {sample ? (
         <p className="report-banner">Sample report - fictional CV</p>
       ) : null}
+      <p className="print-only print-head">CareerOS · CV report for {jobTitle || "this role"}</p>
+      <p className="print-only print-sub">
+        Generated in your browser. Nothing was stored, and the printed page is the only copy.
+      </p>
       <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
         {sample ? "Sample report" : "Your report"}
       </h2>
@@ -442,7 +455,10 @@ export default function Report({
             key={key}
             type="button"
             role="tab"
+            id={`tab-${key}`}
             aria-selected={tab === key}
+            aria-controls={`panel-${key}`}
+            tabIndex={tab === key ? 0 : -1}
             className={`tab${tab === key ? " active" : ""}`}
             onClick={() => setTab(key)}
           >
@@ -452,8 +468,7 @@ export default function Report({
       </div>
 
       <div className="tab-body">
-        {tab === "fixes" && (
-          <div className="tab-panel">
+        <div className="tab-panel" role="tabpanel" id="panel-fixes" aria-labelledby="tab-fixes" hidden={tab !== "fixes"}>
             <div>
               <span className="card-label">D · Lines that weaken your CV</span>
               <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
@@ -566,10 +581,8 @@ export default function Report({
               )}
             </div>
           </div>
-        )}
 
-        {tab === "keywords" && (
-          <div>
+        <div className="tab-panel" role="tabpanel" id="panel-keywords" aria-labelledby="tab-keywords" hidden={tab !== "keywords"}>
             <span className="card-label">C · What is missing</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
               <h3>Skills this role needs that your CV does not show</h3>
@@ -665,10 +678,8 @@ export default function Report({
               </div>
             )}
           </div>
-        )}
 
-        {tab === "courses" && (
-          <div>
+        <div className="tab-panel" role="tabpanel" id="panel-courses" aria-labelledby="tab-courses" hidden={tab !== "courses"}>
             <span className="card-label">F · Recommended learning</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
               <h3>Courses that close these gaps</h3>
@@ -694,15 +705,15 @@ export default function Report({
               ))}
             </div>
           </div>
-        )}
       </div>
 
       <div className="report-foot">
         <button type="button" className="btn btn-primary btn-sm" onClick={download} disabled={pdfState === "building"}>
           {pdfState === "building" ? "Building the PDF…" : "Download report"}
         </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={savePdf}>Print / Save as PDF</button>
         {pdfState === "failed" ? (
-          <span className="small" role="status">The PDF could not be built in this browser. Use Save as PDF instead.</span>
+          <span className="small" role="status">The PDF could not be built in this browser. Use Print / Save as PDF instead.</span>
         ) : null}
         <span className="small muted">This report disappears when you close the tab.</span>
         {rateLimit && <span className="small muted num">{rateLimit.remaining} of {rateLimit.limit} left today</span>}

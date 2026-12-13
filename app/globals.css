@@ -783,6 +783,7 @@ mark.ph {
 .report-top > .card-label { grid-column: 1 / -1; }
 .report { scroll-margin-top: calc(var(--header-h) + 16px); }
 
+
 /* ---------- PDF download: an off-screen print document ---------- */
 .pdf-doc {
   position: fixed; inset-block-start: 0; inset-inline-start: -20000px;
@@ -808,3 +809,55 @@ mark.ph {
 .pdf-doc .bar-fill.fill-warn { background: #7a5a09 !important; }
 .pdf-doc .cv-paper, .pdf-doc .paper, .pdf-doc .sample-body { max-height: none !important; overflow: visible !important; }
 .pdf-doc .report * { animation: none !important; transition: none !important; }
+
+/* ---------- Phase 3: print only the report ---------- */
+.print-only { display: none; }
+
+@media print {
+  :root { color-scheme: light; }
+  html, body { background: #fff !important; color: #111 !important; }
+  .skip-link, .nav, .hero, .section, .footer, .menu-panel,
+  #tool > form, #tool > .steps-inline, #tool > .facts-row,
+  #tool > .privacy-panel, #tool > .stage-panel, #tool > .note,
+  .sample-report-wrap, .tabs, .report-foot, .sheet, .sheet-backdrop,
+  .card-label, .report-banner, .hero-annot, .cv-line:empty { display: none !important; }
+
+  main, .wrap, #tool, .report {
+    width: auto !important; max-width: none !important;
+    margin: 0 !important; padding: 0 !important; border: 0 !important;
+  }
+  .report, .report * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+  .report-title { font-size: 16pt; margin: 0 0 4pt; }
+  .print-only { display: block !important; }
+  .print-head { font-weight: 700; font-size: 11pt; margin: 0; }
+  .print-sub { font-size: 9pt; color: #444 !important; margin: 2pt 0 12pt; }
+
+  .report-card, .finding, .course-row, .kw-group, .bar-row, .tab-panel > div { break-inside: avoid; page-break-inside: avoid; }
+  .disclosure-body { grid-template-rows: 1fr !important; visibility: visible !important; }
+  .disclosure-btn { display: none !important; }
+  .report .paper, .report .cv-paper { border: 1px solid #bbb !important; padding: 8pt !important; }
+  .report svg circle { stroke: #0f766e !important; }
+  .report .tone-bad, .report .fill-bad, .report .mark.bad { color: #9d2b3a !important; }
+  .report .tone-good, .report .fill-good, .report .mark.good { color: #14614a !important; }
+  .report .tone-warn, .report .fill-warn, .report .mark.warn { color: #7a5a09 !important; }
+  .report a { text-decoration: underline !important; }
+  .report a[href^="#"] { text-decoration: none !important; }
+  @page { margin: 14mm 12mm; }
+}
+
+/* Every report panel stays in the DOM (hidden for assistive tech when inactive),
+   so printing needs no JavaScript to include all three. */
+@media print {
+  .tab-panel[hidden] { display: block !important; }
+}
+
+/* Print keeps the subscore bars: the fill carries the proportion, so it needs
+   a visible track and a solid fill even though everything else goes white. */
+@media print {
+  .report .bar-track { background: #eee !important; border: 1px solid #ccc !important; }
+  .report .bar-fill { background: #0f766e !important; }
+  .report .bar-fill.fill-bad { background: #9d2b3a !important; }
+  .report .bar-fill.fill-warn { background: #7a5a09 !important; }
+  .report .bar-score { color: #111 !important; }
+}
+
