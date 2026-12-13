@@ -509,3 +509,21 @@ mark.ph {
   .tabs { gap: var(--s4); }
   .tab { min-width: 44px; min-height: 44px; }
 }
+
+/* Paper chips: the dark-theme rose and green sat under 4.5:1 on paper. */
+.paper .chip-missing { color: #9d2b3a; border-color: #9d2b3a; }
+.paper .chip-present { color: #14614a; border-color: #14614a; }
+
+/* The dropzone is drag-and-drop plus one real button, not a button wrapping a
+   button (axe: nested-interactive) and not a label whose name skipped the
+   visible text (axe: label-content-name-mismatch). */
+.drop-choose {
+  display: grid; justify-items: center; gap: 4px; width: 100%;
+  min-height: 44px; padding: 0; background: none; border: none;
+  font: inherit; color: inherit; cursor: pointer; text-align: center;
+}
+
+/* Score segments: dark text on the darker steps was 1.68:1. Each step now uses
+   the text colour that clears 4.5:1 on it (black 7.16/4.83, white 6.39/9.19/12.46). */
+.seg-1, .seg-2 { color: #000; }
+.seg-3, .seg-4, .seg-5 { color: #fff; }

@@ -170,16 +170,6 @@ export default function Tool() {
             </label>
             <div
               className={`drop${dragging ? " drag" : ""}${file ? " filled" : ""}`}
-              role="button"
-              tabIndex={0}
-              aria-label="Choose your CV file"
-              onClick={() => inputRef.current?.click()}
-              onKeyDown={(event) => {
-                if (event.key === "Enter" || event.key === " ") {
-                  event.preventDefault();
-                  inputRef.current?.click();
-                }
-              }}
               onDragOver={(event) => {
                 event.preventDefault();
                 setDragging(true);
@@ -212,11 +202,11 @@ export default function Tool() {
                   </button>
                 </div>
               ) : (
-                <div>
-                  <div className="drop-icon" aria-hidden="true">↑</div>
-                  <div className="drop-title">Drop your CV here, or choose a file</div>
-                  <div className="drop-sub">PDF, DOCX or TXT, up to 5 MB</div>
-                </div>
+                <button type="button" className="drop-choose" onClick={() => inputRef.current?.click()}>
+                  <span className="drop-icon" aria-hidden="true">↑</span>
+                  <span className="drop-title">Drop your CV here, or choose a file</span>
+                  <span className="drop-sub">PDF, DOCX or TXT, up to 5 MB</span>
+                </button>
               )}
             </div>
             <input
