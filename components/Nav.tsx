@@ -1,17 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const LINKS = [
   { href: "#how", label: "How it works" },
   { href: "#scoring", label: "Scoring" },
   { href: "#limits", label: "Limits" },
+  { href: "#privacy", label: "Privacy" },
   { href: "https://github.com/mahmoudm333s7-cmd/careeros-ai", label: "Source", external: true },
 ];
 
 export default function Nav() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -19,6 +21,17 @@ export default function Nav() {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("keydown", onKey);
+    return () => document.removeEventListener("keydown", onKey);
+  }, [open]);
 
   return (
     <header className={`nav${scrolled ? " scrolled" : ""}`}>
@@ -36,6 +49,7 @@ export default function Nav() {
           <a className="btn btn-primary btn-sm nav-cta" href="#tool">Analyse my CV</a>
         </nav>
         <button
+          ref={buttonRef}
           type="button"
           className="menu-btn"
           aria-expanded={open}

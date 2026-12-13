@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SAMPLE } from "@/lib/sample";
 import { isBulletLine, stripBulletMarker } from "@/lib/text";
 
@@ -12,21 +12,46 @@ import { isBulletLine, stripBulletMarker } from "@/lib/text";
  */
 export default function SamplePaper() {
   const [revealed, setRevealed] = useState(false);
+  const [found, setFound] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
       setRevealed(true);
+      setFound(true);
       return;
     }
-    const timer = window.setTimeout(() => setRevealed(true), 60);
-    return () => window.clearTimeout(timer);
+    const element = sheetRef.current;
+    if (!element || !("IntersectionObserver" in window)) {
+      setRevealed(true);
+      setFound(true);
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          setRevealed(true);
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(element);
+    return () => observer.disconnect();
   }, []);
+
+  useEffect(() => {
+    if (!revealed) return;
+    const timer = window.setTimeout(() => setFound(true), 1500);
+    return () => window.clearTimeout(timer);
+  }, [revealed]);
 
   const lines = SAMPLE.cvText.split("\n");
   const weak = new Map(SAMPLE.weakLines.map((line) => [line.text, line]));
 
   return (
-    <div className="hero-art" id="sample">
+    <div className="hero-art" id="sample" ref={sheetRef}>
       <figure className="sample-figure">
         <div className="paper sample-paper">
           <div className="beam" aria-hidden="true" />
@@ -70,8 +95,8 @@ export default function SamplePaper() {
         </div>
 
         <figcaption className="sample-caption">
-          <span className="sample-score num">
-            CareerOS found {SAMPLE.opportunities} opportunities in this sample
+          <span className={`sample-score num${found ? " is-found" : ""}`}>
+            {found ? `CareerOS found ${SAMPLE.opportunities} opportunities in this sample` : "Before CareerOS"}
           </span>
           <span className="sample-score-detail">
             Score {SAMPLE.score}/100 · {SAMPLE.missingKeywords.length} missing keywords ·{" "}
