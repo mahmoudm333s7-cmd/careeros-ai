@@ -7,10 +7,18 @@ lines, and points at free and paid courses that close those gaps.
 Free, no sign-up, nothing stored. Built with Next.js on Vercel, with Google Gemini on its free tier
 doing the judgement calls.
 
-![CareerOS results page](docs/screenshot-results.png)
+![CareerOS report](docs/screenshot-results.png)
+
+Design: a dark desk with the CV as the only lit thing in it, a teal beam passing over the paper, and
+the lines that lose interviews highlighted. Teal is interactive, emerald is good, amber is middle,
+coral is a problem, and every state also carries an icon so colour is never the only signal.
 
 ## What it actually does
 
+0. **Redacts before anything leaves.** `lib/redact.ts` removes the name line, email, phone numbers,
+   profile links, street address and the contact line from the text before it is sent to Google. The
+   report tells the user exactly what was removed. This is pattern matching, not anonymisation, and
+   the Privacy section says so.
 1. **Reads the CV properly.** PDF text is extracted page by page with `unpdf` (a serverless build of
    PDF.js), DOCX through `mammoth`, TXT decoded as UTF-8. There is no byte-to-string decoding of
    binary files anywhere. A scanned or image-only PDF is refused with a message that says so, rather
@@ -28,6 +36,33 @@ doing the judgement calls.
    survives to the screen.
 5. **Matches courses to the gaps**, not to the whole CV, and labels each one free or paid with its
    published price band.
+
+## Two requests, on purpose
+
+`POST /api/analyze` reads the file and spends one of the day's analyses. No model is involved, so it
+answers in about 300ms. The browser then scores the text itself with the same pure functions
+(`lib/score.ts`), which is why the score appears almost immediately.
+
+`POST /api/explain` does the model call afterwards, on the redacted text.
+
+That split is not an optimisation. If Gemini is rate-limited, out of quota or down, the score,
+keyword analysis, benchmark comparison, missing-skill list and courses are all still there, and the
+report says why the written review is missing. It also lets a line be edited in the report and
+re-scored in the browser with no network call at all.
+
+## Every diagnosis comes with a fix
+
+Nothing in the report is a bare diagnosis:
+
+- A flagged CV line gets a rewrite. If Gemini rewrote it, that is shown as AI. If not, `lib/suggest.ts`
+  produces a rule-based rewrite from the line's own words, labelled Counted, with an explicit `[N]`
+  placeholder where a number is missing instead of an invented figure.
+- Every subscore carries a "Do this" line built from its own deductions: which skills to add, which
+  section is missing, how many bullets need a number, what to fix first.
+- Every gap must include a fix ("what to add and where") in the Gemini response schema. A gap without
+  one is dropped before it reaches the screen.
+- Every missing skill says what the skill is in plain language, why this role wants it, and what to do
+  about it. 102 of the 122 lexicon terms carry that explanation.
 
 ## The score, in plain language
 
@@ -105,7 +140,7 @@ synthetic, and it says so.
 ## Tests
 
 ```bash
-npm test          # 62 tests
+npm test          # 71 tests
 npm run typecheck
 npm run build
 ```
@@ -122,6 +157,10 @@ The suite covers the things that break silently:
 - **The AI boundary**: a rewrite quoting a line that is not in the CV is dropped; a keyword that is
   not in the posting is dropped; confidence written as "high" is normalised; JSON wrapped in prose is
   recovered; an empty answer raises a readable error.
+- **Redaction**: the name line, email, phone, links and street address are gone before the model call,
+  and the content the analysis needs survives.
+- **Rule-based suggestions** never invent a number, and never touch a line that already carries a
+  number and a strong verb.
 - **Rate limiting** and **the Markdown export**.
 
 ## Deploying
@@ -135,6 +174,13 @@ no separate server.
 
 `/api/health` reports whether a key is configured, how many roles and courses are loaded, and when
 they were reviewed, which is the quickest way to check a deployment.
+
+## Not built yet
+
+Kept honest on purpose, from his own "later" list: a sample report that costs no quota, client-side PDF
+export (the download is Markdown), an Academic CV mode, an Arabic explanation option, and any
+cross-user comparison. The report also shows the CV's physical lines, so a sentence that the PDF
+wrapped across two lines appears on two lines.
 
 ## Limits worth repeating
 
@@ -151,13 +197,19 @@ they were reviewed, which is the quickest way to check a deployment.
 
 ```
 app/
-  page.tsx              landing page and static explanation
-  api/analyze/route.ts  the whole pipeline, one POST
+  page.tsx              landing, tool, how it works, scoring, limits, privacy
+  api/analyze/route.ts  parse the file and spend one analysis (no model)
+  api/explain/route.ts  redact, then ask Gemini for the written review
   api/health/route.ts   configuration and data freshness
 components/
-  Analyzer.tsx          upload, validation, progress, error handling
-  Results.tsx           scores, gaps, rewrites, courses, exports
+  Tool.tsx              upload, validation, the three loading steps, orchestration
+  Report.tsx            score circle, bars, Fixes / Keywords / Courses tabs
+  SamplePaper.tsx       the hero sheet with the beam and the one big animation
+  ScoringBar.tsx        the 30/20/20/15/15 bar with per-segment explanation
 lib/
+  redact.ts             removes identifying details before the model call
+  score.ts              the pure scoring pipeline the browser runs
+  suggest.ts            rule-based line rewrites for flagged lines
   parse.ts              PDF/DOCX/TXT extraction with real errors
   facts.ts              measurable properties of a CV
   keywords.ts           lexicon matching and weighted coverage
