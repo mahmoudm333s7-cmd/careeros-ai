@@ -66,6 +66,19 @@ function pickVerb(text: string): string {
  * Returns a pasteable rewrite for a flagged line, or null when the line is
  * already carrying both a number and a strong verb.
  */
+const EXTRA_VERBS = new Set([
+  "wrote", "ran", "led", "built", "made", "took", "gave", "kept", "sold", "grew", "cut", "set",
+  "drew", "found", "held", "brought", "sent", "taught", "spoke", "began", "chose",
+]);
+
+/** A line that already opens with a doing-word, even one the scoring list misses. */
+function opensWithVerb(text: string): boolean {
+  const first = text.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^a-z]/g, "") ?? "";
+  if (!first) return false;
+  if (EXTRA_VERBS.has(first)) return true;
+  return /^[a-z]{3,}ed$/.test(first);
+}
+
 export function suggestLine(line: string): LineSuggestion | null {
   if (!isBulletLine(line)) return null;
   const body = stripBulletMarker(line).trim();
@@ -85,7 +98,8 @@ export function suggestLine(line: string): LineSuggestion | null {
     }
   }
 
-  const verb = hasVerb && !weakOpener ? "" : pickVerb(rest);
+  const verbLed = (hasVerb || opensWithVerb(rest)) && !weakOpener;
+  const verb = verbLed ? "" : pickVerb(rest);
   const core = rest.replace(/[.\s]+$/, "");
   const rebuilt = verb ? `${verb} ${lowerFirst(core)}` : capitalise(core);
   const after = hasNumber

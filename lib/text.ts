@@ -95,6 +95,8 @@ export const ACTION_VERBS = [
   "tested","debugged","diagnosed","resolved","negotiated","secured","integrated","configured",
   "established","introduced","replaced","consolidated","forecasted","identified","discovered",
   "accelerated","cut","saved","grew","doubled","tripled","eliminated","standardised","standardized",
+  "wrote","run","ran","made","took","gave","kept","set","reviewed","organised","organized",
+  "translated","taught","supervised","scheduled","planned","produced","prepared","processed","handled",
 ];
 
 const ACTION_VERB_SET = new Set(ACTION_VERBS);
