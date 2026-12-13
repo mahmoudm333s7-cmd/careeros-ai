@@ -53,7 +53,7 @@ export default function SamplePaper() {
   return (
     <div className="hero-art" id="sample" ref={sheetRef}>
       <figure className="sample-figure">
-        <div className="paper sample-paper">
+        <div className="paper sample-paper" dir="ltr">
           <div className="beam" aria-hidden="true" />
           <span className="paper-tag">Sample</span>
           <div className="sample-body">

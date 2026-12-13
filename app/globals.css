@@ -848,3 +848,17 @@ html[lang="ar"] body {
 }
 .lang-toggle:hover { background: rgb(255 255 255 / .06); }
 .lang-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* ---------- Report language control ---------- */
+.report-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
+.report-lang { display: inline-flex; align-items: center; gap: var(--s3); }
+.report-lang .btn-link { min-height: 24px; }
+.report-lang .btn-link.is-active { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.report-lang .btn-link[disabled] { opacity: .7; cursor: progress; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .report-lang .btn-link { min-height: 44px; }
+}
+@media print { .report-lang { display: none !important; } }
+
+/* English islands inside the Arabic page keep their own direction. */
+[dir="ltr"] { unicode-bidi: isolate; }

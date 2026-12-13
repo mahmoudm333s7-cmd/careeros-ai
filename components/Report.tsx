@@ -23,6 +23,8 @@ interface Props {
   meta: { fileName: string; kind: string; pages: number | null; warnings: string[] };
   rateLimit: { limit: number; remaining: number; resetAt: string } | null;
   jobTitle: string;
+  jobDescription: string;
+  roleId: string | null;
   onReset: () => void;
   sample?: boolean;
 }
@@ -146,6 +148,8 @@ export default function Report({
   meta,
   rateLimit,
   jobTitle,
+  jobDescription,
+  roleId,
   onReset,
   sample = false,
 }: Props) {
@@ -154,6 +158,11 @@ export default function Report({
   const [selected, setSelected] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const [reviewLang, setReviewLang] = useState<"en" | "ar">("en");
+  const [arabicReview, setArabicReview] = useState<AIExplanation | null>(null);
+  const [translating, setTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState<string | null>(null);
+  const review = reviewLang === "ar" && arabicReview ? arabicReview : ai;
   const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -218,8 +227,8 @@ export default function Report({
   const lines = useMemo(() => cvText.split("\n"), [cvText]);
   const rewritesByLine = useMemo(() => {
     const map = new Map<number, { after: string; why: string; confidence: number }>();
-    if (!ai) return map;
-    for (const rewrite of ai.rewrites) {
+    if (!review) return map;
+    for (const rewrite of review.rewrites) {
       const probe = normaliseForMatch(rewrite.before);
       const index = lines.findIndex((line) => {
         const normalised = normaliseForMatch(line);
@@ -228,10 +237,10 @@ export default function Report({
       if (index >= 0) map.set(index, { after: rewrite.after, why: rewrite.why, confidence: rewrite.confidence });
     }
     return map;
-  }, [ai, lines]);
+  }, [review, lines]);
 
   const courses = useMemo(() => {
-    const gapText = ai ? [...ai.gaps.map((gap) => `${gap.title} ${gap.detail}`), ...ai.keywordSuggestions].join(" ") : "";
+    const gapText = review ? [...review.gaps.map((gap) => `${gap.title} ${gap.detail}`), ...review.keywordSuggestions].join(" ") : "";
     return recommendCourses(local.keywords, gapText, 8);
   }, [ai, local.keywords]);
 
@@ -269,6 +278,65 @@ export default function Report({
    * nothing is stored. The tabs switch to "all sections" first so the printed
    * report does not silently lose the keywords or the courses.
    */
+  /**
+   * The Arabic review is a second call for the same analysis: the quota was
+   * spent when the CV was analysed, so this never touches the counter. The
+   * result is cached in memory for this report, so switching back and forth
+   * calls the model once.
+   */
+  async function requestArabicReview() {
+    if (sample) return;
+    if (arabicReview) {
+      setReviewLang("ar");
+      return;
+    }
+    setTranslating(true);
+    setTranslateError(null);
+    try {
+      const response = await fetch("/api/explain", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ cvText, jobTitle, jobDescription, roleId, outputLanguage: "ar" }),
+      });
+      if (!response.ok || !response.body) {
+        setTranslateError("The Arabic review could not be produced. The English report is unchanged.");
+        return;
+      }
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+      let done = false;
+      while (!done) {
+        const chunk = await reader.read();
+        if (chunk.done) break;
+        buffer += decoder.decode(chunk.value, { stream: true });
+        const lines = buffer.split("\n");
+        buffer = lines.pop() ?? "";
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          let event: { type?: string; payload?: AIExplanation; message?: string };
+          try {
+            event = JSON.parse(line);
+          } catch {
+            continue;
+          }
+          if (event.type === "ai" && event.payload) {
+            setArabicReview(event.payload);
+            setReviewLang("ar");
+          } else if (event.type === "ai_unavailable") {
+            setTranslateError("The Arabic review could not be produced. The English report is unchanged.");
+          } else if (event.type === "done") {
+            done = true;
+          }
+        }
+      }
+    } catch {
+      setTranslateError("The Arabic review could not be reached. The English report is unchanged.");
+    } finally {
+      setTranslating(false);
+    }
+  }
+
   function savePdf() {
     window.print();
   }
@@ -366,9 +434,36 @@ export default function Report({
       <p className="print-only print-sub">
         Generated in your browser. Nothing was stored, and the printed page is the only copy.
       </p>
-      <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
-        {sample ? "Sample report" : "Your report"}
-      </h2>
+      <div className="report-head">
+        <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
+          {sample ? "Sample report" : "Your report"}
+        </h2>
+        {!sample && ai ? (
+          <div className="report-lang" role="group" aria-label="Language of the written review">
+            <button
+              type="button"
+              className={`btn-link${reviewLang === "en" ? " is-active" : ""}`}
+              aria-pressed={reviewLang === "en"}
+              onClick={() => setReviewLang("en")}
+            >
+              English review
+            </button>
+            <button
+              type="button"
+              className={`btn-link${reviewLang === "ar" ? " is-active" : ""}`}
+              aria-pressed={reviewLang === "ar"}
+              onClick={requestArabicReview}
+              disabled={translating}
+              lang="ar"
+            >
+              {translating ? "جارٍ ترجمة المراجعة…" : "المراجعة بالعربية"}
+            </button>
+          </div>
+        ) : null}
+      </div>
+      {translateError ? (
+        <p className="note" role="status">{translateError}</p>
+      ) : null}
       <div className="report-top report-card" style={{ ["--i" as string]: 0 }}>
         <span className="card-label">A · Score overview</span>
         <div>
@@ -389,7 +484,7 @@ export default function Report({
           <p className="report-read">{bandLine(local.scores.overall)}</p>
           <p className="small muted num report-counts">
             {local.facts.quantifiedBullets} quantified bullets · {local.keywords.missing.length} missing keywords ·{" "}
-            {ai ? ai.rewrites.length : 0} rewrites
+            {review ? review.rewrites.length : 0} rewrites
           </p>
           <p className="small muted">
             This measures what a parser and a fast reader see, not whether a human will hire you.{" "}
@@ -461,7 +556,7 @@ export default function Report({
                 <h3>Your CV, line by line</h3>
                 <span className="label label-counted">Counted</span>
               </div>
-              <div className="paper cv-paper">
+              <div className="paper cv-paper" dir="ltr">
                 {lines.map((line, index) => {
                   const tone = rewritesByLine.has(index) ? "bad" : classify(line);
                   const trimmed = line.trim();
@@ -511,9 +606,9 @@ export default function Report({
                   </span>
                 </div>
               )}
-              {ai && (
+              {review && (
                 <>
-                  {ai.stub && (
+                  {review.stub && (
                     <div className="alert alert-warn" role="status">
                       <span className="icon" aria-hidden="true">!</span>
                       <span>
@@ -522,13 +617,13 @@ export default function Report({
                       </span>
                     </div>
                   )}
-                  <p style={{ marginTop: 8 }}>{ai.summary}</p>
-                  <p className="small muted" style={{ marginTop: 8 }}>{ai.redactionNote}</p>
-                  {ai.gaps.length > 0 && (
+                  <p style={{ marginTop: 8 }}>{review.summary}</p>
+                  <p className="small muted" style={{ marginTop: 8 }}>{review.redactionNote}</p>
+                  {review.gaps.length > 0 && (
                     <>
                       <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Gaps</h4>
                       <div style={{ marginTop: 8 }}>
-                        {ai.gaps.map((gap, index) => (
+                        {review.gaps.map((gap, index) => (
                           <div className="finding" key={index}>
                             <div style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
                               <h4>{gap.title}</h4>
@@ -546,12 +641,12 @@ export default function Report({
                       </div>
                     </>
                   )}
-                  {ai.strengths.length > 0 && (
+                  {review.strengths.length > 0 && (
                     <>
                       <span className="card-label">B · What is working</span>
                       <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Already strong</h4>
                       <div style={{ marginTop: 8 }}>
-                        {ai.strengths.map((strength, index) => (
+                        {review.strengths.map((strength, index) => (
                           <div className="finding" key={index}>
                             <div style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
                               <h4>{strength.title}</h4>
@@ -641,23 +736,23 @@ export default function Report({
                   </div>
                   <div className="chips">
                     {present.map((hit) => (
-                      <span className="chip chip-present" key={hit.id}>✓ {hit.label}</span>
+                      <span className="chip chip-present" key={hit.id} dir="ltr">✓ {hit.label}</span>
                     ))}
                     {missing.map((hit) => (
-                      <span className="chip chip-missing" key={hit.id}>× {hit.label}</span>
+                      <span className="chip chip-missing" key={hit.id} dir="ltr">× {hit.label}</span>
                     ))}
                   </div>
                 </div>
               );
             })}
-            {ai && ai.keywordSuggestions.length > 0 && (
+            {review && review.keywordSuggestions.length > 0 && (
               <div className="kw-group">
                 <div className="kw-head">
                   <h3>From the posting&apos;s own words</h3>
                   <span>checked against the job description</span>
                 </div>
                 <div className="chips">
-                  {ai.keywordSuggestions.map((term) => (
+                  {review.keywordSuggestions.map((term) => (
                     <span className="chip chip-missing" key={term}>× {term}</span>
                   ))}
                 </div>
@@ -677,8 +772,8 @@ export default function Report({
               {courses.map((course) => (
                 <div className="course-row" key={course.id}>
                   <div>
-                    <div className="course-name">{course.title}</div>
-                    <div className="course-provider">{course.provider}</div>
+                    <div className="course-name" dir="ltr">{course.title}</div>
+                    <div className="course-provider" dir="ltr">{course.provider}</div>
                   </div>
                   <div className="course-side">
                     <span className="course-gap">{course.matchedSkills.join(", ")}</span>

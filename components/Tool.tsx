@@ -458,7 +458,7 @@ export default function Tool() {
                   <div>
                     <div className="file-row">
                       <span className="chip chip-present" aria-hidden="true">✓</span>
-                      <span style={{ fontWeight: 600 }}>{state.file.name}</span>
+                      <span style={{ fontWeight: 600 }} dir="ltr">{state.file.name}</span>
                       <span className="muted small">{formatBytes(state.file.size)}</span>
                     </div>
                     <div className="file-actions">
@@ -635,6 +635,8 @@ export default function Tool() {
           meta={state.meta}
           rateLimit={state.rateLimit}
           jobTitle={state.jobTitle}
+          jobDescription={state.jobDescription}
+          roleId={state.role || null}
           onReset={reset}
         />
         </ReportBoundary>

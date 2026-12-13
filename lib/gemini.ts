@@ -29,8 +29,12 @@ export interface AIAnalysis {
   droppedRewrites: number;
 }
 
+export type OutputLanguage = "en" | "ar";
+
 export interface AIInput {
   apiKey: string;
+  /** Language of the written review. The score and the counts never change. */
+  outputLanguage?: OutputLanguage;
   model?: string | null;
   jobTitle: string;
   jobText: string;
@@ -118,6 +122,20 @@ Rules you never break:
 - Write in plain English at a professional register. No emoji, no exclamation marks.
 - keywordSuggestions are terms from the job description that the CV is missing.
 - Every gap must end with "fix": one sentence saying exactly what to add and where, in words the candidate could paste. Name the section or the line ("add a Projects entry titled ...", "append to the Skills line: ..."). A gap without a fix is not allowed; a diagnosis on its own is not useful. Only list terms that appear in the job description text you were given.`;
+
+/**
+ * The review can be written in Arabic while the CV stays in whatever language it
+ * is. Quotes from the CV are never translated: "before" is a character-for-
+ * character quote and "after" is a line the candidate pastes back into their own
+ * CV, so both keep the CV's language.
+ */
+const ARABIC_REVIEW_INSTRUCTION = `OUTPUT LANGUAGE: Arabic (Modern Standard Arabic).
+- Write summary, every strength title and detail, every gap title, detail and fix, every rewrite "why", and every keyword suggestion explanation in Modern Standard Arabic.
+- Never translate "before": it is a character-for-character quote from the CV.
+- Never translate "after": it is a line the candidate pastes into their own CV, so it stays in the CV's language. If the CV is in English, "after" is in English even though the explanation around it is Arabic.
+- Keep tool names, company names, universities and technology names in their original form inside the Arabic sentence.
+- Arabic technical writing, no dialect, no emoji, no exclamation marks. Numbers stay Western digits (1, 2, 3).
+- Correct Arabic grammar, including gender agreement: السيرة الذاتية is feminine, so write "تقدم السيرة الذاتية" not "يقدم". Avoid literal translation of English idioms; write what an Arabic-speaking recruiter would write.`;
 
 function truncate(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -282,7 +300,16 @@ async function callModel(model: string, input: AIInput, signal: AbortSignal): Pr
         "x-goog-api-key": input.apiKey,
       },
       body: JSON.stringify({
-        systemInstruction: { parts: [{ text: SYSTEM_PROMPT }] },
+        systemInstruction: {
+          parts: [
+            {
+              text:
+                input.outputLanguage === "ar"
+                  ? `${SYSTEM_PROMPT}\n\n${ARABIC_REVIEW_INSTRUCTION}`
+                  : SYSTEM_PROMPT,
+            },
+          ],
+        },
         contents: [{ role: "user", parts: [{ text: buildUserPrompt(input) }] }],
         generationConfig: {
           temperature: 0.35,

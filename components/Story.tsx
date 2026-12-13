@@ -26,7 +26,7 @@ const STEPS = [
 function ReadVisual() {
   const lines = SAMPLE_CV.split("\n").filter((line) => line.trim()).slice(0, 7);
   return (
-    <div className="story-visual">
+    <div className="story-visual" dir="ltr">
       <p className="card-label">Read · sample CV</p>
       {lines.map((line, index) => {
         const heading = /^[A-Z][A-Z\s]+$/.test(line.trim()) && line.trim().length < 24;
@@ -53,7 +53,7 @@ function CountVisual() {
     { label: "Missing keywords", value: local.keywords.missing.length },
   ];
   return (
-    <div className="story-visual">
+    <div className="story-visual" dir="ltr">
       <p className="card-label">Count · same sample CV</p>
       {rows.map((row, index) => (
         <p key={row.label} className="story-metric" style={{ ["--i" as string]: index }}>
@@ -70,7 +70,7 @@ function JudgeVisual() {
   const weak = SAMPLE.weakLines[0];
   const suggestion = weak ? suggestLine(weak.text) : null;
   return (
-    <div className="story-visual">
+    <div className="story-visual" dir="ltr">
       <p className="card-label">Judge · one weak line</p>
       <p className="story-line is-weak">{weak?.text ?? "Responsible for data analysis tasks"}</p>
       <p className="small muted">{weak?.note ?? "Describes a duty, not a result"}</p>
