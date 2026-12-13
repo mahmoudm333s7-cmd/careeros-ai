@@ -7,6 +7,8 @@ import type { LocalScore } from "@/lib/score";
 import type { AIExplanation } from "@/lib/types";
 import { isBulletLine, isQuantified, normaliseForMatch, startsWithActionVerb, stripBulletMarker } from "@/lib/text";
 import { suggestLine } from "@/lib/suggest";
+import { hasPlaceholder, splitPlaceholders } from "@/lib/placeholders";
+import { categoriseLine, whyFor } from "@/lib/why";
 
 type Tab = "fixes" | "keywords" | "courses";
 
@@ -43,6 +45,22 @@ function classify(line: string): "good" | "warn" | "bad" | null {
   if (hasNumber && hasVerb) return "good";
   if (hasNumber || hasVerb) return "warn";
   return "bad";
+}
+
+function WithPlaceholders({ text }: { text: string }) {
+  return (
+    <>
+      {splitPlaceholders(text).map((segment, index) =>
+        segment.placeholder ? (
+          <mark className="ph" key={index}>
+            {segment.text}
+          </mark>
+        ) : (
+          <span key={index}>{segment.text}</span>
+        ),
+      )}
+    </>
+  );
 }
 
 function ScoreCircle({ score }: { score: number }) {
@@ -241,14 +259,20 @@ export default function Report({
         }}
       />
       <p className="small muted">The score and bars update as you type. No model is called for this.</p>
+      <p className="small why-note">
+        <strong>Why this matters.</strong> {whyFor(categoriseLine(selectedText))}
+      </p>
       {selectedRewrite ? (
         <>
           <div className="beforeafter">
             <div className="ba ba-after">
               <span className="ba-tag">AI suggestion</span>
-              {selectedRewrite.after}
+              <WithPlaceholders text={selectedRewrite.after} />
             </div>
           </div>
+          {hasPlaceholder(selectedRewrite.after) ? (
+            <p className="small ph-note">Add your real number where the bracket is. Nothing here was invented for you.</p>
+          ) : null}
           <div className="meta-row">
             <span>{selectedRewrite.why}</span>
             <span className="conf">confidence {selectedRewrite.confidence.toFixed(2)}</span>
@@ -262,9 +286,12 @@ export default function Report({
           <div className="beforeafter">
             <div className="ba ba-after">
               <span className="ba-tag">Rule-based suggestion</span>
-              {selectedSuggestion.after}
+              <WithPlaceholders text={selectedSuggestion.after} />
             </div>
           </div>
+          {hasPlaceholder(selectedSuggestion.after) ? (
+            <p className="small ph-note">Add your real number where the bracket is. Nothing here was invented for you.</p>
+          ) : null}
           <div className="meta-row">
             <span className="label label-counted">Counted</span>
             <span>{selectedSuggestion.why}</span>
@@ -405,8 +432,11 @@ export default function Report({
                 <div className="alert alert-warn" role="status">
                   <span className="icon" aria-hidden="true">!</span>
                   <span>
-                    <strong>The written review is unavailable.</strong>
-                    <span className="small">{aiError} Your score and keyword analysis above are complete.</span>
+                    <strong>AI review unavailable right now.</strong>
+                    <span className="small">
+                      Everything measured on this page, the score, the subscores, the keywords and the courses, was
+                      computed without it and is complete. {aiError}
+                    </span>
                   </span>
                 </div>
               )}
@@ -476,6 +506,9 @@ export default function Report({
             <p className="small muted" style={{ marginBottom: 16 }}>
               {local.keywords.missing.length} of {allHits.length} tracked skills are absent from your text. Grouped by how
               much each one matters for {local.benchmark.roleTitle}.
+            </p>
+            <p className="small why-note" style={{ marginBottom: 16 }}>
+              <strong>Why this matters.</strong> {whyFor("missingKeyword")}
             </p>
             {groups.map((group) => {
               const missing = allHits.filter((hit) => hit.weight === group.weight && !hit.inCV);

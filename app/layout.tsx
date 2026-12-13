@@ -19,14 +19,23 @@ const sans = IBM_Plex_Sans({
 export const metadata: Metadata = {
   title: "CareerOS - find out why your CV gets filtered",
   description:
-    "Upload a CV and a job description. CareerOS scores it the way an applicant tracking system would, highlights the lines that lose interviews, and shows the gaps that cost you the job.",
+    "Upload a CV and a job description. CareerOS gives it ATS-style scoring, highlights the lines that lose interviews, and shows the gaps that cost you the job.",
   applicationName: "CareerOS",
   authors: [{ name: "Mahmoud Khalaf-Allah" }],
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://careeros-ai-rho.vercel.app"),
   openGraph: {
     title: "CareerOS - find out why your CV gets filtered",
     description:
-      "Real ATS scoring, line-level highlights, gap analysis and course recommendations. Free, no account needed.",
+      "ATS-style scoring, line-level highlights, gap analysis and course recommendations. Free, no account needed.",
     type: "website",
+    siteName: "CareerOS",
+    images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: "CareerOS, a CV under the scanner" }],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "CareerOS - find out why your CV gets filtered",
+    description:
+      "ATS-style scoring, line-level highlights, gap analysis and course recommendations. Free, no account needed.",
   },
 };
 

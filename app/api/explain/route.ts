@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { analyseWithGemini, AIError } from "@/lib/gemini";
 import { scoreLocally } from "@/lib/score";
 import { redactCV, describeRedaction } from "@/lib/redact";
-import { COOKIE_NAME, evaluate, ipCheck, readCookie } from "@/lib/ratelimit";
+import { COOKIE_NAME, DAILY_LIMIT, evaluate, ipCheck, readCookie } from "@/lib/ratelimit";
 import { roleById } from "@/lib/benchmark";
 import type { ApiError } from "@/lib/types";
 
@@ -37,7 +37,7 @@ export async function POST(request: NextRequest) {
   const ipState = ipCheck(ip, now);
   const verdict = evaluate(ipState.count, cookieState.count, ipState.resetAt);
   if (!verdict.allowed) {
-    return fail("rate_limited", "You've used today's 3 analyses. Try again tomorrow.", 429);
+    return fail("rate_limited", `You've used today's ${DAILY_LIMIT} analyses. Try again tomorrow.`, 429);
   }
 
   let body: {

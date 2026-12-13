@@ -84,7 +84,7 @@ export async function POST(request: NextRequest) {
   if (!verdict.allowed) {
     return fail(
       "rate_limited",
-      "You've used today's 3 analyses. Try again tomorrow.",
+      `You've used today's ${DAILY_LIMIT} analyses. Try again tomorrow.`,
       429,
       "The limit exists so one free AI key is not drained by a single visitor.",
     );

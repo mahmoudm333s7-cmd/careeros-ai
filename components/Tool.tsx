@@ -5,6 +5,7 @@ import Report from "./Report";
 import { scoreLocally, type LocalScore } from "@/lib/score";
 import { ROLES } from "@/lib/benchmark";
 import type { AIExplanation, ApiError } from "@/lib/types";
+import { DAILY_LIMIT } from "@/lib/ratelimit";
 
 type Phase = "idle" | "reading" | "counting" | "explaining" | "done";
 
@@ -282,7 +283,7 @@ export default function Tool() {
           {rateLimit ? (
             <span className="small muted num">{rateLimit.remaining} of {rateLimit.limit} left today</span>
           ) : (
-            <span className="small muted">3 analyses a day</span>
+            <span className="small muted num">{DAILY_LIMIT} analyses a day</span>
           )}
           <p className="privacy small">We don&apos;t store your CV. Analysis runs on Google Gemini.</p>
         </div>

@@ -415,3 +415,97 @@ input::placeholder, textarea::placeholder { color: color-mix(in srgb, var(--mute
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: 1ms !important; transition-duration: 1ms !important; }
 }
+
+/* ---------- Phase 1: contrast and target fixes ---------- */
+:root {
+  /* Borders on form controls and secondary buttons need 3:1 against the surface
+     they sit on (WCAG 1.4.11). #527180 is 3.49:1 on --desk, 3.13:1 on --panel.
+     Decorative card borders stay on the quieter --line. */
+  --border-strong: #527180;
+  /* The paper's muted labels at 4.5:1 or better, same slate hue. */
+  --paper-muted: #55656B;
+  --header-h: 64px;
+}
+
+input[type="text"], select, textarea { border-color: var(--border-strong); }
+.drop { border-color: var(--border-strong); }
+.btn-secondary { border-color: var(--border-strong); }
+
+html { color-scheme: dark; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+section[id], div[id="tool"], div[id="sample"] { scroll-margin-top: calc(var(--header-h) + 12px); }
+
+.paper-line.dim, .paper .paper-sub, .paper-tag { color: var(--paper-muted); }
+.paper .paper-line.dim { color: var(--paper-muted); }
+
+/* Standalone controls reach 44px on coarse pointers and below 1024px,
+   and keep at least 24px on desktop. Links inside paragraphs are exempt. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .nav-links a, .menu-panel a, .logo, .btn-link, .tab, .score-seg, .btn-sm { min-height: 44px; }
+  .logo, .nav-links a, .menu-panel a, .btn-link { display: inline-flex; align-items: center; }
+  .score-seg { min-width: 44px; }
+}
+
+/* ---------- the sample sheet ---------- */
+.sample-figure { margin: 0; }
+.sample-paper { width: 100%; max-width: 420px; margin-inline-start: auto; }
+.sample-body {
+  max-height: 460px; overflow: hidden;
+  /* the sheet is deliberately cropped: fade the cut so no line is sliced mid-glyph */
+  -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 40px), transparent);
+}
+.paper-line.empty { height: 8px; }
+.paper-title { font-size: 17px; }
+.paper-sub { color: var(--paper-muted); margin-bottom: 8px; }
+.line-note {
+  display: block;
+  font-size: 12px;
+  line-height: 1.3;
+  margin-top: 2px;
+  color: var(--paper-muted);
+}
+.line-note.note-bad { color: #9d2b3a; }
+.line-note.note-warn { color: #7a5a09; }
+.sample-caption { display: grid; gap: 4px; margin-top: var(--s4); max-width: 420px; margin-inline-start: auto; }
+.sample-score { font-weight: 600; font-size: 15px; color: var(--text); }
+.sample-score-detail { font-size: 13px; color: var(--muted); }
+.hero-annot { list-style: none; padding: 0; margin: var(--s4) 0 0; display: grid; gap: var(--s2); max-width: 420px; margin-inline-start: auto; }
+.annot i.dashed { background: transparent; border: 1px dashed var(--bad); }
+@media (max-width: 980px) {
+  .hero-art .paper { transform: none; }
+  .sample-caption, .hero-annot { margin-inline-start: 0; }
+}
+
+/* ---------- Phase 1: placeholders and why notes ---------- */
+mark.ph {
+  background: color-mix(in srgb, var(--warn) 26%, transparent);
+  color: inherit;
+  border-bottom: 1px dashed var(--warn);
+  padding: 0 2px;
+  border-radius: 2px;
+}
+.ph-note { color: var(--warn); margin-top: 4px; }
+.why-note { color: var(--muted); max-width: 62ch; }
+.why-note strong { color: var(--text); font-weight: 600; }
+
+/* Footer link: 22px tall text link was the one target under the desktop 24px floor. */
+.footer a { display: inline-flex; align-items: center; min-height: 24px; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .footer a { min-height: 44px; }
+}
+
+/* Bar headers are standalone buttons: 26px on mobile, under the 44px floor. */
+.bar-head { min-height: 24px; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .bar-head { min-height: 44px; }
+}
+
+/* Paper lines are buttons that open the editor: 24px tall and the tabs 37px
+   wide, both under the 44px floor on touch screens. */
+@media (max-width: 1023px), (pointer: coarse) {
+  .cv-line { display: flex; align-items: center; min-height: 44px; }
+  .tabs { gap: var(--s4); }
+  .tab { min-width: 44px; min-height: 44px; }
+}

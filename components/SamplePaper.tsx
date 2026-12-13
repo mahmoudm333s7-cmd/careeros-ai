@@ -1,92 +1,91 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { SAMPLE } from "@/lib/sample";
+import { isBulletLine, stripBulletMarker } from "@/lib/text";
 
-const LINES = [
-  { text: "Responsible for data analysis tasks", tone: "bad", delay: "0.8s" },
-  { text: "Worked with databases", tone: "warn", delay: "1.2s" },
-  { text: "Cut report time by 40% with a Python script", tone: "good", delay: "1.6s" },
-];
-
-const NOTES = [
-  { tone: "bad", text: "Responsible for data analysis tasks", note: "Weak opening, no result" },
-  { tone: "warn", text: "Worked with databases", note: "Which one? How much data?" },
-  { tone: "good", text: "Cut report time by 40% with a Python script", note: "Action and number" },
-];
-
-const MISSING = ["SQL", "Tableau", "A/B testing"];
-
+/**
+ * The hero sheet. Every number and every highlight on it comes from
+ * lib/sample.ts, which runs the real scorer over a fictional CV and job posting.
+ * The score is plain text in the server-rendered HTML: there is no count-up here
+ * and nothing starts at zero.
+ */
 export default function SamplePaper() {
-  const [on, setOn] = useState(false);
-  const [score, setScore] = useState(0);
+  const [revealed, setRevealed] = useState(false);
 
   useEffect(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduce) {
-      setOn(true);
-      setScore(62);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setRevealed(true);
       return;
     }
-    const marks = window.setTimeout(() => setOn(true), 60);
-    const start = 2600;
-    let frame = 0;
-    const counter = window.setTimeout(() => {
-      const t0 = performance.now();
-      const step = (now: number) => {
-        const progress = Math.min(1, (now - t0) / 900);
-        setScore(Math.round(62 * progress));
-        if (progress < 1) frame = requestAnimationFrame(step);
-      };
-      frame = requestAnimationFrame(step);
-    }, start);
-    return () => {
-      window.clearTimeout(marks);
-      window.clearTimeout(counter);
-      cancelAnimationFrame(frame);
-    };
+    const timer = window.setTimeout(() => setRevealed(true), 60);
+    return () => window.clearTimeout(timer);
   }, []);
+
+  const lines = SAMPLE.cvText.split("\n");
+  const weak = new Map(SAMPLE.weakLines.map((line) => [line.text, line]));
 
   return (
     <div className="hero-art" id="sample">
-      <div className="paper">
-        <div className="beam" aria-hidden="true" />
-        <span className="paper-tag">Sample</span>
-        <p className="paper-title">Alex Doe · Data Analyst</p>
-        <p className="paper-line dim">SUMMARY</p>
-        <p className="paper-line">Analyst with two years on reporting pipelines.</p>
-        <p className="paper-line dim" style={{ marginTop: 12 }}>EXPERIENCE</p>
-        {LINES.map((line) => (
-          <p className="paper-line" key={line.text}>
-            <span className={`mark ${line.tone}${on ? " on" : ""}`} style={{ ["--d" as string]: line.delay }}>
-              {line.text}
-            </span>
-          </p>
-        ))}
-        <p className="paper-line dim" style={{ marginTop: 12 }}>SKILLS</p>
-        <p className="paper-line">Python, pandas, PostgreSQL, Git</p>
-        <p className="paper-line dim" style={{ marginTop: 12 }}>EDUCATION</p>
-        <p className="paper-line">BSc Statistics, 2024</p>
+      <figure className="sample-figure">
+        <div className="paper sample-paper">
+          <div className="beam" aria-hidden="true" />
+          <span className="paper-tag">Sample</span>
+          <div className="sample-body">
+            {lines.map((line, index) => {
+              const trimmed = line.trim();
+              if (!trimmed) return <div key={index} className="paper-line empty" />;
 
-        <div className="hero-chips chips" style={{ marginTop: 16 }}>
-          {MISSING.map((term) => (
-            <span className="chip chip-missing" key={term}>{term}</span>
-          ))}
+              if (isBulletLine(line)) {
+                const body = stripBulletMarker(line);
+                const marked = weak.get(body);
+                const tone = marked ? marked.tone : "good";
+                return (
+                  <p className="paper-line" key={index}>
+                    <span className={`mark ${tone}${revealed ? " on" : ""}`} style={{ ["--d" as string]: `${0.7 + index * 0.12}s` }}>
+                      {body}
+                    </span>
+                    {marked ? <span className={`line-note note-${tone}`}>{marked.note}</span> : null}
+                  </p>
+                );
+              }
+
+              const isHeading = /^[A-Z][A-Z\s]+$/.test(trimmed) && trimmed.length < 24;
+              const isTitle = index === 0;
+              return (
+                <p key={index} className={`paper-line${isHeading ? " paper-h" : ""}${isTitle ? " paper-title" : ""}${index === 1 ? " paper-sub" : ""}`}>
+                  {trimmed}
+                </p>
+              );
+            })}
+          </div>
+
+          <div className="chips hero-chips">
+            {SAMPLE.missingKeywords.map((term) => (
+              <span className="chip chip-missing" key={term}>
+                {term}
+              </span>
+            ))}
+          </div>
         </div>
-      </div>
 
-      <div className="hero-annot">
-        {NOTES.map((item) => (
-          <span className="annot" key={item.text}>
-            <i className={item.tone} aria-hidden="true" />
-            {item.note}
+        <figcaption className="sample-caption">
+          <span className="sample-score num">
+            CareerOS found {SAMPLE.opportunities} opportunities in this sample
           </span>
-        ))}
-        <span className="annot">
-          <i className="bad" aria-hidden="true" />
-          Dashed keywords: asked for by the job, missing from the CV
-        </span>
-        <span className="annot num">Score for this sample: {score}/100</span>
-      </div>
+          <span className="sample-score-detail">
+            Score {SAMPLE.score}/100 · {SAMPLE.missingKeywords.length} missing keywords ·{" "}
+            {SAMPLE.weakLines.length} weak lines
+          </span>
+          <span className="small muted">See what the analysis catches before you upload your own CV.</span>
+        </figcaption>
+      </figure>
+
+      <ul className="hero-annot">
+        <li className="annot"><i className="bad" aria-hidden="true" />Weak line: no result, no number</li>
+        <li className="annot"><i className="good" aria-hidden="true" />Measurable line: action and a number</li>
+        <li className="annot"><i className="bad dashed" aria-hidden="true" />Dashed: asked for by the job, missing from the CV</li>
+      </ul>
     </div>
   );
 }
