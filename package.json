@@ -1,0 +1,28 @@
+{
+  "name": "careeros-ai",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CareerOS - an AI CV analyst: real ATS scoring, gap analysis, line-level rewrites and course recommendations.",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "mammoth": "^1.13.1",
+    "next": "15.5.29",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "unpdf": "^3.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "puppeteer-core": "^24.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

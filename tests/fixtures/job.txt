@@ -1,0 +1,23 @@
+Bioinformatics Scientist - Transcriptomics
+
+We are looking for a bioinformatics scientist to join our computational biology team. You will analyse
+high-throughput sequencing data, build reproducible pipelines, and work closely with wet-lab scientists
+to turn raw reads into biological insight.
+
+Responsibilities
+- Analyse bulk and single-cell RNA-seq datasets using R, Bioconductor and Python
+- Build and maintain reproducible pipelines with Nextflow or Snakemake on a Linux cluster
+- Perform differential expression, pathway enrichment and statistical genetics analyses
+- Develop interactive visualisations and dashboards so biologists can explore results
+- Write documentation and present findings to collaborators and at conferences
+- Contribute to publications and maintain analysis code in Git
+
+Requirements
+- MSc or PhD in bioinformatics, computational biology or a related field
+- Strong R and Python programming, including pandas, NumPy and Bioconductor packages such as DESeq2
+- Experience with variant calling tools such as GATK and samtools
+- Solid statistics background: hypothesis testing, regression, multiple testing correction
+- Comfortable on the command line in Linux, with Git and Docker
+- Experience with cloud platforms (AWS) and workflow orchestration is a plus
+- Excellent written communication in English; publications in peer-reviewed journals preferred
+- Experience with machine learning on omics data is a bonus

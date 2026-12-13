@@ -1,0 +1,40 @@
+Mahmoud Khalaf-Allah
+Bioinformatics and Biotechnology Student
+Qina, Egypt · mahmoud.khalaf@example.com · +20 102 323 7934
+linkedin.com/in/mahmoudkhalaf · github.com/mahmoudm333s7-cmd
+
+SUMMARY
+Bioinformatics student working on RNA-seq analysis in R and Python. Built reproducible
+pipelines for differential expression and single-cell data, and published an R Shiny
+application that runs DESeq2 on user-supplied count matrices.
+
+SKILLS
+Languages: R, Python, SQL, Bash
+Analysis: DESeq2, edgeR, Seurat, Scanpy, Bioconductor, pandas, NumPy, scikit-learn
+Data: RNA-seq, single-cell RNA-seq, variant calling, GATK, samtools
+Tools: Git, Linux, Docker, Nextflow, Snakemake
+
+EXPERIENCE
+Bioinformatics Intern, Egyptian Genome Project — 2025 to Present
+- Analysed 48 RNA-seq samples with DESeq2 and identified 342 differentially expressed genes at FDR 0.05
+- Built a Nextflow pipeline that cut reprocessing time from 6 hours to 40 minutes across 12 runs
+- Wrote documentation and trained 4 lab members on the pipeline
+
+Research Assistant, University Bioinformatics Lab — 2024 to 2025
+- Processed single-cell RNA-seq data for 18,000 cells using Seurat and Scanpy
+- Ran pathway enrichment analysis on 1,200 differentially expressed genes and summarised 9 pathways
+- Presented weekly results to a team of 7 researchers
+
+PROJECTS
+gene-expression-explorer — R Shiny app that runs DESeq2 on a count matrix and shows volcano, PCA and heatmap views
+cv-analyser — Python tool that scores CVs against job descriptions and reports keyword gaps
+
+EDUCATION
+BSc Biotechnology, South Valley University — 2023 to 2027 (expected)
+Coursework: statistics, molecular biology, genomics, programming
+
+CERTIFICATIONS
+Bioconductor for Genomics Analysis, Coursera, 2025
+
+LANGUAGES
+Arabic (native), English (C1)

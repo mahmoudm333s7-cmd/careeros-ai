@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "note": "Role benchmark. Each role lists the requirements that actually recur in public job postings for that title: the skills employers screen for, the secondary skills that separate a good match from a strong one, and the phrases postings use. Compiled by hand from publicly posted job descriptions; it is not scraped live, not derived from any person's CV, and it is reviewed by hand (see 'lastReviewed').",
+  "lastReviewed": "2026-12-13",
+  "roles": [
+    {
+      "id": "frontend-developer",
+      "title": "Frontend Developer",
+      "aliases": ["frontend", "front end", "front-end", "react developer", "ui developer", "web developer", "web frontend"],
+      "coreSkills": ["javascript", "typescript", "react", "html", "css", "responsive", "git", "rest", "testing", "accessibility"],
+      "niceToHave": ["nextjs", "redux", "tailwind", "webpack", "jest", "playwright", "figma", "systemdesign"],
+      "phrases": ["3+ years building production web interfaces", "strong JavaScript and TypeScript", "component-driven development", "collaborate with design and backend", "performance and accessibility budgets"]
+    },
+    {
+      "id": "fullstack-developer",
+      "title": "Full Stack Developer",
+      "aliases": ["full stack", "fullstack", "full-stack", "software engineer", "software developer", "web developer full stack"],
+      "coreSkills": ["javascript", "typescript", "react", "nodejs", "rest", "sql", "git", "docker", "testing", "systemdesign"],
+      "niceToHave": ["nextjs", "postgresql", "mongodb", "aws", "cicd", "graphql", "redis", "microservices"],
+      "phrases": ["end-to-end ownership of features", "design and consume REST APIs", "relational database modelling", "ship to production weekly", "work across the stack"]
+    },
+    {
+      "id": "backend-developer",
+      "title": "Backend Developer",
+      "aliases": ["backend", "back end", "back-end", "api developer", "server side", "platform engineer"],
+      "coreSkills": ["python", "sql", "rest", "docker", "git", "postgresql", "redis", "microservices", "systemdesign", "testing"],
+      "niceToHave": ["java", "go", "kubernetes", "kafka", "aws", "observability", "graphql", "cicd"],
+      "phrases": ["design scalable services", "database schema design", "API design and versioning", "on-call rotation", "high-throughput systems"]
+    },
+    {
+      "id": "data-analyst",
+      "title": "Data Analyst",
+      "aliases": ["data analyst", "business analyst", "analytics", "bi analyst", "business intelligence", "insights analyst"],
+      "coreSkills": ["sql", "excel", "dataviz", "statistics", "python", "datamodeling", "communication", "stakeholders"],
+      "niceToHave": ["tableau", "powerbi", "looker", "pandas", "etl", "abtesting", "okrs", "analytics"],
+      "phrases": ["turn data into decisions", "build dashboards for stakeholders", "write complex SQL", "define and track KPIs", "present findings to non-technical teams"]
+    },
+    {
+      "id": "data-scientist",
+      "title": "Data Scientist",
+      "aliases": ["data scientist", "data science", "applied scientist", "quantitative analyst"],
+      "coreSkills": ["python", "sql", "statistics", "pandas", "sklearn", "ml", "dataviz", "communication", "abtesting"],
+      "niceToHave": ["pytorch", "tensorflow", "xgboost", "featureeng", "timeseries", "spark", "mlops", "llm"],
+      "phrases": ["end-to-end model development", "statistical rigour", "experiment design and analysis", "communicate results to leadership", "productionise models"]
+    },
+    {
+      "id": "ml-engineer",
+      "title": "Machine Learning Engineer",
+      "aliases": ["machine learning engineer", "ml engineer", "ai engineer", "deep learning engineer", "mlops engineer"],
+      "coreSkills": ["python", "pytorch", "ml", "deeplearning", "mlops", "docker", "sql", "git", "statistics", "featureeng"],
+      "niceToHave": ["tensorflow", "kubernetes", "aws", "spark", "llm", "nlp", "computervision", "cicd"],
+      "phrases": ["train and deploy models at scale", "model monitoring and retraining", "feature pipelines", "GPU workloads", "own the model lifecycle"]
+    },
+    {
+      "id": "bioinformatics-scientist",
+      "title": "Bioinformatics Scientist",
+      "aliases": ["bioinformatics", "bioinformatician", "computational biologist", "bioinformatics analyst", "genomics analyst", "computational biology"],
+      "coreSkills": ["bioinformatics", "r", "python", "rnaseq", "statistics", "linux", "git", "genomics", "ngs", "documentation"],
+      "niceToHave": ["bioconductor", "singlecell", "pathway", "biopython", "statgen", "proteomics", "microbiome", "research"],
+      "phrases": ["analyse high-throughput sequencing data", "reproducible analysis pipelines", "collaborate with wet-lab scientists", "publication-quality figures", "command-line tools on a Linux cluster"]
+    },
+    {
+      "id": "devops-engineer",
+      "title": "DevOps Engineer",
+      "aliases": ["devops", "sre", "site reliability", "platform engineer", "infrastructure engineer", "cloud engineer"],
+      "coreSkills": ["linux", "docker", "kubernetes", "terraform", "cicd", "aws", "git", "observability", "systemdesign"],
+      "niceToHave": ["python", "go", "azure", "gcp", "nginx", "security", "kafka", "linux"],
+      "phrases": ["infrastructure as code", "reduce toil and improve reliability", "incident response", "CI/CD pipelines", "SLOs and monitoring"]
+    },
+    {
+      "id": "mobile-developer",
+      "title": "Mobile Developer",
+      "aliases": ["mobile developer", "android developer", "ios developer", "mobile engineer", "react native developer", "flutter developer"],
+      "coreSkills": ["reactnative", "swift", "kotlin", "rest", "git", "testing", "responsive", "accessibility"],
+      "niceToHave": ["flutter", "typescript", "javascript", "docker", "cicd", "figma", "firebase"],
+      "phrases": ["ship to the App Store and Play Store", "offline-first mobile UX", "native performance", "push notifications and deep links"]
+    },
+    {
+      "id": "qa-engineer",
+      "title": "QA Engineer",
+      "aliases": ["qa engineer", "quality assurance", "test engineer", "sdet", "qa analyst", "automation engineer"],
+      "coreSkills": ["testing", "playwright", "postman", "sql", "git", "documentation", "communication", "problemsolving"],
+      "niceToHave": ["javascript", "python", "cicd", "docker", "jest", "security", "agile"],
+      "phrases": ["test strategy and test plans", "regression suites", "defect triage", "automation coverage", "shift-left quality"]
+    },
+    {
+      "id": "cybersecurity-analyst",
+      "title": "Cybersecurity Analyst",
+      "aliases": ["cybersecurity", "cyber security", "security analyst", "soc analyst", "information security", "penetration tester"],
+      "coreSkills": ["security", "linux", "git", "documentation", "communication", "problemsolving", "sql"],
+      "niceToHave": ["python", "aws", "docker", "kubernetes", "cicd", "observability"],
+      "phrases": ["monitor and triage security alerts", "incident response playbooks", "vulnerability management", "risk assessments", "compliance frameworks"]
+    },
+    {
+      "id": "product-manager",
+      "title": "Product Manager",
+      "aliases": ["product manager", "product owner", "technical product manager", "product lead", "associate product manager"],
+      "coreSkills": ["product", "agile", "userresearch", "okrs", "stakeholders", "communication", "analytics", "dataviz"],
+      "niceToHave": ["sql", "figma", "abtesting", "projectmgmt", "crm", "seo"],
+      "phrases": ["own the product roadmap", "write clear specs and PRDs", "prioritise ruthlessly", "work with engineering and design", "define success metrics"]
+    },
+    {
+      "id": "digital-marketer",
+      "title": "Digital Marketer",
+      "aliases": ["digital marketing", "growth marketer", "marketing specialist", "performance marketing", "content marketer", "seo specialist"],
+      "coreSkills": ["seo", "content", "ads", "emailmarketing", "analytics", "crm", "communication", "okrs"],
+      "niceToHave": ["copywriting", "dataviz", "excel", "sql", "figma", "abtesting"],
+      "phrases": ["own acquisition channels", "campaign performance and ROAS", "SEO and content strategy", "email lifecycle campaigns", "report on funnel metrics"]
+    }
+  ]
+}

@@ -1,0 +1,1652 @@
+{
+  "version": 1,
+  "note": "Skill lexicon used for deterministic keyword matching. Every alias is matched as a whole word or phrase against normalised CV and job-description text. Curated by hand; see README 'How the keyword match works'.",
+  "terms": [
+    {
+      "id": "javascript",
+      "label": "JavaScript",
+      "aliases": [
+        "javascript",
+        "js",
+        "ecmascript",
+        "es6"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "typescript",
+      "label": "TypeScript",
+      "aliases": [
+        "typescript",
+        "ts"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "react",
+      "label": "React",
+      "aliases": [
+        "react",
+        "reactjs",
+        "react.js",
+        "react js"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "nextjs",
+      "label": "Next.js",
+      "aliases": [
+        "nextjs",
+        "next.js",
+        "next js"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "vue",
+      "label": "Vue",
+      "aliases": [
+        "vue",
+        "vuejs",
+        "vue.js",
+        "nuxt"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "angular",
+      "label": "Angular",
+      "aliases": [
+        "angular",
+        "angularjs"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "svelte",
+      "label": "Svelte",
+      "aliases": [
+        "svelte",
+        "sveltekit"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "redux",
+      "label": "Redux",
+      "aliases": [
+        "redux",
+        "zustand",
+        "mobx"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "tailwind",
+      "label": "Tailwind CSS",
+      "aliases": [
+        "tailwind",
+        "tailwindcss",
+        "tailwind css"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "html",
+      "label": "HTML",
+      "aliases": [
+        "html",
+        "html5",
+        "semantic html"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "css",
+      "label": "CSS",
+      "aliases": [
+        "css",
+        "css3",
+        "sass",
+        "scss",
+        "less"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "accessibility",
+      "label": "Accessibility (a11y)",
+      "aliases": [
+        "accessibility",
+        "a11y",
+        "wcag",
+        "screen reader"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "responsive",
+      "label": "Responsive design",
+      "aliases": [
+        "responsive design",
+        "responsive",
+        "mobile first",
+        "cross browser"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "webpack",
+      "label": "Bundlers (webpack / Vite)",
+      "aliases": [
+        "webpack",
+        "vite",
+        "rollup",
+        "esbuild",
+        "parcel"
+      ],
+      "tags": [
+        "frontend"
+      ]
+    },
+    {
+      "id": "jest",
+      "label": "Jest",
+      "aliases": [
+        "jest",
+        "vitest",
+        "mocha"
+      ],
+      "tags": [
+        "frontend",
+        "testing"
+      ]
+    },
+    {
+      "id": "playwright",
+      "label": "Playwright / Cypress",
+      "aliases": [
+        "playwright",
+        "cypress",
+        "puppeteer",
+        "selenium"
+      ],
+      "tags": [
+        "testing"
+      ]
+    },
+    {
+      "id": "nodejs",
+      "label": "Node.js",
+      "aliases": [
+        "nodejs",
+        "node.js",
+        "node js",
+        "node"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "express",
+      "label": "Express",
+      "aliases": [
+        "express",
+        "expressjs",
+        "express.js",
+        "nestjs",
+        "fastify"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "python",
+      "label": "Python",
+      "aliases": [
+        "python",
+        "python3"
+      ],
+      "tags": [
+        "backend",
+        "data"
+      ]
+    },
+    {
+      "id": "django",
+      "label": "Django",
+      "aliases": [
+        "django",
+        "drf"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "flask",
+      "label": "Flask / FastAPI",
+      "aliases": [
+        "flask",
+        "fastapi"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "java",
+      "label": "Java",
+      "aliases": [
+        "java",
+        "jvm"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "spring",
+      "label": "Spring Boot",
+      "aliases": [
+        "spring",
+        "spring boot",
+        "springboot"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "csharp",
+      "label": "C# / .NET",
+      "aliases": [
+        "c#",
+        "csharp",
+        ".net",
+        "dotnet",
+        "asp.net"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "go",
+      "label": "Go",
+      "aliases": [
+        "Go",
+        "golang",
+        "go lang",
+        "go developer"
+      ],
+      "tags": [
+        "backend"
+      ],
+      "caseSensitive": [
+        "Go"
+      ]
+    },
+    {
+      "id": "rust",
+      "label": "Rust",
+      "aliases": [
+        "rust"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "php",
+      "label": "PHP / Laravel",
+      "aliases": [
+        "php",
+        "laravel",
+        "symfony"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "ruby",
+      "label": "Ruby / Rails",
+      "aliases": [
+        "ruby",
+        "rails",
+        "ruby on rails"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "graphql",
+      "label": "GraphQL",
+      "aliases": [
+        "graphql",
+        "apollo"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "rest",
+      "label": "REST APIs",
+      "aliases": [
+        "rest",
+        "restful",
+        "rest api",
+        "rest apis",
+        "openapi",
+        "swagger"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "microservices",
+      "label": "Microservices",
+      "aliases": [
+        "microservices",
+        "microservice",
+        "service oriented"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "redis",
+      "label": "Redis / caching",
+      "aliases": [
+        "redis",
+        "memcached",
+        "caching",
+        "cache"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "postgresql",
+      "label": "PostgreSQL",
+      "aliases": [
+        "postgresql",
+        "postgres",
+        "psql"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "mysql",
+      "label": "MySQL",
+      "aliases": [
+        "mysql",
+        "mariadb"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "mongodb",
+      "label": "MongoDB",
+      "aliases": [
+        "mongodb",
+        "mongo",
+        "nosql",
+        "dynamodb"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "sql",
+      "label": "SQL",
+      "aliases": [
+        "sql",
+        "t-sql",
+        "plsql",
+        "queries"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "elasticsearch",
+      "label": "Elasticsearch",
+      "aliases": [
+        "elasticsearch",
+        "opensearch",
+        "kibana"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka / queues",
+      "aliases": [
+        "kafka",
+        "rabbitmq",
+        "pubsub",
+        "message queue",
+        "sqs"
+      ],
+      "tags": [
+        "backend"
+      ]
+    },
+    {
+      "id": "docker",
+      "label": "Docker",
+      "aliases": [
+        "docker",
+        "containerisation",
+        "containerization",
+        "containers"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "kubernetes",
+      "label": "Kubernetes",
+      "aliases": [
+        "kubernetes",
+        "k8s",
+        "helm",
+        "eks",
+        "aks"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "terraform",
+      "label": "Terraform / IaC",
+      "aliases": [
+        "terraform",
+        "infrastructure as code",
+        "iac",
+        "pulumi",
+        "cloudformation"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "aws",
+      "label": "AWS",
+      "aliases": [
+        "aws",
+        "amazon web services",
+        "ec2",
+        "s3",
+        "lambda"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "azure",
+      "label": "Azure",
+      "aliases": [
+        "azure",
+        "microsoft azure"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "gcp",
+      "label": "Google Cloud",
+      "aliases": [
+        "gcp",
+        "google cloud",
+        "bigquery",
+        "gke"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "cicd",
+      "label": "CI/CD",
+      "aliases": [
+        "ci cd",
+        "cicd",
+        "continuous integration",
+        "continuous delivery",
+        "continuous deployment",
+        "github actions",
+        "gitlab ci",
+        "jenkins"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "linux",
+      "label": "Linux",
+      "aliases": [
+        "linux",
+        "unix",
+        "bash",
+        "shell scripting",
+        "ubuntu"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "nginx",
+      "label": "Web servers (nginx)",
+      "aliases": [
+        "nginx",
+        "apache",
+        "load balancing",
+        "reverse proxy"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "git",
+      "label": "Git",
+      "aliases": [
+        "git",
+        "github",
+        "gitlab",
+        "version control",
+        "bitbucket"
+      ],
+      "tags": [
+        "engineering"
+      ]
+    },
+    {
+      "id": "systemdesign",
+      "label": "System design",
+      "aliases": [
+        "system design",
+        "distributed systems",
+        "scalability",
+        "architecture"
+      ],
+      "tags": [
+        "engineering"
+      ]
+    },
+    {
+      "id": "observability",
+      "label": "Monitoring / observability",
+      "aliases": [
+        "monitoring",
+        "observability",
+        "prometheus",
+        "grafana",
+        "datadog",
+        "logging"
+      ],
+      "tags": [
+        "devops"
+      ]
+    },
+    {
+      "id": "pandas",
+      "label": "pandas",
+      "aliases": [
+        "pandas",
+        "dataframes",
+        "data frame"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "numpy",
+      "label": "NumPy",
+      "aliases": [
+        "numpy",
+        "scipy",
+        "scientific computing"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "sklearn",
+      "label": "scikit-learn",
+      "aliases": [
+        "scikit learn",
+        "scikitlearn",
+        "sklearn"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "tensorflow",
+      "label": "TensorFlow",
+      "aliases": [
+        "tensorflow",
+        "keras",
+        "tf"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "pytorch",
+      "label": "PyTorch",
+      "aliases": [
+        "pytorch",
+        "torch"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "xgboost",
+      "label": "Gradient boosting (XGBoost)",
+      "aliases": [
+        "xgboost",
+        "lightgbm",
+        "catboost",
+        "gradient boosting",
+        "random forest"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "statistics",
+      "label": "Statistics",
+      "aliases": [
+        "statistics",
+        "statistical",
+        "hypothesis testing",
+        "regression",
+        "bayesian",
+        "probability"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "abtesting",
+      "label": "A/B testing",
+      "aliases": [
+        "a b testing",
+        "ab testing",
+        "a b test",
+        "ab test",
+        "a b tests",
+        "ab tests",
+        "a/b test",
+        "experimentation",
+        "experiment design"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "dataviz",
+      "label": "Data visualisation",
+      "aliases": [
+        "data visualisation",
+        "data visualization",
+        "dashboards",
+        "plotly",
+        "matplotlib",
+        "seaborn",
+        "ggplot"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "tableau",
+      "label": "Tableau",
+      "aliases": [
+        "tableau"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "powerbi",
+      "label": "Power BI",
+      "aliases": [
+        "power bi",
+        "powerbi",
+        "dax"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "looker",
+      "label": "Looker / Looker Studio",
+      "aliases": [
+        "looker",
+        "looker studio",
+        "data studio"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "excel",
+      "label": "Excel",
+      "aliases": [
+        "excel",
+        "spreadsheets",
+        "pivot tables",
+        "vlookup"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "etl",
+      "label": "ETL / pipelines",
+      "aliases": [
+        "etl",
+        "elt",
+        "data pipeline",
+        "data pipelines",
+        "airflow",
+        "dbt",
+        "data ingestion"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "spark",
+      "label": "Spark / big data",
+      "aliases": [
+        "spark",
+        "pyspark",
+        "hadoop",
+        "databricks",
+        "big data"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "datamodeling",
+      "label": "Data modelling",
+      "aliases": [
+        "data modelling",
+        "data modeling",
+        "dimensional model",
+        "star schema",
+        "warehouse",
+        "data warehouse"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "ml",
+      "label": "Machine learning",
+      "aliases": [
+        "machine learning",
+        "ml models",
+        "predictive modelling",
+        "predictive modeling",
+        "model training"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "deeplearning",
+      "label": "Deep learning",
+      "aliases": [
+        "deep learning",
+        "neural networks",
+        "cnn",
+        "rnn",
+        "transformer"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "nlp",
+      "label": "NLP",
+      "aliases": [
+        "nlp",
+        "natural language processing",
+        "text mining",
+        "embeddings"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "computervision",
+      "label": "Computer vision",
+      "aliases": [
+        "computer vision",
+        "image classification",
+        "opencv"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "llm",
+      "label": "LLMs / GenAI",
+      "aliases": [
+        "llm",
+        "llms",
+        "large language model",
+        "generative ai",
+        "genai",
+        "rag",
+        "prompt engineering",
+        "openai",
+        "gemini"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "mlops",
+      "label": "MLOps",
+      "aliases": [
+        "mlops",
+        "model deployment",
+        "model serving",
+        "feature store"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "featureeng",
+      "label": "Feature engineering",
+      "aliases": [
+        "feature engineering",
+        "feature selection"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "timeseries",
+      "label": "Time series",
+      "aliases": [
+        "time series",
+        "forecasting",
+        "arima"
+      ],
+      "tags": [
+        "data"
+      ]
+    },
+    {
+      "id": "recsys",
+      "label": "Recommender systems",
+      "aliases": [
+        "recommender",
+        "recommendation system",
+        "recommendation engine"
+      ],
+      "tags": [
+        "ml"
+      ]
+    },
+    {
+      "id": "bioinformatics",
+      "label": "Bioinformatics",
+      "aliases": [
+        "bioinformatics",
+        "computational biology",
+        "biostatistics"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "r",
+      "label": "R",
+      "aliases": [
+        "R",
+        "rstudio",
+        "tidyverse",
+        "ggplot2",
+        "shiny"
+      ],
+      "tags": [
+        "bio",
+        "data"
+      ],
+      "caseSensitive": [
+        "R"
+      ]
+    },
+    {
+      "id": "bioconductor",
+      "label": "Bioconductor",
+      "aliases": [
+        "bioconductor",
+        "deseq2",
+        "edger",
+        "limma"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "rnaseq",
+      "label": "RNA-seq analysis",
+      "aliases": [
+        "rna seq",
+        "rnaseq",
+        "transcriptomics",
+        "differential expression",
+        "gene expression"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "singlecell",
+      "label": "Single-cell analysis",
+      "aliases": [
+        "single cell",
+        "scrna seq",
+        "single cell rna",
+        "seurat",
+        "scanpy",
+        "10x genomics"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "genomics",
+      "label": "Genomics",
+      "aliases": [
+        "genomics",
+        "genome",
+        "whole genome",
+        "wgs",
+        "wes",
+        "variant calling",
+        "gatk",
+        "samtools",
+        "bcftools"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "ngs",
+      "label": "NGS pipelines",
+      "aliases": [
+        "next generation sequencing",
+        "ngs",
+        "nextflow",
+        "snakemake",
+        "illumina",
+        "nanopore"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "biopython",
+      "label": "Biopython",
+      "aliases": [
+        "biopython",
+        "blast",
+        "bioperl"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "statgen",
+      "label": "Statistical genetics",
+      "aliases": [
+        "statistical genetics",
+        "gwas",
+        "genome wide association",
+        "population genetics",
+        "phylogenetics"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "proteomics",
+      "label": "Proteomics / metabolomics",
+      "aliases": [
+        "proteomics",
+        "metabolomics",
+        "mass spectrometry",
+        "lc ms"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "microbiome",
+      "label": "Microbiome analysis",
+      "aliases": [
+        "microbiome",
+        "metagenomics",
+        "qiime",
+        "16s",
+        "taxonomic profiling"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "pathway",
+      "label": "Pathway / enrichment analysis",
+      "aliases": [
+        "pathway analysis",
+        "enrichment analysis",
+        "go enrichment",
+        "gsea",
+        "kegg"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "lab",
+      "label": "Wet-lab skills",
+      "aliases": [
+        "pcr",
+        "cell culture",
+        "western blot",
+        "elisa",
+        "chromatography",
+        "microscopy",
+        "cloning",
+        "spectrophotometry",
+        "flow cytometry"
+      ],
+      "tags": [
+        "bio"
+      ]
+    },
+    {
+      "id": "reactnative",
+      "label": "React Native",
+      "aliases": [
+        "react native",
+        "expo"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "id": "flutter",
+      "label": "Flutter",
+      "aliases": [
+        "flutter",
+        "dart"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "id": "swift",
+      "label": "Swift / iOS",
+      "aliases": [
+        "swift",
+        "swiftui",
+        "ios",
+        "xcode"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "id": "kotlin",
+      "label": "Kotlin / Android",
+      "aliases": [
+        "kotlin",
+        "android",
+        "jetpack compose"
+      ],
+      "tags": [
+        "mobile"
+      ]
+    },
+    {
+      "id": "testing",
+      "label": "Automated testing",
+      "aliases": [
+        "unit testing",
+        "unit tests",
+        "integration testing",
+        "test automation",
+        "tdd",
+        "test coverage",
+        "qa"
+      ],
+      "tags": [
+        "testing"
+      ]
+    },
+    {
+      "id": "postman",
+      "label": "API testing (Postman)",
+      "aliases": [
+        "postman",
+        "soapui",
+        "api testing"
+      ],
+      "tags": [
+        "testing"
+      ]
+    },
+    {
+      "id": "security",
+      "label": "Security fundamentals",
+      "aliases": [
+        "penetration testing",
+        "pentest",
+        "owasp",
+        "vulnerability assessment",
+        "threat modelling",
+        "threat modeling",
+        "incident response",
+        "siem",
+        "soc",
+        "cryptography",
+        "burp suite",
+        "wireshark",
+        "iso 27001",
+        "nist"
+      ],
+      "tags": [
+        "security"
+      ]
+    },
+    {
+      "id": "product",
+      "label": "Product management",
+      "aliases": [
+        "product management",
+        "product owner",
+        "roadmap",
+        "roadmapping",
+        "product strategy",
+        "prd",
+        "backlog"
+      ],
+      "tags": [
+        "product"
+      ]
+    },
+    {
+      "id": "agile",
+      "label": "Agile / Scrum",
+      "aliases": [
+        "agile",
+        "scrum",
+        "kanban",
+        "sprint",
+        "sprints",
+        "jira",
+        "standup"
+      ],
+      "tags": [
+        "product"
+      ]
+    },
+    {
+      "id": "userresearch",
+      "label": "User research",
+      "aliases": [
+        "user research",
+        "usability testing",
+        "user interviews",
+        "ux research"
+      ],
+      "tags": [
+        "product"
+      ]
+    },
+    {
+      "id": "figma",
+      "label": "Figma / design",
+      "aliases": [
+        "figma",
+        "sketch",
+        "adobe xd",
+        "wireframes",
+        "prototyping",
+        "design system"
+      ],
+      "tags": [
+        "design"
+      ]
+    },
+    {
+      "id": "stakeholders",
+      "label": "Stakeholder management",
+      "aliases": [
+        "stakeholder management",
+        "stakeholders",
+        "cross functional",
+        "cross-functional",
+        "client facing"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "okrs",
+      "label": "OKRs / KPIs",
+      "aliases": [
+        "okr",
+        "okrs",
+        "kpi",
+        "kpis",
+        "metrics driven",
+        "north star"
+      ],
+      "tags": [
+        "product"
+      ]
+    },
+    {
+      "id": "analytics",
+      "label": "Web/product analytics",
+      "aliases": [
+        "google analytics",
+        "ga4",
+        "mixpanel",
+        "amplitude",
+        "segment",
+        "product analytics"
+      ],
+      "tags": [
+        "product"
+      ]
+    },
+    {
+      "id": "seo",
+      "label": "SEO",
+      "aliases": [
+        "seo",
+        "search engine optimisation",
+        "search engine optimization",
+        "keyword research",
+        "backlinks"
+      ],
+      "tags": [
+        "marketing"
+      ]
+    },
+    {
+      "id": "content",
+      "label": "Content marketing",
+      "aliases": [
+        "content marketing",
+        "copywriting",
+        "blog",
+        "content strategy",
+        "social media"
+      ],
+      "tags": [
+        "marketing"
+      ]
+    },
+    {
+      "id": "emailmarketing",
+      "label": "Email marketing",
+      "aliases": [
+        "email marketing",
+        "mailchimp",
+        "klaviyo",
+        "newsletter",
+        "lifecycle marketing"
+      ],
+      "tags": [
+        "marketing"
+      ]
+    },
+    {
+      "id": "crm",
+      "label": "CRM (Salesforce / HubSpot)",
+      "aliases": [
+        "salesforce",
+        "hubspot",
+        "crm",
+        "pipedrive"
+      ],
+      "tags": [
+        "marketing"
+      ]
+    },
+    {
+      "id": "ads",
+      "label": "Paid ads",
+      "aliases": [
+        "google ads",
+        "facebook ads",
+        "meta ads",
+        "ppc",
+        "paid ads",
+        "paid media",
+        "roas"
+      ],
+      "tags": [
+        "marketing"
+      ]
+    },
+    {
+      "id": "projectmgmt",
+      "label": "Project management",
+      "aliases": [
+        "project management",
+        "programme management",
+        "program management",
+        "asana",
+        "trello",
+        "ms project",
+        "notion"
+      ],
+      "tags": [
+        "product"
+      ]
+    },
+    {
+      "id": "communication",
+      "label": "Communication",
+      "aliases": [
+        "communication",
+        "communicating",
+        "written communication",
+        "presentation",
+        "presentations",
+        "public speaking"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "teamwork",
+      "label": "Teamwork",
+      "aliases": [
+        "teamwork",
+        "team player",
+        "collaboration",
+        "collaborative",
+        "cross team"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "leadership",
+      "label": "Leadership",
+      "aliases": [
+        "leadership",
+        "led a team",
+        "team lead",
+        "mentoring",
+        "mentored",
+        "line management",
+        "managed a team"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "problemsolving",
+      "label": "Problem solving",
+      "aliases": [
+        "problem solving",
+        "analytical thinking",
+        "troubleshooting",
+        "root cause"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "documentation",
+      "label": "Documentation",
+      "aliases": [
+        "documentation",
+        "technical writing",
+        "runbooks",
+        "sop"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "timemanagement",
+      "label": "Time management",
+      "aliases": [
+        "time management",
+        "prioritisation",
+        "prioritization",
+        "deadlines",
+        "multitasking"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "english",
+      "label": "English",
+      "aliases": [
+        "english",
+        "fluent english",
+        "c1",
+        "c2"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "arabic",
+      "label": "Arabic",
+      "aliases": [
+        "arabic"
+      ],
+      "tags": [
+        "soft"
+      ]
+    },
+    {
+      "id": "research",
+      "label": "Research / publications",
+      "aliases": [
+        "research",
+        "publication",
+        "publications",
+        "peer reviewed",
+        "peer-reviewed",
+        "thesis",
+        "dissertation",
+        "scientific writing"
+      ],
+      "tags": [
+        "research"
+      ]
+    },
+    {
+      "id": "degrees",
+      "label": "Degree",
+      "aliases": [
+        "bachelor",
+        "bsc",
+        "b.sc",
+        "master",
+        "msc",
+        "m.sc",
+        "phd",
+        "doctorate",
+        "undergraduate",
+        "graduate"
+      ],
+      "tags": [
+        "education"
+      ]
+    },
+    {
+      "id": "certification",
+      "label": "Certifications",
+      "aliases": [
+        "certification",
+        "certified",
+        "certificate"
+      ],
+      "tags": [
+        "education"
+      ]
+    },
+    {
+      "id": "opensource",
+      "label": "Open source",
+      "aliases": [
+        "open source",
+        "open-source",
+        "github contributions",
+        "maintainer"
+      ],
+      "tags": [
+        "engineering"
+      ]
+    },
+    {
+      "id": "firebase",
+      "label": "Firebase",
+      "aliases": [
+        "firebase",
+        "firestore",
+        "supabase"
+      ],
+      "tags": [
+        "mobile",
+        "backend"
+      ]
+    },
+    {
+      "id": "copywriting",
+      "label": "Copywriting",
+      "aliases": [
+        "copywriting",
+        "copywriter",
+        "ad copy",
+        "storytelling"
+      ],
+      "tags": [
+        "marketing"
+      ]
+    }
+  ]
+}

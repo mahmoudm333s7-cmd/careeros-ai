@@ -1,0 +1,1048 @@
+{
+  "version": 1,
+  "lastReviewed": "2026-12-13",
+  "note": "Every entry is a real course with a real provider page. 'free' means the material can be worked through at no cost; paid entries are labelled with their published price band. Links were checked by HTTP request when this file was last reviewed.",
+  "courses": [
+    {
+      "id": "fcc-curriculum",
+      "title": "freeCodeCamp curriculum (Responsive Web Design, JavaScript, Data Analysis)",
+      "provider": "freeCodeCamp",
+      "url": "https://www.freecodecamp.org/learn/",
+      "free": true,
+      "price": null,
+      "hours": 300,
+      "level": "beginner",
+      "skills": [
+        "html",
+        "css",
+        "javascript",
+        "responsive",
+        "accessibility",
+        "dataviz",
+        "python"
+      ]
+    },
+    {
+      "id": "mdn-learn",
+      "title": "MDN Web Development Learning Path",
+      "provider": "MDN (Mozilla)",
+      "url": "https://developer.mozilla.org/en-US/docs/Learn_web_development",
+      "free": true,
+      "price": null,
+      "hours": 60,
+      "level": "beginner",
+      "skills": [
+        "html",
+        "css",
+        "javascript",
+        "accessibility",
+        "responsive"
+      ]
+    },
+    {
+      "id": "react-learn",
+      "title": "Learn React (official docs)",
+      "provider": "React",
+      "url": "https://react.dev/learn",
+      "free": true,
+      "price": null,
+      "hours": 25,
+      "level": "intermediate",
+      "skills": [
+        "react",
+        "javascript",
+        "typescript"
+      ]
+    },
+    {
+      "id": "next-learn",
+      "title": "Next.js App Router course",
+      "provider": "Vercel",
+      "url": "https://nextjs.org/learn",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "intermediate",
+      "skills": [
+        "nextjs",
+        "react",
+        "typescript",
+        "rest"
+      ]
+    },
+    {
+      "id": "ts-handbook",
+      "title": "TypeScript Handbook",
+      "provider": "Microsoft",
+      "url": "https://www.typescriptlang.org/docs/handbook/intro.html",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "intermediate",
+      "skills": [
+        "typescript",
+        "javascript"
+      ]
+    },
+    {
+      "id": "fullstackopen",
+      "title": "Full Stack Open",
+      "provider": "University of Helsinki",
+      "url": "https://fullstackopen.com/en/",
+      "free": true,
+      "price": null,
+      "hours": 200,
+      "level": "intermediate",
+      "skills": [
+        "react",
+        "nodejs",
+        "express",
+        "rest",
+        "mongodb",
+        "typescript",
+        "graphql",
+        "testing",
+        "cicd",
+        "docker"
+      ]
+    },
+    {
+      "id": "odin",
+      "title": "The Odin Project - Full Stack JavaScript",
+      "provider": "The Odin Project",
+      "url": "https://www.theodinproject.com/",
+      "free": true,
+      "price": null,
+      "hours": 300,
+      "level": "beginner",
+      "skills": [
+        "javascript",
+        "html",
+        "css",
+        "nodejs",
+        "git",
+        "react"
+      ]
+    },
+    {
+      "id": "cs50x",
+      "title": "CS50x: Introduction to Computer Science",
+      "provider": "Harvard University (edX)",
+      "url": "https://cs50.harvard.edu/x/",
+      "free": true,
+      "price": null,
+      "hours": 100,
+      "level": "beginner",
+      "skills": [
+        "python",
+        "sql",
+        "problemsolving",
+        "javascript"
+      ]
+    },
+    {
+      "id": "mit-ocw",
+      "title": "MIT OpenCourseWare - Electrical Engineering and Computer Science",
+      "provider": "MIT",
+      "url": "https://ocw.mit.edu/search/?d=Electrical%20Engineering%20and%20Computer%20Science",
+      "free": true,
+      "price": null,
+      "hours": 200,
+      "level": "advanced",
+      "skills": [
+        "systemdesign",
+        "statistics",
+        "problemsolving",
+        "ml"
+      ]
+    },
+    {
+      "id": "frontendmasters",
+      "title": "Frontend Masters subscription",
+      "provider": "Frontend Masters",
+      "url": "https://frontendmasters.com/",
+      "free": false,
+      "price": "about $39/month",
+      "hours": 40,
+      "level": "intermediate",
+      "skills": [
+        "javascript",
+        "typescript",
+        "react",
+        "css",
+        "testing",
+        "accessibility",
+        "webpack",
+        "nextjs"
+      ]
+    },
+    {
+      "id": "scrimba",
+      "title": "Scrimba Frontend Career Path",
+      "provider": "Scrimba",
+      "url": "https://scrimba.com/frontend-path-c0j",
+      "free": false,
+      "price": "about $20/month",
+      "hours": 100,
+      "level": "beginner",
+      "skills": [
+        "javascript",
+        "react",
+        "html",
+        "css",
+        "typescript",
+        "responsive"
+      ]
+    },
+    {
+      "id": "epicreact",
+      "title": "Epic React",
+      "provider": "Kent C. Dodds",
+      "url": "https://www.epicreact.dev/",
+      "free": false,
+      "price": "about $600 one-off",
+      "hours": 30,
+      "level": "advanced",
+      "skills": [
+        "react",
+        "typescript",
+        "testing",
+        "jest",
+        "systemdesign"
+      ]
+    },
+    {
+      "id": "learngit",
+      "title": "Learn Git Branching (interactive)",
+      "provider": "learngitbranching.js.org",
+      "url": "https://learngitbranching.js.org/",
+      "free": true,
+      "price": null,
+      "hours": 5,
+      "level": "beginner",
+      "skills": [
+        "git"
+      ]
+    },
+    {
+      "id": "gh-skills",
+      "title": "GitHub Skills (hands-on courses)",
+      "provider": "GitHub",
+      "url": "https://skills.github.com/",
+      "free": true,
+      "price": null,
+      "hours": 10,
+      "level": "beginner",
+      "skills": [
+        "git",
+        "cicd",
+        "opensource"
+      ]
+    },
+    {
+      "id": "sqlbolt",
+      "title": "SQLBolt - interactive SQL lessons",
+      "provider": "SQLBolt",
+      "url": "https://sqlbolt.com/",
+      "free": true,
+      "price": null,
+      "hours": 8,
+      "level": "beginner",
+      "skills": [
+        "sql",
+        "postgresql"
+      ]
+    },
+    {
+      "id": "mode-sql",
+      "title": "SQL Tutorial for Data Analysis",
+      "provider": "Mode Analytics",
+      "url": "https://mode.com/sql-tutorial/",
+      "free": true,
+      "price": null,
+      "hours": 12,
+      "level": "intermediate",
+      "skills": [
+        "sql",
+        "datamodeling",
+        "dataviz"
+      ]
+    },
+    {
+      "id": "kaggle-learn",
+      "title": "Kaggle Learn micro-courses (Python, pandas, ML, SQL)",
+      "provider": "Kaggle",
+      "url": "https://www.kaggle.com/learn",
+      "free": true,
+      "price": null,
+      "hours": 40,
+      "level": "beginner",
+      "skills": [
+        "python",
+        "pandas",
+        "ml",
+        "sql",
+        "dataviz",
+        "featureeng",
+        "deeplearning"
+      ]
+    },
+    {
+      "id": "pandas-docs",
+      "title": "pandas user guide and 10 minutes to pandas",
+      "provider": "pandas",
+      "url": "https://pandas.pydata.org/docs/user_guide/10min.html",
+      "free": true,
+      "price": null,
+      "hours": 6,
+      "level": "beginner",
+      "skills": [
+        "pandas",
+        "python",
+        "numpy"
+      ]
+    },
+    {
+      "id": "google-ml-crash",
+      "title": "Machine Learning Crash Course",
+      "provider": "Google",
+      "url": "https://developers.google.com/machine-learning/crash-course",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "beginner",
+      "skills": [
+        "ml",
+        "tensorflow",
+        "featureeng",
+        "statistics"
+      ]
+    },
+    {
+      "id": "fastai",
+      "title": "Practical Deep Learning for Coders",
+      "provider": "fast.ai",
+      "url": "https://course.fast.ai/",
+      "free": true,
+      "price": null,
+      "hours": 40,
+      "level": "intermediate",
+      "skills": [
+        "deeplearning",
+        "pytorch",
+        "computervision",
+        "nlp"
+      ]
+    },
+    {
+      "id": "pytorch-tutorials",
+      "title": "PyTorch tutorials",
+      "provider": "PyTorch",
+      "url": "https://pytorch.org/tutorials/",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "intermediate",
+      "skills": [
+        "pytorch",
+        "deeplearning",
+        "ml"
+      ]
+    },
+    {
+      "id": "hf-course",
+      "title": "Hugging Face LLM Course",
+      "provider": "Hugging Face",
+      "url": "https://huggingface.co/learn/llm-course",
+      "free": true,
+      "price": null,
+      "hours": 30,
+      "level": "intermediate",
+      "skills": [
+        "llm",
+        "nlp",
+        "deeplearning",
+        "pytorch",
+        "mlops"
+      ]
+    },
+    {
+      "id": "sklearn-mooc",
+      "title": "scikit-learn MOOC (Inria)",
+      "provider": "Inria / scikit-learn",
+      "url": "https://inria.github.io/scikit-learn-mooc/",
+      "free": true,
+      "price": null,
+      "hours": 40,
+      "level": "intermediate",
+      "skills": [
+        "sklearn",
+        "ml",
+        "python",
+        "statistics",
+        "featureeng"
+      ]
+    },
+    {
+      "id": "statquest",
+      "title": "StatQuest with Josh Starmer",
+      "provider": "StatQuest (YouTube)",
+      "url": "https://www.youtube.com/@statquest",
+      "free": true,
+      "price": null,
+      "hours": 25,
+      "level": "beginner",
+      "skills": [
+        "statistics",
+        "ml",
+        "dataviz",
+        "bioinformatics"
+      ]
+    },
+    {
+      "id": "coursera-google-da",
+      "title": "Google Data Analytics Professional Certificate",
+      "provider": "Google (Coursera)",
+      "url": "https://www.coursera.org/professional-certificates/google-data-analytics",
+      "free": false,
+      "price": "about $49/month",
+      "hours": 180,
+      "level": "beginner",
+      "skills": [
+        "sql",
+        "excel",
+        "tableau",
+        "dataviz",
+        "r",
+        "datamodeling",
+        "communication"
+      ]
+    },
+    {
+      "id": "coursera-ibm-ds",
+      "title": "IBM Data Science Professional Certificate",
+      "provider": "IBM (Coursera)",
+      "url": "https://www.coursera.org/professional-certificates/ibm-data-science",
+      "free": false,
+      "price": "about $49/month",
+      "hours": 200,
+      "level": "beginner",
+      "skills": [
+        "python",
+        "sql",
+        "pandas",
+        "sklearn",
+        "dataviz",
+        "ml"
+      ]
+    },
+    {
+      "id": "coursera-dlai",
+      "title": "Deep Learning Specialization",
+      "provider": "DeepLearning.AI (Coursera)",
+      "url": "https://www.coursera.org/specializations/deep-learning",
+      "free": false,
+      "price": "about $49/month",
+      "hours": 120,
+      "level": "intermediate",
+      "skills": [
+        "deeplearning",
+        "tensorflow",
+        "ml",
+        "computervision",
+        "nlp"
+      ]
+    },
+    {
+      "id": "udacity-da",
+      "title": "Data Analyst Nanodegree",
+      "provider": "Udacity",
+      "url": "https://www.udacity.com/course/data-analyst-nanodegree--nd002",
+      "free": false,
+      "price": "about $249/month",
+      "hours": 160,
+      "level": "intermediate",
+      "skills": [
+        "sql",
+        "python",
+        "pandas",
+        "dataviz",
+        "statistics",
+        "datamodeling"
+      ]
+    },
+    {
+      "id": "tableau-training",
+      "title": "Tableau free training videos",
+      "provider": "Tableau",
+      "url": "https://www.tableau.com/learn/training",
+      "free": true,
+      "price": null,
+      "hours": 10,
+      "level": "beginner",
+      "skills": [
+        "tableau",
+        "dataviz",
+        "datamodeling"
+      ]
+    },
+    {
+      "id": "ms-powerbi",
+      "title": "Power BI learning paths",
+      "provider": "Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/training/powerplatform/power-bi",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "beginner",
+      "skills": [
+        "powerbi",
+        "dataviz",
+        "excel",
+        "datamodeling"
+      ]
+    },
+    {
+      "id": "exceljet",
+      "title": "ExcelJet formula and pivot-table guides",
+      "provider": "ExcelJet",
+      "url": "https://exceljet.net/",
+      "free": true,
+      "price": null,
+      "hours": 10,
+      "level": "beginner",
+      "skills": [
+        "excel",
+        "dataviz"
+      ]
+    },
+    {
+      "id": "dbt-learn",
+      "title": "dbt Fundamentals",
+      "provider": "dbt Labs",
+      "url": "https://learn.getdbt.com/",
+      "free": true,
+      "price": null,
+      "hours": 12,
+      "level": "intermediate",
+      "skills": [
+        "etl",
+        "datamodeling",
+        "sql"
+      ]
+    },
+    {
+      "id": "airflow-docs",
+      "title": "Airflow tutorials",
+      "provider": "Apache Airflow",
+      "url": "https://airflow.apache.org/docs/apache-airflow/stable/tutorial/index.html",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "intermediate",
+      "skills": [
+        "etl",
+        "python",
+        "spark"
+      ]
+    },
+    {
+      "id": "docker-getstarted",
+      "title": "Docker getting started",
+      "provider": "Docker",
+      "url": "https://docs.docker.com/get-started/",
+      "free": true,
+      "price": null,
+      "hours": 8,
+      "level": "beginner",
+      "skills": [
+        "docker",
+        "linux",
+        "cicd"
+      ]
+    },
+    {
+      "id": "k8s-tutorials",
+      "title": "Kubernetes tutorials",
+      "provider": "Kubernetes",
+      "url": "https://kubernetes.io/docs/tutorials/",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "intermediate",
+      "skills": [
+        "kubernetes",
+        "docker",
+        "linux",
+        "observability"
+      ]
+    },
+    {
+      "id": "terraform-learn",
+      "title": "HashiCorp Terraform tutorials",
+      "provider": "HashiCorp",
+      "url": "https://developer.hashicorp.com/terraform/tutorials",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "intermediate",
+      "skills": [
+        "terraform",
+        "aws",
+        "azure",
+        "gcp"
+      ]
+    },
+    {
+      "id": "aws-skillbuilder",
+      "title": "AWS Skill Builder free digital courses",
+      "provider": "AWS",
+      "url": "https://skillbuilder.aws/",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "beginner",
+      "skills": [
+        "aws"
+      ]
+    },
+    {
+      "id": "ms-azure-fundamentals",
+      "title": "Azure Fundamentals (AZ-900) learning path",
+      "provider": "Microsoft Learn",
+      "url": "https://learn.microsoft.com/en-us/training/courses/az-900t00",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "beginner",
+      "skills": [
+        "azure"
+      ]
+    },
+    {
+      "id": "ubuntu-tutorials",
+      "title": "Ubuntu tutorials (command line, servers, packaging)",
+      "provider": "Canonical",
+      "url": "https://ubuntu.com/tutorials",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "beginner",
+      "skills": [
+        "linux",
+        "git"
+      ]
+    },
+    {
+      "id": "bioconductor-install",
+      "title": "Bioconductor installation and workflow guides",
+      "provider": "Bioconductor",
+      "url": "https://www.bioconductor.org/install/",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "intermediate",
+      "skills": [
+        "r",
+        "bioconductor",
+        "bioinformatics"
+      ]
+    },
+    {
+      "id": "deseq2-vignette",
+      "title": "DESeq2 vignette - differential expression analysis",
+      "provider": "Bioconductor",
+      "url": "https://bioconductor.org/packages/release/bioc/vignettes/DESeq2/inst/doc/DESeq2.html",
+      "free": true,
+      "price": null,
+      "hours": 10,
+      "level": "intermediate",
+      "skills": [
+        "bioconductor",
+        "rnaseq",
+        "r",
+        "statistics",
+        "pathway"
+      ]
+    },
+    {
+      "id": "seurat-vignette",
+      "title": "Seurat guided clustering tutorial (single cell)",
+      "provider": "Satija Lab",
+      "url": "https://satijalab.org/seurat/articles/pbmc3k_tutorial",
+      "free": true,
+      "price": null,
+      "hours": 10,
+      "level": "intermediate",
+      "skills": [
+        "singlecell",
+        "r",
+        "bioinformatics",
+        "rnaseq"
+      ]
+    },
+    {
+      "id": "biostars-handbook",
+      "title": "Biostar Handbook (bioinformatics data analysis)",
+      "provider": "Biostar",
+      "url": "https://www.biostarhandbook.com/",
+      "free": false,
+      "price": "about $100 one-off",
+      "hours": 60,
+      "level": "intermediate",
+      "skills": [
+        "bioinformatics",
+        "ngs",
+        "genomics",
+        "linux",
+        "rnaseq"
+      ]
+    },
+    {
+      "id": "rosalind",
+      "title": "Rosalind - bioinformatics programming challenges",
+      "provider": "Rosalind",
+      "url": "https://rosalind.info/problems/locations/",
+      "free": true,
+      "price": null,
+      "hours": 30,
+      "level": "beginner",
+      "skills": [
+        "bioinformatics",
+        "python",
+        "biopython",
+        "statgen"
+      ]
+    },
+    {
+      "id": "coursera-bioinfo",
+      "title": "Bioinformatics Specialization",
+      "provider": "UC San Diego (Coursera)",
+      "url": "https://www.coursera.org/specializations/bioinformatics",
+      "free": false,
+      "price": "about $49/month",
+      "hours": 120,
+      "level": "intermediate",
+      "skills": [
+        "bioinformatics",
+        "genomics",
+        "statgen",
+        "biopython",
+        "ngs"
+      ]
+    },
+    {
+      "id": "galaxy-training",
+      "title": "Galaxy Training Network - NGS and genomics tutorials",
+      "provider": "Galaxy Project",
+      "url": "https://training.galaxyproject.org/",
+      "free": true,
+      "price": null,
+      "hours": 40,
+      "level": "intermediate",
+      "skills": [
+        "genomics",
+        "ngs",
+        "bioinformatics",
+        "linux",
+        "rnaseq",
+        "singlecell"
+      ]
+    },
+    {
+      "id": "nextflow-training",
+      "title": "Nextflow training",
+      "provider": "Seqera",
+      "url": "https://training.nextflow.io/",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "intermediate",
+      "skills": [
+        "ngs",
+        "bioinformatics",
+        "linux",
+        "docker",
+        "cicd"
+      ]
+    },
+    {
+      "id": "android-courses",
+      "title": "Android developer courses",
+      "provider": "Google",
+      "url": "https://developer.android.com/courses",
+      "free": true,
+      "price": null,
+      "hours": 40,
+      "level": "beginner",
+      "skills": [
+        "kotlin",
+        "testing"
+      ]
+    },
+    {
+      "id": "hws-100days",
+      "title": "100 Days of SwiftUI",
+      "provider": "Hacking with Swift",
+      "url": "https://www.hackingwithswift.com/100/swiftui",
+      "free": true,
+      "price": null,
+      "hours": 100,
+      "level": "beginner",
+      "skills": [
+        "swift"
+      ]
+    },
+    {
+      "id": "rn-docs",
+      "title": "React Native - getting started",
+      "provider": "Meta",
+      "url": "https://reactnative.dev/docs/getting-started",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "intermediate",
+      "skills": [
+        "reactnative",
+        "javascript",
+        "typescript",
+        "firebase"
+      ]
+    },
+    {
+      "id": "flutter-codelabs",
+      "title": "Flutter codelabs",
+      "provider": "Google",
+      "url": "https://docs.flutter.dev/get-started/codelab",
+      "free": true,
+      "price": null,
+      "hours": 20,
+      "level": "beginner",
+      "skills": [
+        "flutter"
+      ]
+    },
+    {
+      "id": "testautomationu",
+      "title": "Test Automation University",
+      "provider": "Applitools",
+      "url": "https://testautomationu.applitools.com/",
+      "free": true,
+      "price": null,
+      "hours": 30,
+      "level": "beginner",
+      "skills": [
+        "testing",
+        "playwright",
+        "postman",
+        "jest",
+        "cicd"
+      ]
+    },
+    {
+      "id": "playwright-docs",
+      "title": "Playwright end-to-end testing docs",
+      "provider": "Microsoft",
+      "url": "https://playwright.dev/docs/intro",
+      "free": true,
+      "price": null,
+      "skills": [
+        "playwright",
+        "testing",
+        "javascript",
+        "typescript"
+      ],
+      "hours": 10,
+      "level": "intermediate"
+    },
+    {
+      "id": "tryhackme",
+      "title": "TryHackMe - hands-on security paths",
+      "provider": "TryHackMe",
+      "url": "https://tryhackme.com/",
+      "free": true,
+      "price": "free rooms, about $14/month for full paths",
+      "hours": 60,
+      "level": "beginner",
+      "skills": [
+        "security",
+        "linux",
+        "problemsolving"
+      ]
+    },
+    {
+      "id": "owasp-top10",
+      "title": "OWASP Top 10",
+      "provider": "OWASP",
+      "url": "https://owasp.org/www-project-top-ten/",
+      "free": true,
+      "price": null,
+      "hours": 6,
+      "level": "beginner",
+      "skills": [
+        "security",
+        "problemsolving"
+      ]
+    },
+    {
+      "id": "portswigger-academy",
+      "title": "Web Security Academy",
+      "provider": "PortSwigger",
+      "url": "https://portswigger.net/web-security",
+      "free": true,
+      "price": null,
+      "hours": 60,
+      "level": "intermediate",
+      "skills": [
+        "security",
+        "problemsolving"
+      ]
+    },
+    {
+      "id": "google-pm-cert",
+      "title": "Google Project Management Professional Certificate",
+      "provider": "Google (Coursera)",
+      "url": "https://www.coursera.org/professional-certificates/google-project-management",
+      "free": false,
+      "price": "about $49/month",
+      "hours": 150,
+      "level": "beginner",
+      "skills": [
+        "projectmgmt",
+        "agile",
+        "stakeholders",
+        "communication",
+        "product"
+      ]
+    },
+    {
+      "id": "scrum-guide",
+      "title": "The Scrum Guide and scrum resources",
+      "provider": "Scrum.org",
+      "url": "https://www.scrum.org/resources/what-is-scrum",
+      "free": true,
+      "price": null,
+      "hours": 5,
+      "level": "beginner",
+      "skills": [
+        "agile",
+        "product",
+        "projectmgmt"
+      ]
+    },
+    {
+      "id": "coursera-uva-product",
+      "title": "Digital Product Management Specialization",
+      "provider": "University of Virginia (Coursera)",
+      "url": "https://www.coursera.org/specializations/uva-darden-digital-product-management",
+      "free": false,
+      "price": "about $49/month",
+      "hours": 80,
+      "level": "intermediate",
+      "skills": [
+        "product",
+        "userresearch",
+        "okrs",
+        "stakeholders",
+        "agile"
+      ]
+    },
+    {
+      "id": "google-digital-garage",
+      "title": "Google Digital Garage - Fundamentals of digital marketing",
+      "provider": "Google",
+      "url": "https://learndigital.withgoogle.com/digitalgarage",
+      "free": true,
+      "price": null,
+      "hours": 40,
+      "level": "beginner",
+      "skills": [
+        "seo",
+        "content",
+        "ads",
+        "analytics",
+        "emailmarketing"
+      ]
+    },
+    {
+      "id": "hubspot-academy",
+      "title": "HubSpot Academy certifications",
+      "provider": "HubSpot",
+      "url": "https://academy.hubspot.com/",
+      "free": true,
+      "price": null,
+      "hours": 25,
+      "level": "beginner",
+      "skills": [
+        "crm",
+        "content",
+        "emailmarketing",
+        "seo",
+        "copywriting"
+      ]
+    },
+    {
+      "id": "ga4-skills",
+      "title": "Google Analytics 4 skillshop",
+      "provider": "Google",
+      "url": "https://skillshop.withgoogle.com/",
+      "free": true,
+      "price": null,
+      "hours": 12,
+      "level": "beginner",
+      "skills": [
+        "analytics",
+        "dataviz",
+        "ads",
+        "okrs"
+      ]
+    },
+    {
+      "id": "coursera-wharton-comm",
+      "title": "Improving Communication Skills",
+      "provider": "Wharton (Coursera)",
+      "url": "https://www.coursera.org/learn/wharton-communication-skills",
+      "free": false,
+      "price": "about $49/month",
+      "hours": 20,
+      "level": "beginner",
+      "skills": [
+        "communication",
+        "stakeholders",
+        "leadership"
+      ]
+    },
+    {
+      "id": "exercism",
+      "title": "Exercism - mentored programming tracks",
+      "provider": "Exercism",
+      "url": "https://exercism.org/",
+      "free": true,
+      "price": null,
+      "hours": 40,
+      "level": "beginner",
+      "skills": [
+        "python",
+        "javascript",
+        "go",
+        "rust",
+        "typescript",
+        "problemsolving"
+      ]
+    },
+    {
+      "id": "coursera-learning-how",
+      "title": "Learning How to Learn",
+      "provider": "McMaster (Coursera)",
+      "url": "https://www.coursera.org/learn/learning-how-to-learn",
+      "free": true,
+      "price": null,
+      "hours": 15,
+      "level": "beginner",
+      "skills": [
+        "timemanagement",
+        "problemsolving"
+      ]
+    }
+  ]
+}
