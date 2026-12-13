@@ -127,3 +127,15 @@ export interface ApiError {
     hint?: string;
   };
 }
+
+export interface AIExplanation {
+  summary: string;
+  strengths: Finding[];
+  gaps: Finding[];
+  rewrites: Rewrite[];
+  keywordSuggestions: string[];
+  droppedForHallucination: number;
+  model: string | null;
+  stub: boolean;
+  redactionNote: string;
+}

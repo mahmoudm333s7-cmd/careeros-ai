@@ -561,12 +561,14 @@
       "aliases": [
         "ci cd",
         "cicd",
-        "continuous integration",
         "continuous delivery",
         "continuous deployment",
+        "continuous integration",
+        "deployment pipeline",
         "github actions",
         "gitlab ci",
-        "jenkins"
+        "jenkins",
+        "pipeline automation"
       ],
       "tags": [
         "devops"
@@ -814,13 +816,19 @@
       "id": "etl",
       "label": "ETL / pipelines",
       "aliases": [
-        "etl",
-        "elt",
+        "airflow",
+        "dagster",
+        "data ingestion",
         "data pipeline",
         "data pipelines",
-        "airflow",
         "dbt",
-        "data ingestion"
+        "elt",
+        "etl",
+        "luigi",
+        "orchestration",
+        "orchestrator",
+        "prefect",
+        "workflow orchestration"
       ],
       "tags": [
         "data"
@@ -1010,6 +1018,7 @@
       "aliases": [
         "bioconductor",
         "deseq2",
+        "differential expression analysis",
         "edger",
         "limma"
       ],

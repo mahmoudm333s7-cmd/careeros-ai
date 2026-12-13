@@ -1,4 +1,16 @@
-import type { AnalysisResult } from "./types";
+import type { LocalScore } from "./score";
+import type { AIExplanation } from "./types";
+
+export interface ReportInput {
+  jobTitle: string;
+  fileName: string;
+  kind: string;
+  pages: number | null;
+  local: LocalScore;
+  ai: AIExplanation | null;
+  aiError: string | null;
+  generatedAt: string;
+}
 
 function confidenceLabel(value: number): string {
   if (value >= 0.8) return "high confidence";
@@ -6,111 +18,106 @@ function confidenceLabel(value: number): string {
   return "low confidence";
 }
 
-/** Plain Markdown export of a finished analysis, for the download button. */
-export function buildMarkdownReport(result: AnalysisResult): string {
+/** The download button: a plain Markdown report, no styling to decode. */
+export function buildReportMarkdown(input: ReportInput): string {
+  const { local, ai, aiError } = input;
+  const { scores, facts, keywords, benchmark } = local;
   const lines: string[] = [];
-  const { scores, cv, job, keywords, benchmark, ai, courses, meta } = result;
 
-  lines.push(`# CareerOS report - ${job.title}`);
+  lines.push(`# CareerOS report - ${input.jobTitle}`);
   lines.push("");
   lines.push(
-    `Generated ${new Date(meta.generatedAt).toUTCString()} · ${
-      meta.aiMode === "stub" ? "STUB AI (no model was called)" : `AI: ${meta.model}`
-    }`,
+    `Generated ${new Date(input.generatedAt).toUTCString()} · AI: ${ai ? (ai.stub ? "stub (no model)" : ai.model ?? "gemini") : "unavailable"}`,
   );
   lines.push("");
-  lines.push(`**Overall ATS score: ${scores.overall}/100 - ${scores.band}**`);
+  lines.push(`**Overall score: ${scores.overall}/100 - ${scores.band}**`);
   lines.push("");
   lines.push(
-    `CV: ${cv.fileName} (${cv.fileKind.toUpperCase()}${cv.pages ? `, ${cv.pages} page${cv.pages === 1 ? "" : "s"}` : ""}), ${cv.words} words, ${cv.bullets} bullets, ${cv.quantifiedBullets} quantified.`,
+    `CV: ${input.fileName} (${input.kind.toUpperCase()}${input.pages ? `, ${input.pages} page${input.pages === 1 ? "" : "s"}` : ""}), ${facts.wordCount} words, ${facts.bulletCount} bullets, ${facts.quantifiedBullets} quantified.`,
   );
   lines.push("");
-  lines.push("## Subscores");
+  lines.push("## Subscores (counted from the CV text)");
   lines.push("");
   lines.push("| Subscore | Score | Weight | Why |");
   lines.push("| --- | --- | --- | --- |");
-  for (const s of scores.subscores) {
-    lines.push(`| ${s.label} | ${s.score}/100 | ${s.weight}% | ${s.reason.replace(/\|/g, "\\|")} |`);
+  for (const sub of scores.subscores) {
+    lines.push(`| ${sub.label} | ${sub.score}/100 | ${sub.weight}% | ${sub.reason.replace(/\|/g, "\\|")} |`);
   }
   lines.push("");
-  for (const s of scores.subscores) {
-    lines.push(`### ${s.label} - ${s.score}/100`);
-    for (const d of s.details) lines.push(`- ${d}`);
+  for (const sub of scores.subscores) {
+    lines.push(`### ${sub.label} - ${sub.score}/100`);
+    for (const detail of sub.details) lines.push(`- ${detail}`);
     lines.push("");
   }
 
-  lines.push("## Keyword coverage");
+  lines.push("## Keywords (counted)");
   lines.push("");
-  lines.push(
-    `Weighted coverage: ${keywords.coverage}%. Matched ${keywords.matched.length}, missing ${keywords.missing.length}.`,
-  );
+  lines.push(`Weighted coverage ${keywords.coverage}%.`);
   lines.push("");
-  if (keywords.missing.length) {
-    lines.push(`**Missing:** ${keywords.missing.map((k) => k.label).join(", ")}`);
+  const groups = [
+    { label: "Core (x3)", weight: 3 },
+    { label: "Secondary (x2)", weight: 2 },
+    { label: "Posting (x1)", weight: 1 },
+  ];
+  for (const group of groups) {
+    const all = [...keywords.matched, ...keywords.missing].filter((hit) => hit.weight === group.weight);
+    if (!all.length) continue;
+    const present = all.filter((hit) => hit.inCV).map((hit) => hit.label);
+    const missing = all.filter((hit) => !hit.inCV).map((hit) => hit.label);
+    lines.push(`**${group.label}**`);
+    lines.push(`- Present: ${present.join(", ") || "none"}`);
+    lines.push(`- Missing: ${missing.join(", ") || "none"}`);
     lines.push("");
   }
 
-  lines.push(`## Fit against the ${benchmark.roleTitle} benchmark`);
+  lines.push(`## Benchmark: ${benchmark.roleTitle} (${benchmark.coverage}%)`);
   lines.push("");
-  lines.push(`Coverage ${benchmark.coverage}% (benchmark reviewed ${meta.benchmarkReviewed}).`);
-  lines.push("");
-  lines.push(`- Present: ${benchmark.skills.filter((s) => s.present).map((s) => s.label).join(", ") || "none"}`);
-  lines.push(`- Missing: ${benchmark.skills.filter((s) => !s.present).map((s) => s.label).join(", ") || "none"}`);
+  lines.push(`Matched from: ${benchmark.matchedFrom}`);
   lines.push("");
 
-  lines.push("## AI summary");
+  lines.push("## Written review (AI)");
   lines.push("");
-  lines.push(ai.summary);
-  lines.push("");
-  if (ai.strengths.length) {
-    lines.push("### Strengths");
+  if (aiError) {
+    lines.push(`The written review was unavailable: ${aiError}`);
+  } else if (!ai) {
+    lines.push("The written review had not arrived when this report was downloaded.");
+  } else {
+    lines.push(ai.summary);
     lines.push("");
-    for (const s of ai.strengths) {
-      lines.push(`- **${s.title}** (${confidenceLabel(s.confidence)}) - ${s.detail} _Why: ${s.reason}_`);
+    if (ai.strengths.length) {
+      lines.push("### Strengths");
+      lines.push("");
+      for (const item of ai.strengths) {
+        lines.push(`- **${item.title}** (${confidenceLabel(item.confidence)}) - ${item.detail} _Why: ${item.reason}_`);
+      }
+      lines.push("");
     }
-    lines.push("");
-  }
-  if (ai.gaps.length) {
-    lines.push("### Gaps");
-    lines.push("");
-    for (const g of ai.gaps) {
-      lines.push(`- **${g.title}** (${confidenceLabel(g.confidence)}) - ${g.detail} _Why: ${g.reason}_`);
+    if (ai.gaps.length) {
+      lines.push("### Gaps");
+      lines.push("");
+      for (const item of ai.gaps) {
+        lines.push(`- **${item.title}** (${confidenceLabel(item.confidence)}) - ${item.detail} _Why: ${item.reason}_`);
+      }
+      lines.push("");
     }
-    lines.push("");
-  }
-  if (ai.rewrites.length) {
-    lines.push("### Suggested rewrites");
-    lines.push("");
-    for (const r of ai.rewrites) {
-      lines.push(`- Before: ${r.before}`);
-      lines.push(`  After: ${r.after}`);
-      lines.push(`  Why: ${r.why} (${confidenceLabel(r.confidence)})`);
+    if (ai.rewrites.length) {
+      lines.push("### Rewrites");
+      lines.push("");
+      for (const item of ai.rewrites) {
+        lines.push(`- Before: ${item.before}`);
+        lines.push(`  After: ${item.after}`);
+        lines.push(`  Why: ${item.why} (${confidenceLabel(item.confidence)})`);
+      }
+      lines.push("");
     }
-    lines.push("");
-  }
-
-  if (courses.length) {
-    lines.push("## Courses that close these gaps");
-    lines.push("");
-    for (const c of courses) {
-      lines.push(
-        `- ${c.free ? "Free" : `Paid${c.price ? ` (${c.price})` : ""}`}: [${c.title}](${c.url}) - ${c.provider}. ${c.why}`,
-      );
-    }
-    lines.push("");
-  }
-
-  if (result.notes.length) {
-    lines.push("## Notes and limits");
-    lines.push("");
-    for (const note of result.notes) lines.push(`- ${note}`);
+    lines.push(`Privacy: ${ai.redactionNote}`);
     lines.push("");
   }
 
   lines.push("---");
   lines.push("");
   lines.push(
-    "Scores are computed in code from measurable properties of the CV text; the AI writes the qualitative findings. See the project README for the scoring method.",
+    "Scores and keywords are computed in code from the CV text. The written review is written by Gemini and every rewrite is checked against the real text before it is shown.",
   );
   return lines.join("\n");
 }

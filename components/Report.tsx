@@ -1,0 +1,472 @@
+"use client";
+
+import { useEffect, useMemo, useState } from "react";
+import { buildReportMarkdown } from "@/lib/report";
+import { recommendCourses } from "@/lib/courses";
+import type { LocalScore } from "@/lib/score";
+import type { AIExplanation } from "@/lib/types";
+import { isBulletLine, isQuantified, normaliseForMatch, startsWithActionVerb, stripBulletMarker } from "@/lib/text";
+
+type Tab = "fixes" | "keywords" | "courses";
+
+interface Props {
+  cvText: string;
+  onEdit: (next: string) => void;
+  local: LocalScore;
+  ai: AIExplanation | null;
+  aiError: string | null;
+  aiPending: boolean;
+  meta: { fileName: string; kind: string; pages: number | null; warnings: string[] };
+  rateLimit: { limit: number; remaining: number; resetAt: string } | null;
+  jobTitle: string;
+  onReset: () => void;
+}
+
+function toneFor(score: number): "good" | "warn" | "bad" {
+  if (score >= 75) return "good";
+  if (score >= 50) return "warn";
+  return "bad";
+}
+
+const VERDICT = {
+  good: { label: "Strong", icon: "✓" },
+  warn: { label: "Needs work", icon: "!" },
+  bad: { label: "At risk", icon: "×" },
+} as const;
+
+function classify(line: string): "good" | "warn" | "bad" | null {
+  if (!isBulletLine(line)) return null;
+  const body = stripBulletMarker(line);
+  const hasNumber = isQuantified(body);
+  const hasVerb = startsWithActionVerb(body);
+  if (hasNumber && hasVerb) return "good";
+  if (hasNumber || hasVerb) return "warn";
+  return "bad";
+}
+
+function ScoreCircle({ score }: { score: number }) {
+  const tone = toneFor(score);
+  const radius = 70;
+  const circumference = 2 * Math.PI * radius;
+  const stroke = tone === "good" ? "var(--good)" : tone === "warn" ? "var(--warn)" : "var(--bad)";
+  return (
+    <div>
+      <div className="score-circle">
+        <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label={`Overall score ${score} out of 100`}>
+          <circle cx="80" cy="80" r={radius} fill="none" stroke="var(--line)" strokeWidth="10" />
+          <circle
+            cx="80"
+            cy="80"
+            r={radius}
+            fill="none"
+            stroke={stroke}
+            strokeWidth="10"
+            strokeLinecap="round"
+            strokeDasharray={circumference}
+            strokeDashoffset={circumference * (1 - Math.max(0, Math.min(100, score)) / 100)}
+            style={{ transition: "stroke-dashoffset 240ms var(--ease), stroke 240ms var(--ease)" }}
+          />
+        </svg>
+        <div className="score-inner">
+          <span className="score-value">{score}</span>
+          <span className="score-of">out of 100</span>
+        </div>
+      </div>
+      <div className={`verdict tone-${tone}`}>
+        <span className={`icon icon-${tone}`} aria-hidden="true">{VERDICT[tone].icon}</span>
+        {VERDICT[tone].label}
+      </div>
+    </div>
+  );
+}
+
+export default function Report({
+  cvText,
+  onEdit,
+  local,
+  ai,
+  aiError,
+  aiPending,
+  meta,
+  rateLimit,
+  jobTitle,
+  onReset,
+}: Props) {
+  const [tab, setTab] = useState<Tab>("fixes");
+  const [openBar, setOpenBar] = useState<string | null>(null);
+  const [selected, setSelected] = useState<number | null>(null);
+  const [copied, setCopied] = useState(false);
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const query = window.matchMedia("(max-width: 760px)");
+    const update = () => setIsMobile(query.matches);
+    update();
+    query.addEventListener("change", update);
+    return () => query.removeEventListener("change", update);
+  }, []);
+
+  const lines = useMemo(() => cvText.split("\n"), [cvText]);
+  const rewritesByLine = useMemo(() => {
+    const map = new Map<number, { after: string; why: string; confidence: number }>();
+    if (!ai) return map;
+    for (const rewrite of ai.rewrites) {
+      const probe = normaliseForMatch(rewrite.before);
+      const index = lines.findIndex((line) => {
+        const normalised = normaliseForMatch(line);
+        return probe.length > 12 && normalised.includes(probe);
+      });
+      if (index >= 0) map.set(index, { after: rewrite.after, why: rewrite.why, confidence: rewrite.confidence });
+    }
+    return map;
+  }, [ai, lines]);
+
+  const courses = useMemo(() => {
+    const gapText = ai ? [...ai.gaps.map((gap) => `${gap.title} ${gap.detail}`), ...ai.keywordSuggestions].join(" ") : "";
+    return recommendCourses(local.keywords, gapText, 8);
+  }, [ai, local.keywords]);
+
+  const allHits = [...local.keywords.matched, ...local.keywords.missing];
+  const groups = [
+    { label: "Core", weight: 3, note: "counts x3" },
+    { label: "Secondary", weight: 2, note: "counts x2" },
+    { label: "Posting", weight: 1, note: "counts x1" },
+  ];
+
+  function download() {
+    const markdown = buildReportMarkdown({
+      jobTitle: jobTitle || "Untitled role",
+      fileName: meta.fileName,
+      kind: meta.kind,
+      pages: meta.pages,
+      local,
+      ai,
+      aiError,
+      generatedAt: new Date().toISOString(),
+    });
+    const blob = new Blob([markdown], { type: "text/markdown" });
+    const url = URL.createObjectURL(blob);
+    const anchor = document.createElement("a");
+    anchor.href = url;
+    anchor.download = `careeros-${(jobTitle || "report").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}.md`;
+    document.body.appendChild(anchor);
+    anchor.click();
+    anchor.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 2000);
+  }
+
+  async function copyRewrite(text: string) {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      setCopied(false);
+    }
+  }
+
+  const selectedRewrite = selected !== null ? rewritesByLine.get(selected) : undefined;
+  const selectedText = selected !== null ? lines[selected] : "";
+
+  const editor = selected !== null && (
+    <div className="line-editor">
+      <div className="sheet-head">
+        <span className="label label-counted">Your line, editable</span>
+        {isMobile && (
+          <button type="button" className="btn-link" onClick={() => setSelected(null)}>Close</button>
+        )}
+      </div>
+      <textarea
+        value={selectedText}
+        aria-label="Edit this line"
+        onChange={(event) => {
+          const next = [...lines];
+          next[selected] = event.target.value;
+          onEdit(next.join("\n"));
+        }}
+      />
+      <p className="small muted">The score and bars update as you type. No model is called for this.</p>
+      {selectedRewrite ? (
+        <>
+          <div className="beforeafter">
+            <div className="ba ba-after">
+              <span className="ba-tag">AI suggestion</span>
+              {selectedRewrite.after}
+            </div>
+          </div>
+          <div className="meta-row">
+            <span>{selectedRewrite.why}</span>
+            <span className="conf">confidence {selectedRewrite.confidence.toFixed(2)}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => copyRewrite(selectedRewrite.after)}>
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </>
+      ) : (
+        <p className="small muted">
+          {aiPending ? "The AI review is still arriving." : "No AI rewrite for this line."}
+        </p>
+      )}
+    </div>
+  );
+
+  return (
+    <section className="report" aria-live="polite">
+      <div className="report-top">
+        <div>
+          <ScoreCircle score={local.scores.overall} />
+          <p className="small muted" style={{ marginTop: 12, maxWidth: 200 }}>
+            {local.facts.wordCount} words · {local.facts.bulletCount} bullets · {local.facts.quantifiedBullets} quantified
+          </p>
+        </div>
+        <div>
+          <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
+            <h2 style={{ fontSize: 26 }}>Where the score comes from</h2>
+            <span className="label label-counted">Counted</span>
+          </div>
+          <p className="small muted" style={{ marginTop: 6 }}>
+            {jobTitle || "Untitled role"} · {meta.fileName} ({meta.kind.toUpperCase()}
+            {meta.pages ? `, ${meta.pages} page${meta.pages === 1 ? "" : "s"}` : ""})
+          </p>
+          <div className="bars" style={{ marginTop: 16 }}>
+            {local.scores.subscores.map((sub) => {
+              const tone = toneFor(sub.score);
+              const open = openBar === sub.key;
+              return (
+                <div className="bar-row" key={sub.key}>
+                  <button
+                    type="button"
+                    className="bar-head"
+                    aria-expanded={open}
+                    onClick={() => setOpenBar(open ? null : sub.key)}
+                  >
+                    <span className="bar-name">{sub.label}</span>
+                    <span className="bar-weight">weight {sub.weight}%</span>
+                    <span className={`bar-score tone-${tone}`}>{sub.score}</span>
+                  </button>
+                  <div className="bar-track">
+                    <div className={`bar-fill fill-${tone}`} style={{ width: `${sub.score}%` }} />
+                  </div>
+                  {open && (
+                    <>
+                      <p className="bar-reason">{sub.reason}</p>
+                      <ul className="bar-details">
+                        {sub.details.map((detail, index) => (
+                          <li key={index}>{detail}</li>
+                        ))}
+                      </ul>
+                    </>
+                  )}
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </div>
+
+      <div className="tabs" role="tablist" aria-label="Report sections">
+        {(["fixes", "keywords", "courses"] as Tab[]).map((key) => (
+          <button
+            key={key}
+            type="button"
+            role="tab"
+            aria-selected={tab === key}
+            className={`tab${tab === key ? " active" : ""}`}
+            onClick={() => setTab(key)}
+          >
+            {key === "fixes" ? "Fixes" : key === "keywords" ? "Keywords" : "Courses"}
+          </button>
+        ))}
+      </div>
+
+      <div className="tab-body">
+        {tab === "fixes" && (
+          <div className="tab-panel">
+            <div>
+              <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
+                <h3>Your CV, line by line</h3>
+                <span className="label label-counted">Counted</span>
+              </div>
+              <div className="paper cv-paper">
+                {lines.map((line, index) => {
+                  const tone = rewritesByLine.has(index) ? "bad" : classify(line);
+                  const trimmed = line.trim();
+                  if (!trimmed) return <div className="cv-line empty" key={index} />;
+                  return (
+                    <button
+                      type="button"
+                      key={index}
+                      className={`cv-line${selected === index ? " selected" : ""}`}
+                      onClick={() => setSelected(selected === index ? null : index)}
+                    >
+                      <span className={`mark on${tone ? ` ${tone}` : ""}`}>{line}</span>
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="hero-annot" style={{ marginTop: 16 }}>
+                <span className="annot"><i className="good" aria-hidden="true" />Number and a strong verb</span>
+                <span className="annot"><i className="warn" aria-hidden="true" />One of the two</span>
+                <span className="annot"><i className="bad" aria-hidden="true" />Neither, or rewritten by the AI</span>
+              </div>
+              {!isMobile && editor}
+            </div>
+
+            <div>
+              <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
+                <h3>The written review</h3>
+                <span className="label label-ai">AI</span>
+              </div>
+              {aiPending && <p className="small muted">Reading your CV and the posting. This takes a few seconds.</p>}
+              {aiError && (
+                <div className="alert alert-warn" role="status">
+                  <span className="icon" aria-hidden="true">!</span>
+                  <span>
+                    <strong>The written review is unavailable.</strong>
+                    <span className="small">{aiError} Your score and keyword analysis above are complete.</span>
+                  </span>
+                </div>
+              )}
+              {ai && (
+                <>
+                  {ai.stub && (
+                    <div className="alert alert-warn" role="status">
+                      <span className="icon" aria-hidden="true">!</span>
+                      <span>
+                        <strong>Stub review.</strong>
+                        <span className="small">No model was called on this deployment.</span>
+                      </span>
+                    </div>
+                  )}
+                  <p style={{ marginTop: 8 }}>{ai.summary}</p>
+                  <p className="small muted" style={{ marginTop: 8 }}>{ai.redactionNote}</p>
+                  {ai.gaps.length > 0 && (
+                    <>
+                      <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Gaps</h4>
+                      <div style={{ marginTop: 8 }}>
+                        {ai.gaps.map((gap, index) => (
+                          <div className="finding" key={index}>
+                            <div style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
+                              <h4>{gap.title}</h4>
+                              <span className="conf" style={{ marginLeft: "auto" }}>{gap.confidence.toFixed(2)}</span>
+                            </div>
+                            <p>{gap.detail}</p>
+                            <p className="small" style={{ marginTop: 4 }}>Why: {gap.reason}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                  {ai.strengths.length > 0 && (
+                    <>
+                      <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Already strong</h4>
+                      <div style={{ marginTop: 8 }}>
+                        {ai.strengths.map((strength, index) => (
+                          <div className="finding" key={index}>
+                            <div style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
+                              <h4>{strength.title}</h4>
+                              <span className="conf" style={{ marginLeft: "auto" }}>{strength.confidence.toFixed(2)}</span>
+                            </div>
+                            <p>{strength.detail}</p>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
+                </>
+              )}
+            </div>
+          </div>
+        )}
+
+        {tab === "keywords" && (
+          <div>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 16 }}>
+              <h3>Keywords · {local.keywords.coverage}% weighted coverage</h3>
+              <span className="label label-counted">Counted</span>
+            </div>
+            {groups.map((group) => {
+              const hits = allHits.filter((hit) => hit.weight === group.weight);
+              if (!hits.length) return null;
+              const present = hits.filter((hit) => hit.inCV);
+              const missing = hits.filter((hit) => !hit.inCV);
+              return (
+                <div className="kw-group" key={group.label}>
+                  <div className="kw-head">
+                    <h3>{group.label}</h3>
+                    <span>{group.note} · {present.length} present, {missing.length} missing</span>
+                  </div>
+                  <div className="chips">
+                    {present.map((hit) => (
+                      <span className="chip chip-present" key={hit.id}>✓ {hit.label}</span>
+                    ))}
+                    {missing.map((hit) => (
+                      <span className="chip chip-missing" key={hit.id}>× {hit.label}</span>
+                    ))}
+                  </div>
+                </div>
+              );
+            })}
+            {ai && ai.keywordSuggestions.length > 0 && (
+              <div className="kw-group">
+                <div className="kw-head">
+                  <h3>From the posting&apos;s own words</h3>
+                  <span>checked against the job description</span>
+                </div>
+                <div className="chips">
+                  {ai.keywordSuggestions.map((term) => (
+                    <span className="chip chip-missing" key={term}>× {term}</span>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {tab === "courses" && (
+          <div>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
+              <h3>Courses that close these gaps</h3>
+              <span className="label label-counted">Counted</span>
+            </div>
+            <p className="small muted">Matched to the skills this posting wants and your CV does not show. Links checked when the list was last reviewed.</p>
+            <div style={{ marginTop: 16 }}>
+              {courses.length === 0 && <p className="small muted">No gap large enough to justify a course. That is a good sign.</p>}
+              {courses.map((course) => (
+                <div className="course-row" key={course.id}>
+                  <div>
+                    <div className="course-name">{course.title}</div>
+                    <div className="course-provider">{course.provider}</div>
+                  </div>
+                  <div className="course-side">
+                    <span className="course-gap">{course.matchedSkills.join(", ")}</span>
+                    <span className={`pill ${course.free ? "pill-free" : "pill-paid"}`}>
+                      {course.free ? "Free" : course.price ?? "Paid"}
+                    </span>
+                    <a href={course.url} target="_blank" rel="noreferrer noopener">Open</a>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div className="report-foot">
+        <button type="button" className="btn btn-primary btn-sm" onClick={download}>Download report</button>
+        <span className="small muted">This report disappears when you close the tab.</span>
+        {rateLimit && <span className="small muted num">{rateLimit.remaining} of {rateLimit.limit} left today</span>}
+        <button type="button" className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }} onClick={onReset}>
+          Analyse another CV
+        </button>
+      </div>
+
+      {isMobile && selected !== null && (
+        <>
+          <div className="sheet-backdrop" onClick={() => setSelected(null)} aria-hidden="true" />
+          <div className="sheet" role="dialog" aria-modal="true" aria-label="Line detail">{editor}</div>
+        </>
+      )}
+    </section>
+  );
+}

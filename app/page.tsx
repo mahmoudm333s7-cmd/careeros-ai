@@ -1,102 +1,69 @@
-import Analyzer from "@/components/Analyzer";
+import Nav from "@/components/Nav";
+import SamplePaper from "@/components/SamplePaper";
+import ScoringBar from "@/components/ScoringBar";
+import Tool from "@/components/Tool";
 import { BENCHMARK_REVIEWED, ROLES } from "@/lib/benchmark";
 import { COURSES } from "@/lib/courses";
-import { WEIGHTS, WEIGHT_EXPLANATIONS } from "@/lib/scoring";
 import { DAILY_LIMIT } from "@/lib/ratelimit";
 
-const SUBSCORE_ORDER = ["keywordMatch", "sections", "achievements", "formatting", "length"] as const;
-const SUBSCORE_NAMES: Record<string, string> = {
-  keywordMatch: "Keyword match",
-  sections: "Section completeness",
-  achievements: "Quantified achievements",
-  formatting: "Formatting and parseability",
-  length: "Length and density",
-};
+const REPO = "https://github.com/mahmoudm333s7-cmd/careeros-ai";
 
 export default function Home() {
-  const repo = "https://github.com/mahmoudm333s7-cmd/careeros-ai";
-
   return (
     <>
-      <header className="site-header">
-        <div className="wrap">
-          <a className="brand" href="#top" aria-label="CareerOS home">
-            <span className="brand-mark" aria-hidden="true">CO</span>
-            <span>
-              CareerOS
-              <span className="brand-sub" style={{ display: "block" }}>CV intelligence</span>
-            </span>
-          </a>
-          <nav className="nav" aria-label="Sections">
-            <a href="#how">How it works</a>
-            <a href="#scoring">Scoring</a>
-            <a href="#limits">Limits</a>
-            <a className="nav-cta" href={repo} target="_blank" rel="noreferrer noopener">Source</a>
-          </nav>
-        </div>
-      </header>
+      <Nav />
 
       <main id="top">
         <section className="hero">
-          <div className="wrap">
-            <span className="eyebrow">
-              <span className="dot" aria-hidden="true" />
-              Free · No sign-up · Nothing stored
-            </span>
-            <h1>
-              Find out why your CV gets <em>filtered</em> before a person reads it.
-            </h1>
-            <p className="lede">
-              Upload your CV and the job you want. CareerOS reads both, scores the CV the way an applicant
-              tracking system and a busy recruiter would, and shows you the exact lines costing you interviews.
-            </p>
-            <div className="hero-facts">
-              <span><span className="dot" aria-hidden="true" />Real text extraction from PDF, DOCX and TXT</span>
-              <span><span className="dot" aria-hidden="true" />Compared against {ROLES.length} role benchmarks</span>
-              <span><span className="dot" aria-hidden="true" />{COURSES.length} courses, free and paid</span>
+          <div className="wrap hero-grid">
+            <div className="hero-copy">
+              <h1>Find out why your CV gets filtered before a person reads it.</h1>
+              <p>
+                Upload your CV and the job you want. CareerOS reads both, highlights the lines that lose interviews,
+                and shows the skills the posting asks for that your CV never mentions.
+              </p>
+              <div className="hero-actions">
+                <a className="btn btn-primary" href="#tool">Analyse my CV</a>
+                <a className="btn-link" href="#sample">See a sample report</a>
+              </div>
+              <p className="hero-note">Free, no account needed.</p>
             </div>
+            <SamplePaper />
           </div>
         </section>
 
-        <div className="wrap panel-stack">
-          <Analyzer />
-        </div>
+        <section className="wrap">
+          <Tool />
+        </section>
 
         <section className="section" id="how">
           <div className="wrap">
-            <div className="section-head">
-              <h2>Three things happen, none of them hand-wavy</h2>
-              <p>
-                The numbers come from your document, not from a language model&apos;s impression of it. The model
-                only writes the parts that need judgement.
-              </p>
-            </div>
-            <div className="grid-3">
-              <div className="card step-card">
-                <span className="n">01</span>
-                <h3>Your CV is read properly</h3>
+            <h2>How it works</h2>
+            <p className="lede">Three things happen, in this order. Two are measurements, one is judgement.</p>
+            <div className="steps-row">
+              <div className="step-card">
+                <span className="n">1</span>
+                <h3>Read</h3>
                 <p>
                   PDF text is pulled out page by page, Word files through their own document format, TXT decoded as
-                  text. A scanned or image-only PDF is refused with a clear message instead of being analysed as
-                  garbage.
+                  text. A scanned PDF is refused with a message saying so instead of being analysed as noise.
                 </p>
               </div>
-              <div className="card step-card">
-                <span className="n">02</span>
-                <h3>It is measured</h3>
+              <div className="step-card">
+                <span className="n">2</span>
+                <h3>Count</h3>
                 <p>
-                  Sections, contact details, dates, bullet count, how many bullets carry a number, how many open
-                  with a real verb, word count and density, and which skills the posting asks for that your CV
-                  never mentions. All counted in code, so the same CV always scores the same.
+                  Sections, contact details, dates, bullets, how many carry a number, how many open with a real verb,
+                  word count, density, and the skills this posting asks for. All in code, so the same CV always scores
+                  the same.
                 </p>
               </div>
-              <div className="card step-card">
-                <span className="n">03</span>
-                <h3>The AI does the judgement</h3>
+              <div className="step-card">
+                <span className="n">3</span>
+                <h3>Judge</h3>
                 <p>
-                  Gemini reads the CV and the posting and writes the strengths, the gaps, and rewrites of specific
-                  lines, each with a confidence and a one-line reason. Every rewrite it suggests is checked against
-                  your actual text, and dropped if the line is not really there.
+                  Gemini reads the redacted text and writes the strengths, the gaps and the line rewrites, each with a
+                  confidence. Every rewrite is checked against your real text and dropped if the line is not there.
                 </p>
               </div>
             </div>
@@ -105,83 +72,104 @@ export default function Home() {
 
         <section className="section" id="scoring">
           <div className="wrap">
-            <div className="section-head">
-              <h2>How the score is built</h2>
-              <p>
-                Five subscores, each weighted, each with a written reason you can argue with. The overall score is
-                their weighted average, rounded.
-              </p>
-            </div>
-            <div className="score-table">
-              {SUBSCORE_ORDER.map((key) => (
-                <div className="score-row" key={key}>
-                  <span className="name">{SUBSCORE_NAMES[key]}</span>
-                  <span className="wt">{WEIGHTS[key]}%</span>
-                  <span className="desc">{WEIGHT_EXPLANATIONS[key]}</span>
-                </div>
-              ))}
-            </div>
-            <p className="small muted" style={{ marginTop: 14 }}>
-              Role benchmarks last reviewed {BENCHMARK_REVIEWED}. They list the requirements that recur in public job
-              postings for each role, never anyone&apos;s CV.
+            <h2>How the score is built</h2>
+            <p className="lede">Five subscores, each weighted. Pick one to see what it measures.</p>
+            <ScoringBar />
+            <p className="small muted">
+              {ROLES.length} role benchmarks, last reviewed {BENCHMARK_REVIEWED}. They list requirements that recur in
+              public job postings; they never contain anyone&apos;s CV.
             </p>
           </div>
         </section>
 
         <section className="section" id="limits">
           <div className="wrap">
-            <div className="section-head">
-              <h2>What this does not do</h2>
-              <p>Worth knowing before you trust a number on a screen.</p>
-            </div>
-            <div className="limits">
-              <div className="card card-pad">
-                <h3>Honest limits</h3>
+            <h2>Limits</h2>
+            <p className="lede">Worth knowing before you trust a number on a screen.</p>
+            <div className="two-col">
+              <div>
+                <h3>What we measure</h3>
                 <ul>
-                  <li>
-                    It cannot tell you if a human will like you. It measures what a parser and a fast reader can
-                    see.
-                  </li>
-                  <li>
-                    The benchmark is a curated set of requirements per role, not a live crawl of today&apos;s
-                    postings. A niche role falls back to the closest benchmark, and the report says so.
-                  </li>
-                  <li>
-                    Keyword matching is literal. If you wrote &quot;built pipelines in Airflow&quot; and the posting
-                    says &quot;orchestration&quot;, a human sees the match and the keyword pass may not.
-                  </li>
-                  <li>
-                    ATS behaviour differs by vendor. This scores the properties that most parsers share.
-                  </li>
+                  <li>Which sections exist and can be found by a parser.</li>
+                  <li>How many bullets carry a number, and how many open with a strong verb.</li>
+                  <li>Contact details, date ranges, bullet length, first-person voice, shouted lines.</li>
+                  <li>Which tracked skills from the posting and the role benchmark appear in your text.</li>
+                  <li>Word count and density against the 1-2 page range recruiters read.</li>
                 </ul>
               </div>
-              <div className="card card-pad">
-                <h3>Privacy and cost</h3>
+              <div>
+                <h3>What we can&apos;t</h3>
                 <ul>
-                  <li>
-                    Your CV is parsed in memory for this one request. It is not written to a database, a bucket or a
-                    log, and the report lives only in this browser tab until you close it.
-                  </li>
-                  <li>
-                    The text is sent to Google&apos;s Gemini API for the qualitative part, under their terms, on the
-                    free tier.
-                  </li>
-                  <li>{DAILY_LIMIT} analyses per visitor per day, so one free API key is not drained.</li>
-                  <li>No account, no email, no tracking pixels.</li>
+                  <li>Tell you whether a human will like you. This measures what a parser and a fast reader see.</li>
+                  <li>Know today&apos;s postings: the benchmark is curated, not a live crawl. A niche role falls back to
+                    the closest one, and the report says so.</li>
+                  <li>Read meaning in synonyms perfectly. &quot;Built pipelines in Airflow&quot; and a posting asking for
+                    &quot;orchestration&quot; is a match a human sees faster than the keyword pass.</li>
+                  <li>Predict a specific vendor&apos;s ATS. It scores the properties most parsers share.</li>
+                  <li>Guarantee the AI review: it runs on a free tier and can be rate-limited by Google. Your score
+                    never depends on it.</li>
                 </ul>
               </div>
             </div>
           </div>
         </section>
+
+        <section className="section" id="privacy">
+          <div className="wrap">
+            <h2>Privacy</h2>
+            <div className="flow" aria-label="What happens to your CV">
+              <span className="flow-node">Your browser</span>
+              <span className="flow-arrow" aria-hidden="true">→</span>
+              <span className="flow-node">This server</span>
+              <span className="flow-arrow" aria-hidden="true">→</span>
+              <span className="flow-node">Google Gemini</span>
+              <span className="flow-arrow" aria-hidden="true">→</span>
+              <span className="flow-node">Report in your tab</span>
+            </div>
+            <div className="two-col">
+              <div>
+                <h3>What we do</h3>
+                <ul>
+                  <li>Your CV is read in memory for one request. It is not written to a database, a bucket or a log.</li>
+                  <li>Before anything is sent to Google, code removes your name line, email, phone numbers, profile
+                    links, street address and the contact line. The report tells you exactly what was removed.</li>
+                  <li>The report lives in this browser tab. Close it and the report is gone.</li>
+                  <li>No account, no email capture, no analytics, no tracking pixels.</li>
+                  <li>{DAILY_LIMIT} analyses per visitor per day, counted by IP and by a cookie.</li>
+                </ul>
+              </div>
+              <div>
+                <h3>What that does not fix</h3>
+                <ul>
+                  <li>
+                    The rest of your CV text is still sent to Google Gemini. On the free tier, Google&apos;s terms allow
+                    submitted content to be used to improve its products, and human reviewers may read it. Those terms
+                    also say not to submit personal data, and a CV is personal data.
+                  </li>
+                  <li>
+                    Redaction lowers the risk; it does not remove it. A unique employer, university, project or
+                    publication can still identify you.
+                  </li>
+                  <li>
+                    Google requires the paid service for users in the EEA, the UK and Switzerland. This deployment runs
+                    on the free tier, so treat it accordingly.
+                  </li>
+                  <li>Do not upload a CV you are not willing to send to a third-party model.</li>
+                </ul>
+              </div>
+            </div>
+            <p className="small muted" style={{ marginTop: 24 }}>
+              {COURSES.length} courses in the recommendations, each with a real provider link, checked when the list was
+              last reviewed.
+            </p>
+          </div>
+        </section>
       </main>
 
-      <footer className="site-footer">
+      <footer className="footer">
         <div className="wrap">
-          <span>CareerOS · built by Mahmoud Khalaf-Allah</span>
-          <span style={{ display: "flex", gap: 22 }}>
-            <a href={repo} target="_blank" rel="noreferrer noopener">Source code</a>
-            <a href="#top">Back to top</a>
-          </span>
+          <span>Built by Mahmoud Khalaf-Allah</span>
+          <a href={REPO} target="_blank" rel="noreferrer noopener">Source code</a>
         </div>
       </footer>
     </>

@@ -1,0 +1,142 @@
+import { NextResponse, type NextRequest } from "next/server";
+import { analyseWithGemini, AIError } from "@/lib/gemini";
+import { scoreLocally } from "@/lib/score";
+import { redactCV, describeRedaction } from "@/lib/redact";
+import { COOKIE_NAME, evaluate, ipCheck, readCookie } from "@/lib/ratelimit";
+import { roleById } from "@/lib/benchmark";
+import type { ApiError } from "@/lib/types";
+
+export const runtime = "nodejs";
+export const maxDuration = 60;
+export const dynamic = "force-dynamic";
+
+const MAX_CV_CHARS = 200_000;
+const MAX_JOB_CHARS = 12_000;
+
+function fail(code: string, message: string, status: number, hint?: string) {
+  const body: ApiError = { ok: false, error: { code, message, ...(hint ? { hint } : {}) } };
+  return NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
+}
+
+function clientIp(request: NextRequest): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) return forwarded.split(",")[0].trim();
+  return request.headers.get("x-real-ip") ?? "unknown";
+}
+
+/**
+ * Step two: the part that needs a model. The CV is redacted here, on the server,
+ * so identifying details never leave our infrastructure no matter what the
+ * browser sends. Nothing is stored. If this call fails, the score the browser
+ * already computed is untouched.
+ */
+export async function POST(request: NextRequest) {
+  const now = Date.now();
+  const ip = clientIp(request);
+  const cookieState = readCookie(request.cookies.get(COOKIE_NAME)?.value, now);
+  const ipState = ipCheck(ip, now);
+  const verdict = evaluate(ipState.count, cookieState.count, ipState.resetAt);
+  if (!verdict.allowed) {
+    return fail("rate_limited", "You've used today's 3 analyses. Try again tomorrow.", 429);
+  }
+
+  let body: {
+    cvText?: unknown;
+    jobTitle?: unknown;
+    jobDescription?: unknown;
+    roleId?: unknown;
+  };
+  try {
+    body = (await request.json()) as typeof body;
+  } catch {
+    return fail("bad_request", "Send JSON with cvText, jobTitle and jobDescription.", 400);
+  }
+
+  const cvText = typeof body.cvText === "string" ? body.cvText : "";
+  const jobText = typeof body.jobDescription === "string" ? body.jobDescription : "";
+  const jobTitle = typeof body.jobTitle === "string" ? body.jobTitle.trim().slice(0, 120) : "Untitled role";
+  const roleId = typeof body.roleId === "string" && body.roleId.trim() ? body.roleId.trim() : null;
+
+  if (cvText.length < 80) return fail("no_cv", "There is no CV text to explain.", 400);
+  if (cvText.length > MAX_CV_CHARS) return fail("cv_too_long", "That CV is too long to explain.", 400);
+  if (jobText.length < 80) return fail("no_job", "There is no job description to compare against.", 400);
+  if (jobText.length > MAX_JOB_CHARS) return fail("job_too_long", "That job description is too long.", 400);
+  if (roleId && !roleById(roleId)) return fail("bad_role", "Unknown role benchmark.", 400);
+
+  const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
+  const stubMode = process.env.GEMINI_MODE?.trim().toLowerCase() === "stub";
+
+  if (!apiKey) {
+    return fail(
+      "ai_not_configured",
+      "This deployment has no Gemini API key, so the written review is unavailable.",
+      503,
+      "Your score and keyword analysis do not depend on it.",
+    );
+  }
+  if (stubMode) {
+    const { report } = redactCV(cvText);
+    return NextResponse.json({
+      ok: true as const,
+      summary: "STUB REVIEW. No model was called: this deployment is running with GEMINI_MODE=stub.",
+      strengths: [],
+      gaps: [],
+      rewrites: [],
+      keywordSuggestions: [],
+      droppedForHallucination: 0,
+      model: null,
+      stub: true,
+      redaction: report,
+      redactionNote: describeRedaction(report),
+    });
+  }
+
+  const { text: redacted, report } = redactCV(cvText);
+  const local = scoreLocally({ cvText, jobTitle, jobText, roleId });
+
+  try {
+    const ai = await analyseWithGemini({
+      apiKey,
+      model: process.env.GEMINI_MODEL,
+      jobTitle,
+      jobText,
+      cvText: redacted,
+      facts: local.facts,
+      benchmark: local.benchmark,
+      keywords: local.keywords,
+    });
+
+    return NextResponse.json(
+      {
+        ok: true as const,
+        summary: ai.summary,
+        strengths: ai.strengths,
+        gaps: ai.gaps,
+        rewrites: ai.rewrites,
+        keywordSuggestions: ai.keywordSuggestions,
+        droppedForHallucination: ai.droppedRewrites,
+        model: ai.model,
+        stub: false,
+        redaction: report,
+        redactionNote: describeRedaction(report),
+      },
+      { headers: { "cache-control": "no-store" } },
+    );
+  } catch (error) {
+    if (error instanceof AIError) {
+      const status = error.code === "auth" || error.code === "not_configured" ? 503 : 502;
+      return fail(
+        `ai_${error.code}`,
+        error.message,
+        status,
+        "Your score above is complete; only the written review is missing.",
+      );
+    }
+    console.error("explain failed", error instanceof Error ? error.message : error);
+    return fail("internal", "The written review failed. Your score is unaffected.", 500);
+  }
+}
+
+export async function GET() {
+  return fail("method_not_allowed", "POST JSON to this endpoint.", 405);
+}
