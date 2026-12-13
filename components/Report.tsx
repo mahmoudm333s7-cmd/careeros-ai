@@ -26,6 +26,18 @@ interface Props {
   sample?: boolean;
 }
 
+/**
+ * One line of interpretation, chosen in code from five bands. No model, no
+ * invented certainty: each band says what the number does and does not mean.
+ */
+function bandLine(score: number): string {
+  if (score < 40) return "Large parts of this CV are hard for a parser to read. Start with the weak lines below.";
+  if (score < 60) return "Several basics are missing. The fixes below are the shortest path to a higher score.";
+  if (score < 75) return "Strong foundation, but several role-specific keywords are missing.";
+  if (score < 90) return "Close to ready. What is left is detail work on the lines below.";
+  return "This reads well to a parser. Check the posting's own words before you send it.";
+}
+
 function toneFor(score: number): "good" | "warn" | "bad" {
   if (score >= 75) return "good";
   if (score >= 50) return "warn";
@@ -359,6 +371,15 @@ export default function Report({
           <p className="small muted" style={{ marginTop: 6 }}>
             {jobTitle || "Untitled role"} · {meta.fileName} ({meta.kind.toUpperCase()}
             {meta.pages ? `, ${meta.pages} page${meta.pages === 1 ? "" : "s"}` : ""})
+          </p>
+          <p className="report-read">{bandLine(local.scores.overall)}</p>
+          <p className="small muted num report-counts">
+            {local.facts.quantifiedBullets} quantified bullets · {local.keywords.missing.length} missing keywords ·{" "}
+            {ai ? ai.rewrites.length : 0} rewrites
+          </p>
+          <p className="small muted">
+            This measures what a parser and a fast reader see, not whether a human will hire you.{" "}
+            <a href="#limits">What that means</a>
           </p>
           <div className="bars" style={{ marginTop: 16 }}>
             {local.scores.subscores.map((sub) => {

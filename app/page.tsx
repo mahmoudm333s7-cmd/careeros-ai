@@ -1,6 +1,7 @@
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
 import SampleReportTrigger from "@/components/SampleReportTrigger";
+import Story from "@/components/Story";
 import SamplePaper from "@/components/SamplePaper";
 import ScoringBar from "@/components/ScoringBar";
 import Tool from "@/components/Tool";
@@ -43,33 +44,7 @@ export default function Home() {
           <Reveal className="wrap">
             <h2>How it works</h2>
             <p className="lede">Three things happen, in this order. Two are measurements, one is judgement.</p>
-            <div className="steps-row">
-              <div className="step-card">
-                <span className="n">1</span>
-                <h3>Read</h3>
-                <p>
-                  PDF text is pulled out page by page, Word files through their own document format, TXT decoded as
-                  text. A scanned PDF is refused with a message saying so instead of being analysed as noise.
-                </p>
-              </div>
-              <div className="step-card">
-                <span className="n">2</span>
-                <h3>Count</h3>
-                <p>
-                  Sections, contact details, dates, bullets, how many carry a number, how many open with a real verb,
-                  word count, density, and the skills this posting asks for. All in code, so the same CV always scores
-                  the same.
-                </p>
-              </div>
-              <div className="step-card">
-                <span className="n">3</span>
-                <h3>Judge</h3>
-                <p>
-                  Gemini reads the redacted text and writes the strengths, the gaps and the line rewrites, each with a
-                  confidence. Every rewrite is checked against your real text and dropped if the line is not there.
-                </p>
-              </div>
-            </div>
+            <Story />
           </Reveal>
         </section>
 

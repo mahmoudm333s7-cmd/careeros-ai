@@ -685,3 +685,49 @@ mark.ph {
 @media (prefers-reduced-motion: reduce) {
   .report .report-card, .report .tab-panel > div > .card-label + * { animation: none !important; }
 }
+
+/* ---------- Phase 2: scoring tablist and report summary ---------- */
+.score-seg[role="tab"] { min-height: 44px; }
+.score-seg[role="tab"]:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.seg-meter { height: 6px; border-radius: 3px; background: var(--line); margin-top: var(--s3); overflow: hidden; }
+.seg-meter span {
+  display: block; height: 100%; background: var(--teal); border-radius: 3px;
+  transition: width var(--t-slow) var(--ease-out);
+}
+.seg-note:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+.report-read { margin-top: var(--s3); font-size: 16px; color: var(--text); }
+.report-counts { margin-top: 4px; }
+@media (prefers-reduced-motion: reduce) {
+  .seg-meter span { transition: none; }
+}
+
+/* ---------- Phase 2: pinned How it works story ---------- */
+.story { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--s7); }
+.story-stage { position: sticky; top: calc(var(--header-h) + 24px); align-self: start; }
+.story-stage-inner {
+  border: 1px solid var(--line); border-radius: var(--r-card, 12px);
+  background: var(--panel); padding: var(--s5); min-height: 340px;
+  display: grid; align-content: start; gap: var(--s3);
+}
+.story-progress { display: flex; gap: 6px; margin: 0 0 var(--s3); }
+.story-progress span { width: 24px; height: 3px; border-radius: 2px; background: var(--line); }
+.story-progress span.is-active { background: var(--teal); }
+.story-copy { display: grid; gap: 60vh; padding-block: 10vh 20vh; }
+.story-step { max-width: 46ch; }
+.story-step .n { font-variant-numeric: tabular-nums; color: var(--teal); font-weight: 600; }
+.story-step h3 { margin: 6px 0 8px; font-size: 22px; }
+.story-step p { margin: 0; color: var(--muted); }
+.story-visual { display: grid; gap: 6px; }
+.story-line { margin: 0; font-size: 14px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.story-line.is-heading { font-weight: 600; letter-spacing: .04em; }
+.story-tag { font-size: 11px; color: var(--teal); border: 1px solid var(--teal); border-radius: 999px; padding: 1px 8px; }
+.story-line.is-weak { color: #f0a3b1; text-decoration: line-through; text-decoration-thickness: 1.5px; }
+.story-line.is-rewrite { color: var(--good); }
+.story-metric { margin: 0; display: flex; justify-content: space-between; font-size: 14px; border-bottom: 1px solid var(--line); padding-block: 6px; }
+.story-metric strong { font-variant-numeric: tabular-nums; }
+.step-card .story-visual { margin-top: var(--s3); }
+@media (max-width: 1023px) {
+  .story { grid-template-columns: 1fr; }
+  .story-stage { position: static; }
+  .story-copy { gap: var(--s5); padding-block: 0; }
+}
