@@ -426,7 +426,11 @@ export default function Report({
   );
 
   return (
-    <section className="report" aria-labelledby={sample ? "sample-report-title" : "report-title"}>
+    <section
+      className="report"
+      dir={reviewLang === "ar" ? "rtl" : "ltr"}
+      aria-labelledby={sample ? "sample-report-title" : "report-title"}
+    >
       {sample ? (
         <p className="report-banner">Sample report - fictional CV</p>
       ) : null}

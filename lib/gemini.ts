@@ -130,7 +130,7 @@ Rules you never break:
  * CV, so both keep the CV's language.
  */
 const ARABIC_REVIEW_INSTRUCTION = `OUTPUT LANGUAGE: Arabic (Modern Standard Arabic).
-- Write summary, every strength title and detail, every gap title, detail and fix, every rewrite "why", and every keyword suggestion explanation in Modern Standard Arabic.
+- Write summary, every strength title and detail, every gap title, detail, "reason" and "fix", every rewrite "why", and every keyword suggestion explanation in Modern Standard Arabic. The "reason" field is shown to the reader as "Why:", so it must be Arabic too.
 - Never translate "before": it is a character-for-character quote from the CV.
 - Never translate "after": it is a line the candidate pastes into their own CV, so it stays in the CV's language. If the CV is in English, "after" is in English even though the explanation around it is Arabic.
 - Keep tool names, company names, universities and technology names in their original form inside the Arabic sentence.
