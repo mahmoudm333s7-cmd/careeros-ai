@@ -833,3 +833,18 @@ mark.ph {
   .report .bar-fill.fill-warn { background: #7a5a09 !important; }
   .report .bar-score { color: #111 !important; }
 }
+
+/* ---------- Arabic shell ---------- */
+html[lang="ar"] body {
+  font-family: var(--font-arabic), var(--font-sans), system-ui, sans-serif;
+  line-height: 1.75;
+}
+.lang-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer;
+}
+.lang-toggle:hover { background: rgb(255 255 255 / .06); }
+.lang-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }

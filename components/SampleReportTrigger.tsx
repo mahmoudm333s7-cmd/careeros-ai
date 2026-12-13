@@ -1,6 +1,6 @@
 "use client";
 
-export default function SampleReportTrigger() {
+export default function SampleReportTrigger({ label = "See a sample report" }: { label?: string }) {
   return (
     <a
       className="btn-link"
@@ -9,7 +9,7 @@ export default function SampleReportTrigger() {
         window.dispatchEvent(new CustomEvent("careeros:sample"));
       }}
     >
-      See a sample report
+      {label}
     </a>
   );
 }

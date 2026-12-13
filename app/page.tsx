@@ -8,29 +8,31 @@ import Tool from "@/components/Tool";
 import { BENCHMARK_REVIEWED, ROLES } from "@/lib/benchmark";
 import { COURSES } from "@/lib/courses";
 import { DAILY_LIMIT } from "@/lib/ratelimit";
+import { cookies } from "next/headers";
+import { LOCALE_COOKIE, SHELL, isLocale, type Locale } from "@/lib/i18n";
 
 const REPO = "https://github.com/mahmoudm333s7-cmd/careeros-ai";
 
-export default function Home() {
+export default async function Home() {
+  const stored = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const locale: Locale = isLocale(stored) ? stored : "en";
+  const hero = SHELL[locale].hero;
   return (
     <>
-      <Nav />
+      <Nav locale={locale} />
 
       <main id="top">
         <section className="hero">
           <div className="wrap hero-grid">
             <div className="hero-copy">
-              <p className="hero-eyebrow">Free ATS-style CV check</p>
-              <h1>Find out why your CV gets filtered before a person reads it.</h1>
-              <p>
-                Upload your CV and the job you want. CareerOS reads both, highlights the lines that lose interviews,
-                and shows the skills the posting asks for that your CV never mentions.
-              </p>
+              <p className="hero-eyebrow">{hero.eyebrow}</p>
+              <h1>{hero.headline}</h1>
+              <p>{hero.lede}</p>
               <div className="hero-actions">
-                <a className="btn btn-primary" href="#tool">Analyse my CV for free</a>
-                <SampleReportTrigger />
+                <a className="btn btn-primary" href="#tool">{hero.cta}</a>
+                <SampleReportTrigger label={hero.sample} />
               </div>
-              <p className="hero-note">No account · Free to try · Your report stays in this browser tab</p>
+              <p className="hero-note">{hero.note}</p>
             </div>
             <SamplePaper />
           </div>

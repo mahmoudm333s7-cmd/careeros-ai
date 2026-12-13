@@ -1,16 +1,18 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import LanguageToggle from "./LanguageToggle";
+import { SHELL, type Locale } from "@/lib/i18n";
 
-const LINKS = [
-  { href: "#how", label: "How it works" },
-  { href: "#scoring", label: "Scoring" },
-  { href: "#limits", label: "Limits" },
-  { href: "#privacy", label: "Privacy" },
-  { href: "https://github.com/mahmoudm333s7-cmd/careeros-ai", label: "Source", external: true },
-];
-
-export default function Nav() {
+export default function Nav({ locale = "en" }: { locale?: Locale }) {
+  const t = SHELL[locale];
+  const LINKS = [
+    { href: "#how", label: t.nav.how },
+    { href: "#scoring", label: t.nav.scoring },
+    { href: "#limits", label: t.nav.limits },
+    { href: "#privacy", label: t.nav.privacy },
+    { href: "https://github.com/mahmoudm333s7-cmd/careeros-ai", label: t.nav.source, external: true },
+  ];
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -46,7 +48,8 @@ export default function Nav() {
               {link.label}
             </a>
           ))}
-          <a className="btn btn-primary btn-sm nav-cta" href="#tool">Analyse my CV</a>
+          <LanguageToggle locale={locale} />
+          <a className="btn btn-primary btn-sm nav-cta" href="#tool">{t.nav.cta}</a>
         </nav>
         <button
           ref={buttonRef}
@@ -72,8 +75,9 @@ export default function Nav() {
               {link.label}
             </a>
           ))}
+          <LanguageToggle locale={locale} />
           <a className="btn btn-primary" href="#tool" onClick={() => setOpen(false)}>
-            Analyse my CV
+            {t.nav.cta}
           </a>
         </div>
       )}
