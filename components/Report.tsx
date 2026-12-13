@@ -9,6 +9,7 @@ import { isBulletLine, isQuantified, normaliseForMatch, startsWithActionVerb, st
 import { suggestLine } from "@/lib/suggest";
 import { hasPlaceholder, splitPlaceholders } from "@/lib/placeholders";
 import { categoriseLine, whyFor } from "@/lib/why";
+import { downloadReportPdf } from "@/lib/pdf";
 import Disclosure from "./Disclosure";
 
 type Tab = "fixes" | "keywords" | "courses";
@@ -153,6 +154,8 @@ export default function Report({
   const [openBar, setOpenBar] = useState<string | null>(null);
   const [selected, setSelected] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [pdfState, setPdfState] = useState<"idle" | "building" | "failed">("idle");
+  const reportRootRef = useRef<HTMLElement>(null);
   const [isMobile, setIsMobile] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -243,6 +246,13 @@ export default function Report({
   ];
 
   function download() {
+    setPdfState("building");
+    void downloadReportPdf(reportRootRef.current ?? document.body, `CareerOS-report-${Date.now()}.pdf`)
+      .then(() => setPdfState("idle"))
+      .catch(() => setPdfState("failed"));
+  }
+
+  function downloadMarkdown() {
     const markdown = buildReportMarkdown({
       jobTitle: jobTitle || "Untitled role",
       fileName: meta.fileName,
@@ -349,7 +359,11 @@ export default function Report({
   );
 
   return (
-    <section className="report" aria-labelledby={sample ? "sample-report-title" : "report-title"}>
+    <section
+      ref={reportRootRef}
+      className="report"
+      aria-labelledby={sample ? "sample-report-title" : "report-title"}
+    >
       {sample ? (
         <p className="report-banner">Sample report - fictional CV</p>
       ) : null}
@@ -684,7 +698,12 @@ export default function Report({
       </div>
 
       <div className="report-foot">
-        <button type="button" className="btn btn-primary btn-sm" onClick={download}>Download report</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={download} disabled={pdfState === "building"}>
+          {pdfState === "building" ? "Building the PDF…" : "Download report"}
+        </button>
+        {pdfState === "failed" ? (
+          <span className="small" role="status">The PDF could not be built in this browser. Use Save as PDF instead.</span>
+        ) : null}
         <span className="small muted">This report disappears when you close the tab.</span>
         {rateLimit && <span className="small muted num">{rateLimit.remaining} of {rateLimit.limit} left today</span>}
         <button type="button" className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }} onClick={onReset}>
