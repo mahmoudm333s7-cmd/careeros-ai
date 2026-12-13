@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { buildReportMarkdown } from "@/lib/report";
 import { COURSES, recommendCourses } from "@/lib/courses";
 import type { LocalScore } from "@/lib/score";
@@ -98,6 +98,20 @@ export default function Report({
   const [selected, setSelected] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const openerRef = useRef<HTMLElement | null>(null);
+
+  const openLine = useCallback((index: number, opener: HTMLElement) => {
+    openerRef.current = opener;
+    setSelected(index);
+  }, []);
+
+  const closeSheet = useCallback(() => {
+    setSelected(null);
+    const opener = openerRef.current;
+    openerRef.current = null;
+    if (opener) requestAnimationFrame(() => opener.focus());
+  }, []);
 
   useEffect(() => {
     const query = window.matchMedia("(max-width: 760px)");
@@ -106,6 +120,44 @@ export default function Report({
     query.addEventListener("change", update);
     return () => query.removeEventListener("change", update);
   }, []);
+
+  // Focus trap for the mobile bottom sheet: focus moves in, Tab cycles inside,
+  // Escape closes, and focus returns to the line that opened it.
+  useEffect(() => {
+    if (!isMobile || selected === null) return;
+    const sheet = sheetRef.current;
+    if (!sheet) return;
+
+    const focusables = () =>
+      Array.from(
+        sheet.querySelectorAll<HTMLElement>('button, [href], textarea, input, select, [tabindex]:not([tabindex="-1"])'),
+      ).filter((element) => !element.hasAttribute("disabled") && element.offsetParent !== null);
+
+    focusables()[0]?.focus();
+
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        closeSheet();
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = focusables();
+      if (items.length === 0) return;
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [isMobile, selected, closeSheet]);
 
   const lines = useMemo(() => cvText.split("\n"), [cvText]);
   const rewritesByLine = useMemo(() => {
@@ -176,7 +228,7 @@ export default function Report({
       <div className="sheet-head">
         <span className="label label-counted">Your line, editable</span>
         {isMobile && (
-          <button type="button" className="btn-link" onClick={() => setSelected(null)}>Close</button>
+          <button type="button" className="btn-link" onClick={closeSheet}>Close</button>
         )}
       </div>
       <textarea
@@ -322,7 +374,13 @@ export default function Report({
                       type="button"
                       key={index}
                       className={`cv-line${selected === index ? " selected" : ""}`}
-                      onClick={() => setSelected(selected === index ? null : index)}
+                      onClick={(event) => {
+                        if (selected === index) {
+                          setSelected(null);
+                        } else {
+                          openLine(index, event.currentTarget);
+                        }
+                      }}
                     >
                       <span className={`mark on${tone ? ` ${tone}` : ""}`}>{line}</span>
                     </button>
@@ -544,8 +602,17 @@ export default function Report({
 
       {isMobile && selected !== null && (
         <>
-          <div className="sheet-backdrop" onClick={() => setSelected(null)} aria-hidden="true" />
-          <div className="sheet" role="dialog" aria-modal="true" aria-label="Line detail">{editor}</div>
+          <div className="sheet-backdrop" onClick={closeSheet} aria-hidden="true" />
+          <div
+            className="sheet"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Line detail"
+            ref={sheetRef}
+            tabIndex={-1}
+          >
+            {editor}
+          </div>
         </>
       )}
     </section>

@@ -1,0 +1,20 @@
+Jane Student
+Data Analyst
+jane@example.com | +1 555 0100
+linkedin.com/in/janestudent
+
+SUMMARY
+Recent graduate looking for a data analyst role.
+
+SKILLS
+SQL, Excel, Python
+
+EXPERIENCE
+Junior Analyst, Local Retail Group — 2024 to Present
+- Responsible for data analysis tasks
+- Worked with databases
+- Helped the team with reporting
+- Assisted with data cleaning
+
+EDUCATION
+BSc Statistics, State University, 2024
