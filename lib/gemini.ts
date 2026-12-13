@@ -82,9 +82,10 @@ const RESPONSE_SCHEMA = {
           detail: { type: "STRING" },
           confidence: { type: "NUMBER" },
           reason: { type: "STRING" },
+          fix: { type: "STRING" },
         },
-        required: ["title", "detail", "confidence", "reason"],
-        propertyOrdering: ["title", "detail", "confidence", "reason"],
+        required: ["title", "detail", "confidence", "reason", "fix"],
+        propertyOrdering: ["title", "detail", "confidence", "reason", "fix"],
       },
     },
     rewrites: {
@@ -115,7 +116,8 @@ Rules you never break:
 - "before" in a rewrite must be copied exactly from the CV text, character for character, and must be at least 25 characters long. "after" must keep the same facts and make the line stronger: concrete verb, outcome first, and quantified when the CV already supports the number.
 - Be specific about this candidate and this job. No generic advice like "tailor your CV".
 - Write in plain English at a professional register. No emoji, no exclamation marks.
-- keywordSuggestions are terms from the job description that the CV is missing. Only list terms that appear in the job description text you were given.`;
+- keywordSuggestions are terms from the job description that the CV is missing.
+- Every gap must end with "fix": one sentence saying exactly what to add and where, in words the candidate could paste. Name the section or the line ("add a Projects entry titled ...", "append to the Skills line: ..."). A gap without a fix is not allowed; a diagnosis on its own is not useful. Only list terms that appear in the job description text you were given.`;
 
 function truncate(text: string, max: number): string {
   if (text.length <= max) return text;
@@ -150,7 +152,7 @@ function buildUserPrompt(input: AIInput): string {
     "Produce:",
     "- summary: two sentences on how this CV reads against this job.",
     "- strengths: 3 to 5 items. Each needs a title (max 8 words), a detail that quotes or points at the CV, a confidence, and a one-line reason.",
-    "- gaps: 4 to 8 items, ordered by how much they cost the candidate. Same shape as strengths.",
+    "- gaps: 4 to 8 items, ordered by how much they cost the candidate. Same shape as strengths, plus a fix field: what to add and where.",
     "- rewrites: 3 to 6 items, each improving one real line from the CV.",
     "- keywordSuggestions: up to 10 terms from the job description the CV is missing.",
   ].join("\n");
@@ -161,6 +163,7 @@ interface RawItem {
   detail?: unknown;
   confidence?: unknown;
   reason?: unknown;
+  fix?: unknown;
 }
 
 function asText(value: unknown, max: number): string {
@@ -183,7 +186,7 @@ function asConfidence(value: unknown): number {
   return Math.min(1, Math.max(0, Math.round(n * 100) / 100));
 }
 
-function cleanFindings(value: unknown, limit: number): Finding[] {
+function cleanFindings(value: unknown, limit: number, requireFix = false): Finding[] {
   if (!Array.isArray(value)) return [];
   const out: Finding[] = [];
   for (const raw of value.slice(0, limit * 2)) {
@@ -191,12 +194,15 @@ function cleanFindings(value: unknown, limit: number): Finding[] {
     const title = asText(item.title, 120);
     const detail = asText(item.detail, 700);
     const reason = asText(item.reason, 240);
+    const fix = asText(item.fix, 320);
     if (!title || !detail) continue;
+    if (requireFix && !fix) continue; // a diagnosis without a next step does not ship
     out.push({
       title,
       detail,
       confidence: asConfidence(item.confidence),
       reason: reason || "Derived from the CV text.",
+      ...(fix ? { fix } : {}),
     });
     if (out.length >= limit) break;
   }
@@ -362,7 +368,7 @@ export function parseAIResponse(text: string, input: AIInput): Omit<AIAnalysis, 
   };
 
   const strengths = cleanFindings(record.strengths, 6);
-  const gaps = cleanFindings(record.gaps, 8);
+  const gaps = cleanFindings(record.gaps, 8, true);
   const { rewrites, dropped } = cleanRewrites(record.rewrites, input.cvText, 6);
   const summary = asText(record.summary, 600);
 

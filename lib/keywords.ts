@@ -9,6 +9,8 @@ export interface SkillTerm {
   tags: string[];
   /** Aliases that must match with exact capitalisation ("Go", "R"). */
   caseSensitive?: string[];
+  /** What the skill is, in plain language, for a student who has not met it yet. */
+  what?: string;
 }
 
 const TERMS: SkillTerm[] = (skillsData as { terms: SkillTerm[] }).terms;
@@ -62,6 +64,7 @@ export function analyseKeywords(cvText: string, jobText: string, benchmark: Benc
     hits.push({
       id,
       label: term.label,
+      what: term.what,
       inCV: cvTerms.has(id),
       source: inJob && inBenchmark ? "both" : inJob ? "job" : "benchmark",
       weight,

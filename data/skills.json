@@ -13,7 +13,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "The language of the browser, and increasingly of the server too."
     },
     {
       "id": "typescript",
@@ -24,7 +25,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "JavaScript with types, so mistakes show up before the browser does."
     },
     {
       "id": "react",
@@ -37,7 +39,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "Component-based interfaces in JavaScript, the most common frontend library."
     },
     {
       "id": "nextjs",
@@ -49,7 +52,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "React with routing, server rendering and API routes in one framework."
     },
     {
       "id": "vue",
@@ -96,7 +100,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "Shared state management in a React application."
     },
     {
       "id": "tailwind",
@@ -108,7 +113,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "Utility-first CSS, styling directly in the markup."
     },
     {
       "id": "html",
@@ -120,7 +126,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "The structure of a page, which is what a parser reads first."
     },
     {
       "id": "css",
@@ -134,7 +141,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "Layout, spacing and type: how the page actually looks."
     },
     {
       "id": "accessibility",
@@ -147,7 +155,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "Interfaces that work with a keyboard and a screen reader, not just a mouse."
     },
     {
       "id": "responsive",
@@ -160,7 +169,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "Layouts that hold up on a phone as well as a laptop."
     },
     {
       "id": "webpack",
@@ -174,7 +184,8 @@
       ],
       "tags": [
         "frontend"
-      ]
+      ],
+      "what": "The build step that bundles and optimises frontend assets."
     },
     {
       "id": "jest",
@@ -187,7 +198,8 @@
       "tags": [
         "frontend",
         "testing"
-      ]
+      ],
+      "what": "Unit testing in JavaScript."
     },
     {
       "id": "playwright",
@@ -200,7 +212,8 @@
       ],
       "tags": [
         "testing"
-      ]
+      ],
+      "what": "Driving a real browser to test that the interface works end to end."
     },
     {
       "id": "nodejs",
@@ -213,7 +226,8 @@
       ],
       "tags": [
         "backend"
-      ]
+      ],
+      "what": "Running JavaScript on the server."
     },
     {
       "id": "express",
@@ -239,7 +253,8 @@
       "tags": [
         "backend",
         "data"
-      ]
+      ],
+      "what": "The default language for data work, automation and machine learning."
     },
     {
       "id": "django",
@@ -374,7 +389,8 @@
       ],
       "tags": [
         "backend"
-      ]
+      ],
+      "what": "Designing and consuming HTTP APIs, the contract between systems."
     },
     {
       "id": "microservices",
@@ -386,7 +402,8 @@
       ],
       "tags": [
         "backend"
-      ]
+      ],
+      "what": "Splitting a system into small services that deploy independently."
     },
     {
       "id": "redis",
@@ -399,7 +416,8 @@
       ],
       "tags": [
         "backend"
-      ]
+      ],
+      "what": "Fast in-memory storage for caching, sessions and queues."
     },
     {
       "id": "postgresql",
@@ -411,7 +429,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "A relational database with real SQL, indexes and transactions."
     },
     {
       "id": "mysql",
@@ -448,7 +467,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Querying relational databases directly, the base skill for almost every data role."
     },
     {
       "id": "elasticsearch",
@@ -474,7 +494,8 @@
       ],
       "tags": [
         "backend"
-      ]
+      ],
+      "what": "A durable event log for moving data between systems reliably."
     },
     {
       "id": "docker",
@@ -487,7 +508,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Packaging an analysis so it runs the same way on any machine, not just yours."
     },
     {
       "id": "kubernetes",
@@ -501,7 +523,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Running many containers reliably in production, with restarts and scaling handled for you."
     },
     {
       "id": "terraform",
@@ -515,7 +538,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Describing cloud infrastructure in files so it can be rebuilt exactly."
     },
     {
       "id": "aws",
@@ -529,7 +553,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Running analysis and storage on Amazon's cloud: S3 buckets, EC2 servers, and managed databases."
     },
     {
       "id": "azure",
@@ -540,7 +565,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Microsoft's cloud platform, common in hospitals, universities and large employers."
     },
     {
       "id": "gcp",
@@ -553,7 +579,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Google's cloud platform, including BigQuery for large-scale SQL."
     },
     {
       "id": "cicd",
@@ -572,7 +599,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Automating tests and deployment every time code changes, so releases are boring."
     },
     {
       "id": "linux",
@@ -586,7 +614,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Working on the command line of a Linux server, which is where analysis actually runs."
     },
     {
       "id": "nginx",
@@ -613,7 +642,8 @@
       ],
       "tags": [
         "engineering"
-      ]
+      ],
+      "what": "Version control: every change recorded, branches for experiments, history you can return to."
     },
     {
       "id": "systemdesign",
@@ -626,7 +656,8 @@
       ],
       "tags": [
         "engineering"
-      ]
+      ],
+      "what": "Choosing how components talk, where state lives, and what happens at scale."
     },
     {
       "id": "observability",
@@ -641,7 +672,8 @@
       ],
       "tags": [
         "devops"
-      ]
+      ],
+      "what": "Logs, metrics and traces, so a production problem is visible before a user reports it."
     },
     {
       "id": "pandas",
@@ -653,7 +685,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Python's table library: loading, cleaning and reshaping data without a database."
     },
     {
       "id": "numpy",
@@ -665,7 +698,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Numerical arrays and fast maths in Python, the layer under pandas and scikit-learn."
     },
     {
       "id": "sklearn",
@@ -677,7 +711,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "The standard Python library for classical machine learning models."
     },
     {
       "id": "tensorflow",
@@ -689,7 +724,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Google's deep-learning framework, common in industry deployments."
     },
     {
       "id": "pytorch",
@@ -700,7 +736,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "The deep-learning framework most research and production models are built on."
     },
     {
       "id": "xgboost",
@@ -714,7 +751,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Gradient-boosted trees, still the strongest baseline for tabular data."
     },
     {
       "id": "statistics",
@@ -729,7 +767,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Hypothesis tests, regression and multiple-testing correction: how you know a result is real."
     },
     {
       "id": "abtesting",
@@ -747,7 +786,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Designing and reading controlled experiments, so decisions rest on evidence."
     },
     {
       "id": "dataviz",
@@ -763,7 +803,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Turning a table into a figure or dashboard a non-specialist can read at a glance."
     },
     {
       "id": "tableau",
@@ -773,7 +814,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "A drag-and-drop dashboard tool used by business teams."
     },
     {
       "id": "powerbi",
@@ -785,7 +827,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Microsoft's dashboard tool, standard in organisations already on Microsoft."
     },
     {
       "id": "looker",
@@ -810,7 +853,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Spreadsheet analysis, still the language most business stakeholders work in."
     },
     {
       "id": "etl",
@@ -832,7 +876,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Moving and reshaping data on a schedule so the tables downstream are trustworthy."
     },
     {
       "id": "spark",
@@ -846,7 +891,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Processing data too large for one machine, in parallel."
     },
     {
       "id": "datamodeling",
@@ -861,7 +907,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Deciding how tables relate before anyone queries them."
     },
     {
       "id": "ml",
@@ -875,7 +922,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Training, evaluating and shipping models rather than one-off analyses."
     },
     {
       "id": "deeplearning",
@@ -889,7 +937,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Neural networks for problems where hand-written rules fail: images, text, signals."
     },
     {
       "id": "nlp",
@@ -902,7 +951,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Getting meaning out of text: classification, extraction, embeddings."
     },
     {
       "id": "computervision",
@@ -914,7 +964,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Extracting information from images, from cell microscopy to photographs."
     },
     {
       "id": "llm",
@@ -932,7 +983,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Working with large language models: prompting, retrieval, evaluation and cost control."
     },
     {
       "id": "mlops",
@@ -945,7 +997,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Keeping models alive in production: monitoring, retraining, versioning."
     },
     {
       "id": "featureeng",
@@ -956,7 +1009,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Turning raw columns into the signals a model can actually learn from."
     },
     {
       "id": "timeseries",
@@ -968,7 +1022,8 @@
       ],
       "tags": [
         "data"
-      ]
+      ],
+      "what": "Analysing and forecasting data indexed by time."
     },
     {
       "id": "recsys",
@@ -980,7 +1035,8 @@
       ],
       "tags": [
         "ml"
-      ]
+      ],
+      "what": "Ranking what a user should see next, from behaviour rather than rules."
     },
     {
       "id": "bioinformatics",
@@ -992,7 +1048,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Turning sequencing and omics data into biological conclusions with code."
     },
     {
       "id": "r",
@@ -1010,7 +1067,8 @@
       ],
       "caseSensitive": [
         "R"
-      ]
+      ],
+      "what": "The language of statistics and, in biology, of Bioconductor analysis."
     },
     {
       "id": "bioconductor",
@@ -1024,7 +1082,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "The R package ecosystem for genomics: DESeq2, edgeR, limma and friends."
     },
     {
       "id": "rnaseq",
@@ -1038,7 +1097,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Measuring gene expression from RNA sequencing and finding what changed."
     },
     {
       "id": "singlecell",
@@ -1053,7 +1113,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Per-cell expression analysis: clustering cell types rather than bulk averages."
     },
     {
       "id": "genomics",
@@ -1071,7 +1132,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Working with whole genomes: alignment, variant calling, annotation."
     },
     {
       "id": "ngs",
@@ -1086,7 +1148,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "The pipeline around sequencing data: QC, alignment, quantification, in a workflow manager."
     },
     {
       "id": "biopython",
@@ -1098,7 +1161,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Python tooling for sequences, alignments and biological file formats."
     },
     {
       "id": "statgen",
@@ -1112,7 +1176,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "The statistics behind genetic association: GWAS, population structure, multiple testing."
     },
     {
       "id": "proteomics",
@@ -1125,7 +1190,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Protein and metabolite measurements, usually mass spectrometry, and their analysis."
     },
     {
       "id": "microbiome",
@@ -1139,7 +1205,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Community sequencing: who is there and in what proportion."
     },
     {
       "id": "pathway",
@@ -1153,7 +1220,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Asking which biological processes a gene list is enriched for, not just which genes moved."
     },
     {
       "id": "lab",
@@ -1171,7 +1239,8 @@
       ],
       "tags": [
         "bio"
-      ]
+      ],
+      "what": "Bench skills: pipetting, culture, assays. Evidence that you know where the data comes from."
     },
     {
       "id": "reactnative",
@@ -1182,7 +1251,8 @@
       ],
       "tags": [
         "mobile"
-      ]
+      ],
+      "what": "Mobile apps in JavaScript instead of two native codebases."
     },
     {
       "id": "flutter",
@@ -1193,7 +1263,8 @@
       ],
       "tags": [
         "mobile"
-      ]
+      ],
+      "what": "Google's cross-platform mobile framework, in Dart."
     },
     {
       "id": "swift",
@@ -1206,7 +1277,8 @@
       ],
       "tags": [
         "mobile"
-      ]
+      ],
+      "what": "Apple's language for iOS and macOS apps."
     },
     {
       "id": "kotlin",
@@ -1218,7 +1290,8 @@
       ],
       "tags": [
         "mobile"
-      ]
+      ],
+      "what": "The modern language for Android apps."
     },
     {
       "id": "testing",
@@ -1234,7 +1307,8 @@
       ],
       "tags": [
         "testing"
-      ]
+      ],
+      "what": "Automated tests, so a change that breaks something is caught before a user sees it."
     },
     {
       "id": "postman",
@@ -1246,7 +1320,8 @@
       ],
       "tags": [
         "testing"
-      ]
+      ],
+      "what": "Exercising an API by hand before and after it changes."
     },
     {
       "id": "security",
@@ -1269,7 +1344,8 @@
       ],
       "tags": [
         "security"
-      ]
+      ],
+      "what": "Finding and closing the holes attackers use: OWASP basics, threat modelling, incident response."
     },
     {
       "id": "product",
@@ -1285,7 +1361,8 @@
       ],
       "tags": [
         "product"
-      ]
+      ],
+      "what": "Deciding what to build and why, with a roadmap others can follow."
     },
     {
       "id": "agile",
@@ -1301,7 +1378,8 @@
       ],
       "tags": [
         "product"
-      ]
+      ],
+      "what": "Working in short cycles with a visible backlog and regular review."
     },
     {
       "id": "userresearch",
@@ -1314,7 +1392,8 @@
       ],
       "tags": [
         "product"
-      ]
+      ],
+      "what": "Watching real users try the thing, instead of guessing what they need."
     },
     {
       "id": "figma",
@@ -1329,7 +1408,8 @@
       ],
       "tags": [
         "design"
-      ]
+      ],
+      "what": "Design files and prototypes a developer can read measurements from."
     },
     {
       "id": "stakeholders",
@@ -1343,7 +1423,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Keeping the people who fund and use the work informed and un-surprised."
     },
     {
       "id": "okrs",
@@ -1358,7 +1439,8 @@
       ],
       "tags": [
         "product"
-      ]
+      ],
+      "what": "Framing work as measurable objectives rather than a list of tasks."
     },
     {
       "id": "analytics",
@@ -1373,7 +1455,8 @@
       ],
       "tags": [
         "product"
-      ]
+      ],
+      "what": "Reading behaviour data from a product: funnels, retention, segments."
     },
     {
       "id": "seo",
@@ -1387,7 +1470,8 @@
       ],
       "tags": [
         "marketing"
-      ]
+      ],
+      "what": "Making pages rank for what people actually search for."
     },
     {
       "id": "content",
@@ -1401,7 +1485,8 @@
       ],
       "tags": [
         "marketing"
-      ]
+      ],
+      "what": "Writing things people choose to read, in the channel they use."
     },
     {
       "id": "emailmarketing",
@@ -1415,7 +1500,8 @@
       ],
       "tags": [
         "marketing"
-      ]
+      ],
+      "what": "Lifecycle email: onboarding, retention, win-back, measured."
     },
     {
       "id": "crm",
@@ -1428,7 +1514,8 @@
       ],
       "tags": [
         "marketing"
-      ]
+      ],
+      "what": "The system of record for customers, and the reporting on top of it."
     },
     {
       "id": "ads",
@@ -1444,7 +1531,8 @@
       ],
       "tags": [
         "marketing"
-      ]
+      ],
+      "what": "Paid acquisition: audiences, bids, creative, and cost per result."
     },
     {
       "id": "projectmgmt",
@@ -1460,7 +1548,8 @@
       ],
       "tags": [
         "product"
-      ]
+      ],
+      "what": "Plans, dependencies and risk, so a date is a commitment rather than a hope."
     },
     {
       "id": "communication",
@@ -1475,7 +1564,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Saying what you did and why in writing, to people who were not there."
     },
     {
       "id": "teamwork",
@@ -1489,7 +1579,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Working inside someone else's codebase and review process without friction."
     },
     {
       "id": "leadership",
@@ -1505,7 +1596,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Setting direction and unblocking other people, not just delivering your own part."
     },
     {
       "id": "problemsolving",
@@ -1518,7 +1610,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Getting to a root cause instead of the first plausible explanation."
     },
     {
       "id": "documentation",
@@ -1531,7 +1624,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Writing the thing down so the next person, including future you, can run it."
     },
     {
       "id": "timemanagement",
@@ -1545,7 +1639,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Finishing what matters first, and saying so when the date moves."
     },
     {
       "id": "english",
@@ -1558,7 +1653,8 @@
       ],
       "tags": [
         "soft"
-      ]
+      ],
+      "what": "Working fluently in the language the role is conducted in."
     },
     {
       "id": "arabic",
@@ -1585,7 +1681,8 @@
       ],
       "tags": [
         "research"
-      ]
+      ],
+      "what": "Designing a question, gathering evidence and writing it up for scrutiny."
     },
     {
       "id": "degrees",
@@ -1604,7 +1701,8 @@
       ],
       "tags": [
         "education"
-      ]
+      ],
+      "what": "The formal qualification the posting screens for."
     },
     {
       "id": "certification",
@@ -1616,7 +1714,8 @@
       ],
       "tags": [
         "education"
-      ]
+      ],
+      "what": "A credential that proves the skill to someone who will not test it themselves."
     },
     {
       "id": "opensource",
@@ -1629,7 +1728,8 @@
       ],
       "tags": [
         "engineering"
-      ]
+      ],
+      "what": "Code you can show: commits, issues and reviews that anyone can read."
     },
     {
       "id": "firebase",
@@ -1642,7 +1742,8 @@
       "tags": [
         "mobile",
         "backend"
-      ]
+      ],
+      "what": "Managed backend for mobile apps: auth, database, push."
     },
     {
       "id": "copywriting",
@@ -1655,7 +1756,8 @@
       ],
       "tags": [
         "marketing"
-      ]
+      ],
+      "what": "Writing that makes someone act, not just understand."
     }
   ]
 }

@@ -12,11 +12,15 @@ export interface SubScore {
   weight: number;
   reason: string;
   details: string[];
+  /** A concrete next step, never a bare diagnosis. */
+  fix: string;
 }
 
 export interface KeywordHit {
   id: string;
   label: string;
+  /** Plain-language explanation of what the skill is and why this role wants it. */
+  what?: string;
   inCV: boolean;
   /** where the term came from: the role benchmark, the job description, or both */
   source: "benchmark" | "job" | "both";
@@ -38,6 +42,8 @@ export interface Finding {
   detail: string;
   confidence: number;
   reason: string;
+  /** What to add, and where. Empty on strengths. */
+  fix?: string;
 }
 
 export interface Rewrite {

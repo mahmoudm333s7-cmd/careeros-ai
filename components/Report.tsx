@@ -2,10 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { buildReportMarkdown } from "@/lib/report";
-import { recommendCourses } from "@/lib/courses";
+import { COURSES, recommendCourses } from "@/lib/courses";
 import type { LocalScore } from "@/lib/score";
 import type { AIExplanation } from "@/lib/types";
 import { isBulletLine, isQuantified, normaliseForMatch, startsWithActionVerb, stripBulletMarker } from "@/lib/text";
+import { suggestLine } from "@/lib/suggest";
 
 type Tab = "fixes" | "keywords" | "courses";
 
@@ -167,6 +168,8 @@ export default function Report({
 
   const selectedRewrite = selected !== null ? rewritesByLine.get(selected) : undefined;
   const selectedText = selected !== null ? lines[selected] : "";
+  const selectedSuggestion =
+    selected !== null && !selectedRewrite ? suggestLine(selectedText) : null;
 
   const editor = selected !== null && (
     <div className="line-editor">
@@ -202,9 +205,27 @@ export default function Report({
             </button>
           </div>
         </>
+      ) : selectedSuggestion ? (
+        <>
+          <div className="beforeafter">
+            <div className="ba ba-after">
+              <span className="ba-tag">Rule-based suggestion</span>
+              {selectedSuggestion.after}
+            </div>
+          </div>
+          <div className="meta-row">
+            <span className="label label-counted">Counted</span>
+            <span>{selectedSuggestion.why}</span>
+            <button type="button" className="btn btn-secondary btn-sm" onClick={() => copyRewrite(selectedSuggestion.after)}>
+              {copied ? "Copied" : "Copy"}
+            </button>
+          </div>
+        </>
       ) : (
         <p className="small muted">
-          {aiPending ? "The AI review is still arriving." : "No AI rewrite for this line."}
+          {aiPending
+            ? "The AI review is still arriving. This line already carries a number and a strong verb."
+            : "This line already carries a number and a strong verb. Nothing to change."}
         </p>
       )}
     </div>
@@ -255,6 +276,10 @@ export default function Report({
                           <li key={index}>{detail}</li>
                         ))}
                       </ul>
+                      <p className="bar-reason">
+                        <span className="label label-counted">Do this</span>{" "}
+                        <span style={{ color: "var(--text)" }}>{sub.fix}</span>
+                      </p>
                     </>
                   )}
                 </div>
@@ -352,6 +377,11 @@ export default function Report({
                             </div>
                             <p>{gap.detail}</p>
                             <p className="small" style={{ marginTop: 4 }}>Why: {gap.reason}</p>
+                            {gap.fix ? (
+                              <p className="small" style={{ marginTop: 8, color: "var(--text)" }}>
+                                <span className="label label-ai">Add</span> {gap.fix}
+                              </p>
+                            ) : null}
                           </div>
                         ))}
                       </div>
@@ -381,8 +411,59 @@ export default function Report({
 
         {tab === "keywords" && (
           <div>
-            <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 16 }}>
-              <h3>Keywords · {local.keywords.coverage}% weighted coverage</h3>
+            <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
+              <h3>Skills this role needs that your CV does not show</h3>
+              <span className="label label-counted">Counted</span>
+            </div>
+            <p className="small muted" style={{ marginBottom: 16 }}>
+              {local.keywords.missing.length} of {allHits.length} tracked skills are absent from your text. Grouped by how
+              much each one matters for {local.benchmark.roleTitle}.
+            </p>
+            {groups.map((group) => {
+              const missing = allHits.filter((hit) => hit.weight === group.weight && !hit.inCV);
+              if (!missing.length) return null;
+              return (
+                <div className="kw-group" key={`missing-${group.label}`}>
+                  <div className="kw-head">
+                    <h3>{group.label}</h3>
+                    <span>{group.note} · {missing.length} missing</span>
+                  </div>
+                  {missing.map((hit) => {
+                    const course = COURSES.find((item) => item.skills.includes(hit.id));
+                    const evidence = hit.required
+                      ? `A core skill for ${local.benchmark.roleTitle}: the benchmark lists it as expected.`
+                      : hit.source === "job"
+                        ? "Named in this posting."
+                        : `A secondary skill for ${local.benchmark.roleTitle}.`;
+                    return (
+                      <div className="finding" key={hit.id} style={{ marginTop: 8 }}>
+                        <div style={{ display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>
+                          <h4>{hit.label}</h4>
+                          <span className="conf" style={{ marginLeft: "auto" }}>{group.note}</span>
+                        </div>
+                        {hit.what ? <p>{hit.what}</p> : null}
+                        <p className="small" style={{ marginTop: 4 }}>{evidence} Not found anywhere in your CV.</p>
+                        <p className="small" style={{ marginTop: 6, color: "var(--text)" }}>
+                          <span className="label label-counted">Do this</span> Add {hit.label} to your Skills section,
+                          with one line showing where you used it.
+                          {course ? (
+                            <>
+                              {" "}
+                              <a href={course.url} target="_blank" rel="noreferrer noopener">
+                                Course: {course.title}
+                              </a>{" "}
+                              ({course.free ? "free" : course.price ?? "paid"})
+                            </>
+                          ) : null}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              );
+            })}
+            <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 32, marginBottom: 16 }}>
+              <h3>Every tracked keyword · {local.keywords.coverage}% weighted coverage</h3>
               <span className="label label-counted">Counted</span>
             </div>
             {groups.map((group) => {

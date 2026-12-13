@@ -66,6 +66,12 @@ function keywordSubscore(keywords: KeywordReport): SubScore {
         ? `Every one of the ${keywords.matched.length} tracked terms from this posting and the ${keywords.benchmarkCoverage}% role benchmark is present.`
         : `${keywords.missing.length} of the ${keywords.matched.length + keywords.missing.length} terms this job asks for are missing, including ${missingCore.length ? `${missingCore.length} core skill${missingCore.length === 1 ? "" : "s"}` : "secondary skills"}.`,
     details,
+    fix: keywords.missing.length
+      ? `Add ${keywords.missing
+          .slice(0, 6)
+          .map((k) => k.label)
+          .join(", ")} to your Skills section, using the posting's own wording, and name one place you used each.`
+      : "Nothing to add: every tracked term is already there.",
   };
 }
 
@@ -94,6 +100,9 @@ function sectionsSubscore(facts: CVFacts): SubScore {
       ? `${present.length} of 4 core sections found; ${missing.map((k) => SECTION_LABELS[k as SectionKey].toLowerCase()).join(" and ")} ${missing.length === 1 ? "is" : "are"} missing.`
       : "All four core sections (experience, education, skills, summary) are present and findable.",
     details,
+    fix: missing.length
+      ? `Add a section headed "${SECTION_LABELS[missing[0] as SectionKey]}" near the top, with 2-3 bullets under it.`
+      : "Nothing to add: all four core sections are present.",
   };
 }
 
@@ -120,6 +129,10 @@ function achievementsSubscore(facts: CVFacts): SubScore {
         ? "No bullet points were found, so there are no measurable achievements to score."
         : `${facts.quantifiedBullets} of ${facts.bulletCount} bullets are quantified and ${facts.actionVerbBullets} open with an action verb.`,
     details,
+    fix:
+      facts.bulletCount === 0
+        ? "Turn your duties into 4-6 bullets, each starting with a verb and carrying one number."
+        : `Rewrite ${Math.max(1, Math.ceil(facts.bulletCount * 0.45) - facts.quantifiedBullets)} of your bullets to open with a verb and carry a number: team size, volume, time saved or percentage.`,
   };
 }
 
@@ -163,6 +176,13 @@ function formattingSubscore(facts: CVFacts): SubScore {
       ? `${deductions.length} issue${deductions.length === 1 ? "" : "s"} cost ${total} points, the biggest being ${deductions.sort((a, b) => b.points - a.points)[0].text.toLowerCase()}`
       : "Nothing in the layout, contact block, dates or bullet length is fighting the parser.",
     details,
+    fix: deductions.length
+      ? `Fix, in this order: ${[...deductions]
+          .sort((a, b) => b.points - a.points)
+          .slice(0, 3)
+          .map((d) => d.text.replace(/\.$/, "").toLowerCase())
+          .join("; ")}.`
+      : "Nothing to fix here.",
   };
 }
 
@@ -198,6 +218,14 @@ function lengthSubscore(facts: CVFacts): SubScore {
         ? `${w} words and ${facts.bulletCount} bullets sit in the 1-2 page range, at ${facts.avgBulletWords} words per bullet.`
         : `${w} words at ${facts.avgBulletWords} words per bullet is ${w < 350 ? "shorter than" : "outside"} the 350-800 word sweet spot.`,
     details,
+    fix:
+      w < 350
+        ? `Add ${Math.max(1, Math.ceil((350 - w) / 25))} more bullets: one per project, with the tool, the scale and the result.`
+        : dense
+          ? `Split any bullet over 30 words into two: the action, then the result. Aim for 15-25 words.`
+          : w > 800
+            ? "Cut the oldest roles to one line each and keep the last three roles detailed."
+            : "Nothing to change: length is in range.",
   };
 }
 

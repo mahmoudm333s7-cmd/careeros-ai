@@ -28,7 +28,13 @@ function payload(overrides: Record<string, unknown> = {}) {
       { title: "Quantified pipeline work", detail: "Cut runtime from 6 hours to 40 minutes.", confidence: 0.9, reason: "Stated in the experience bullets." },
     ],
     gaps: [
-      { title: "No cloud experience", detail: "The posting asks for AWS and the CV never mentions it.", confidence: "high", reason: "No AWS anywhere in the text." },
+      {
+        title: "No cloud experience",
+        detail: "The posting asks for AWS and the CV never mentions it.",
+        confidence: "high",
+        reason: "No AWS anywhere in the text.",
+        fix: "Add a Projects entry showing an analysis run on AWS S3, or list AWS in Skills with one example.",
+      },
     ],
     rewrites: [
       {
@@ -61,6 +67,18 @@ describe("parseAIResponse", () => {
     const result = parseAIResponse(payload(), input);
     expect(result.keywordSuggestions).toContain("AWS");
     expect(result.keywordSuggestions).not.toContain("blockchain wizardry");
+  });
+
+  it("drops a gap that offers no next step", () => {
+    const raw = JSON.parse(payload());
+    delete raw.gaps[0].fix;
+    const result = parseAIResponse(JSON.stringify(raw), input);
+    expect(result.gaps).toHaveLength(0);
+  });
+
+  it("keeps the fix text on a gap", () => {
+    const result = parseAIResponse(payload(), input);
+    expect(result.gaps[0].fix).toMatch(/AWS/);
   });
 
   it("normalises confidence written as a word", () => {
