@@ -1,5 +1,6 @@
 import Nav from "@/components/Nav";
 import Reveal from "@/components/Reveal";
+import SampleReportTrigger from "@/components/SampleReportTrigger";
 import SamplePaper from "@/components/SamplePaper";
 import ScoringBar from "@/components/ScoringBar";
 import Tool from "@/components/Tool";
@@ -26,7 +27,7 @@ export default function Home() {
               </p>
               <div className="hero-actions">
                 <a className="btn btn-primary" href="#tool">Analyse my CV for free</a>
-                <a className="btn-link" href="#sample">See a sample report</a>
+                <SampleReportTrigger />
               </div>
               <p className="hero-note">No account · Free to try · Your report stays in this browser tab</p>
             </div>

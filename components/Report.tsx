@@ -23,6 +23,7 @@ interface Props {
   rateLimit: { limit: number; remaining: number; resetAt: string } | null;
   jobTitle: string;
   onReset: () => void;
+  sample?: boolean;
 }
 
 function toneFor(score: number): "good" | "warn" | "bad" {
@@ -63,7 +64,30 @@ function WithPlaceholders({ text }: { text: string }) {
   );
 }
 
-function ScoreCircle({ score }: { score: number }) {
+function ScoreCircle({ score, animate = true }: { score: number; animate?: boolean }) {
+  const [display, setDisplay] = useState(animate ? 0 : score);
+
+  useEffect(() => {
+    if (!animate) {
+      setDisplay(score);
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      setDisplay(score);
+      return;
+    }
+    let frame = 0;
+    const start = performance.now();
+    const duration = 900;
+    const tick = (now: number) => {
+      const progress = Math.min(1, (now - start) / duration);
+      setDisplay(Math.round(score * (1 - Math.pow(1 - progress, 3))));
+      if (progress < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [score, animate]);
+
   const tone = toneFor(score);
   const radius = 70;
   const circumference = 2 * Math.PI * radius;
@@ -82,12 +106,12 @@ function ScoreCircle({ score }: { score: number }) {
             strokeWidth="10"
             strokeLinecap="round"
             strokeDasharray={circumference}
-            strokeDashoffset={circumference * (1 - Math.max(0, Math.min(100, score)) / 100)}
+            strokeDashoffset={circumference * (1 - Math.max(0, Math.min(100, display)) / 100)}
             style={{ transition: "stroke-dashoffset 240ms var(--ease), stroke 240ms var(--ease)" }}
           />
         </svg>
-        <div className="score-inner">
-          <span className="score-value">{score}</span>
+        <div className="score-inner" aria-hidden="true">
+          <span className="score-value">{display}</span>
           <span className="score-of">out of 100</span>
         </div>
       </div>
@@ -110,6 +134,7 @@ export default function Report({
   rateLimit,
   jobTitle,
   onReset,
+  sample = false,
 }: Props) {
   const [tab, setTab] = useState<Tab>("fixes");
   const [openBar, setOpenBar] = useState<string | null>(null);
@@ -311,8 +336,15 @@ export default function Report({
   );
 
   return (
-    <section className="report" aria-live="polite">
-      <div className="report-top">
+    <section className="report" aria-labelledby="report-title">
+      {sample ? (
+        <p className="report-banner">Sample report - fictional CV</p>
+      ) : null}
+      <h2 id="report-title" className="report-title" tabIndex={-1}>
+        {sample ? "Sample report" : "Your report"}
+      </h2>
+      <div className="report-top report-card" style={{ ["--i" as string]: 0 }}>
+        <span className="card-label">A · Score overview</span>
         <div>
           <ScoreCircle score={local.scores.overall} />
           <p className="small muted" style={{ marginTop: 12, maxWidth: 200 }}>
@@ -387,6 +419,7 @@ export default function Report({
         {tab === "fixes" && (
           <div className="tab-panel">
             <div>
+              <span className="card-label">D · Lines that weaken your CV</span>
               <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
                 <h3>Your CV, line by line</h3>
                 <span className="label label-counted">Counted</span>
@@ -423,6 +456,7 @@ export default function Report({
             </div>
 
             <div>
+              <span className="card-label">E · Suggested rewrites</span>
               <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
                 <h3>The written review</h3>
                 <span className="label label-ai">AI</span>
@@ -477,6 +511,7 @@ export default function Report({
                   )}
                   {ai.strengths.length > 0 && (
                     <>
+                      <span className="card-label">B · What is working</span>
                       <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Already strong</h4>
                       <div style={{ marginTop: 8 }}>
                         {ai.strengths.map((strength, index) => (
@@ -499,6 +534,7 @@ export default function Report({
 
         {tab === "keywords" && (
           <div>
+            <span className="card-label">C · What is missing</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
               <h3>Skills this role needs that your CV does not show</h3>
               <span className="label label-counted">Counted</span>
@@ -597,6 +633,7 @@ export default function Report({
 
         {tab === "courses" && (
           <div>
+            <span className="card-label">F · Recommended learning</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
               <h3>Courses that close these gaps</h3>
               <span className="label label-counted">Counted</span>
@@ -629,7 +666,7 @@ export default function Report({
         <span className="small muted">This report disappears when you close the tab.</span>
         {rateLimit && <span className="small muted num">{rateLimit.remaining} of {rateLimit.limit} left today</span>}
         <button type="button" className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }} onClick={onReset}>
-          Analyse another CV
+          Start another analysis
         </button>
       </div>
 

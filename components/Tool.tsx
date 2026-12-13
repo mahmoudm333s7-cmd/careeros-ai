@@ -1,12 +1,16 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import Report from "./Report";
+import ReportBoundary from "./ReportBoundary";
 import { scoreLocally, type LocalScore } from "@/lib/score";
 import { ROLES } from "@/lib/benchmark";
 import { COURSES } from "@/lib/courses";
 import type { AIExplanation, ApiError } from "@/lib/types";
 import { DAILY_LIMIT } from "@/lib/ratelimit";
+
+const SampleReport = dynamic(() => import("./SampleReport"), { ssr: false });
 
 const MIN_JOB_WORDS = 25;
 const MAX_BYTES = 5 * 1024 * 1024;
@@ -166,6 +170,7 @@ function formatBytes(bytes: number): string {
 export default function Tool() {
   const [state, dispatch] = useReducer(reducer, initial);
   const [reserve, setReserve] = useState<number | null>(null);
+  const [showSample, setShowSample] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const jobRef = useRef<HTMLTextAreaElement>(null);
@@ -187,6 +192,17 @@ export default function Tool() {
   useEffect(() => {
     if (busy) statusRef.current?.focus();
   }, [busy]);
+
+  useEffect(() => {
+    const open = () => {
+      setShowSample(true);
+      requestAnimationFrame(() => {
+        document.getElementById("sample-report")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    };
+    window.addEventListener("careeros:sample", open);
+    return () => window.removeEventListener("careeros:sample", open);
+  }, []);
 
   const acceptFile = useCallback((candidate: File | null | undefined) => {
     if (!candidate) return;
@@ -597,7 +613,16 @@ export default function Tool() {
         <p className="note" aria-live="polite">{state.note}</p>
       ) : null}
 
+      {showSample && (
+        <div id="sample-report" className="sample-report-wrap">
+          <ReportBoundary>
+            <SampleReport onClose={() => setShowSample(false)} />
+          </ReportBoundary>
+        </div>
+      )}
+
       {showingReport && state.local && state.meta && (
+        <ReportBoundary>
         <Report
           cvText={state.cvText}
           onEdit={editCvText}
@@ -610,6 +635,7 @@ export default function Tool() {
           jobTitle={state.jobTitle}
           onReset={reset}
         />
+        </ReportBoundary>
       )}
     </div>
   );

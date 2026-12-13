@@ -656,3 +656,32 @@ mark.ph {
 @media (prefers-reduced-motion: reduce) {
   .sample-score { transition: none; }
 }
+
+/* ---------- Phase 2: report cards ---------- */
+.report-title { margin: 0 0 var(--s3); font-size: 22px; }
+.report-title:focus-visible { outline: 2px solid var(--teal); outline-offset: 4px; }
+.report-banner {
+  margin: 0 0 var(--s3); padding: 8px 12px; border-radius: 8px;
+  border: 1px dashed var(--border-strong); font-size: 13px; color: var(--muted);
+  width: fit-content;
+}
+.card-label {
+  display: block; font-size: 12px; letter-spacing: .08em; text-transform: uppercase;
+  color: var(--teal); margin-bottom: var(--s2);
+}
+.report-card { position: relative; }
+
+@keyframes card-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+.report .report-card, .report .tab-panel > div > .card-label + * {
+  animation: card-in 520ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 70ms);
+}
+.sample-report-wrap { margin-top: var(--s6); }
+.sample-report .report { margin-top: 0; }
+
+@media (prefers-reduced-motion: reduce) {
+  .report .report-card, .report .tab-panel > div > .card-label + * { animation: none !important; }
+}
