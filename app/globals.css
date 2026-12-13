@@ -525,8 +525,8 @@ mark.ph {
 
 /* Score segments: dark text on the darker steps was 1.68:1. Each step now uses
    the text colour that clears 4.5:1 on it (black 7.16/4.83, white 6.39/9.19/12.46). */
-.seg-1, .seg-2 { color: #000; }
-.seg-3, .seg-4, .seg-5 { color: #fff; }
+.seg-1 { color: #000; }
+.seg-2, .seg-3, .seg-4, .seg-5 { color: #fff; }
 
 /* ---------- Phase 2: motion tokens and entrance ---------- */
 :root {
@@ -731,3 +731,49 @@ mark.ph {
   .story-stage { position: static; }
   .story-copy { gap: var(--s5); padding-block: 0; }
 }
+
+/* ---------- Phase 2: disclosure ---------- */
+.disclosure-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  min-height: 24px; background: none; border: none; padding: 0;
+  font: inherit; font-size: 13px; color: var(--teal); cursor: pointer;
+}
+.disclosure-btn:focus-visible { outline: 2px solid var(--teal); outline-offset: 3px; }
+.disclosure-mark { font-variant-numeric: tabular-nums; }
+.disclosure-body {
+  display: grid; grid-template-rows: 0fr;
+  transition: grid-template-rows var(--t-mid) var(--ease-out);
+  visibility: hidden;
+}
+.disclosure[data-open="true"] .disclosure-body { grid-template-rows: 1fr; visibility: visible; }
+.disclosure-inner { overflow: hidden; }
+.disclosure-inner p { margin-top: 6px; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .disclosure-btn { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .disclosure-body { transition: none; }
+}
+
+/* ---------- Phase 2: skip link, in-text links, paper line targets ---------- */
+.skip-link {
+  position: absolute; left: 12px; top: -60px; z-index: 60;
+  padding: 10px 16px; border-radius: 8px; background: var(--teal); color: #04201d;
+  font-weight: 600; text-decoration: none; transition: top var(--t-fast) var(--ease-out);
+}
+.skip-link:focus { top: 12px; }
+.report .small a, .report p a, .report-read + p a, .muted.small a { text-decoration: underline; text-underline-offset: 2px; }
+.cv-line { min-height: 24px; }
+
+/* The five tabs share one background: the shaded steps put 13px text at 3.69:1
+   on the middle step. The weight is shown by the label and the meter instead. */
+.score-bar .score-seg {
+  background: color-mix(in srgb, var(--teal) 12%, var(--panel));
+  color: var(--text);
+  border-radius: 0;
+}
+.score-bar .score-seg[aria-selected="true"] {
+  background: color-mix(in srgb, var(--teal) 30%, var(--panel));
+}
+.score-bar .score-seg:first-child { border-start-start-radius: 8px; border-end-start-radius: 8px; }
+.score-bar .score-seg:last-child { border-start-end-radius: 8px; border-end-end-radius: 8px; }

@@ -240,6 +240,7 @@ export default function Tool() {
       return;
     }
 
+    setShowSample(false);
     setReserve(formRef.current?.offsetHeight ?? null);
     const requestId = requestRef.current + 1;
     requestRef.current = requestId;

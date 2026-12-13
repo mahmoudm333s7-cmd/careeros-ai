@@ -9,6 +9,7 @@ import { isBulletLine, isQuantified, normaliseForMatch, startsWithActionVerb, st
 import { suggestLine } from "@/lib/suggest";
 import { hasPlaceholder, splitPlaceholders } from "@/lib/placeholders";
 import { categoriseLine, whyFor } from "@/lib/why";
+import Disclosure from "./Disclosure";
 
 type Tab = "fixes" | "keywords" | "courses";
 
@@ -348,11 +349,11 @@ export default function Report({
   );
 
   return (
-    <section className="report" aria-labelledby="report-title">
+    <section className="report" aria-labelledby={sample ? "sample-report-title" : "report-title"}>
       {sample ? (
         <p className="report-banner">Sample report - fictional CV</p>
       ) : null}
-      <h2 id="report-title" className="report-title" tabIndex={-1}>
+      <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
         {sample ? "Sample report" : "Your report"}
       </h2>
       <div className="report-top report-card" style={{ ["--i" as string]: 0 }}>
@@ -518,7 +519,7 @@ export default function Report({
                               <h4>{gap.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{gap.confidence.toFixed(2)}</span>
                             </div>
-                            <p>{gap.detail}</p>
+                            <Disclosure label="Read the full explanation">{gap.detail}</Disclosure>
                             <p className="small" style={{ marginTop: 4 }}>Why: {gap.reason}</p>
                             {gap.fix ? (
                               <p className="small" style={{ marginTop: 8, color: "var(--text)" }}>
@@ -541,7 +542,7 @@ export default function Report({
                               <h4>{strength.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{strength.confidence.toFixed(2)}</span>
                             </div>
-                            <p>{strength.detail}</p>
+                            <Disclosure label="Read the full explanation">{strength.detail}</Disclosure>
                           </div>
                         ))}
                       </div>

@@ -48,7 +48,12 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
-      <body>{children}</body>
+      <body>
+        <a className="skip-link" href="#tool">
+          Skip to the analysis
+        </a>
+        {children}
+      </body>
     </html>
   );
 }
