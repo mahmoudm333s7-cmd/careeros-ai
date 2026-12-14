@@ -70,14 +70,14 @@ lines.push("| key | English | Arabic |");
 lines.push("| --- | --- | --- |");
 const enCells = [
   PAGE.en.scoring.note(13, "2026-12-13"),
-  ...PAGE.en.privacy.doPoints(3),
+  ...PAGE.en.privacy.doPoints(),
   PAGE.en.privacy.closing(65),
   PAGE.en.sample.found(9),
   PAGE.en.sample.detail(78, 12, 2),
 ];
 const arCells = [
   PAGE.ar.scoring.note(13, "2026-12-13"),
-  ...PAGE.ar.privacy.doPoints(3),
+  ...PAGE.ar.privacy.doPoints(),
   PAGE.ar.privacy.closing(65),
   PAGE.ar.sample.found(9),
   PAGE.ar.sample.detail(78, 12, 2),

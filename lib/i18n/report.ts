@@ -1,7 +1,7 @@
 /**
  * Every word the report says about itself, in both languages. The report's
- * language is its own state: it follows the report control, not the site
- * toggle, and it always starts in English.
+ * language starts from the site language when the report is created, then can
+ * be switched independently with the report control.
  *
  * Nothing here is machine-translated: these are the words an Arabic-speaking
  * recruiter would use, and the disclosures keep their full strength.
@@ -10,6 +10,7 @@ export type ReportLang = "en" | "ar";
 
 type Strings = {
   title: string;
+  untitledRole: string;
   sampleTitle: string;
   sampleBanner: string;
   printHead: (role: string) => string;
@@ -25,6 +26,7 @@ type Strings = {
   tabsLabel: string;
   counted: string;
   outOf: string;
+  scoreAriaLabel: (score: number) => string;
   whereScore: string;
   strong: string;
   needsWork: string;
@@ -44,6 +46,9 @@ type Strings = {
   gaps: string;
   alreadyStrong: string;
   readExplanation: string;
+  hideDetail: string;
+  stubTitle: string;
+  stubBody: string;
   doThis: string;
   add: string;
   whyLabel: string;
@@ -74,6 +79,7 @@ type Strings = {
   missingSkillsLede: (missing: number, total: number, role: string) => string;
   coverageTitle: (coverage: number) => string;
   postingWords: string;
+  checkedAgainstJob: string;
   coursesTitle: string;
   coursesLede: string;
   noCourses: string;
@@ -81,12 +87,12 @@ type Strings = {
   paid: string;
   open: string;
   downloadReport: string;
+  downloadMarkdown: string;
   buildingPdf: string;
   pdfFailed: string;
   printPdf: string;
   reportDisappears: string;
   startAnother: string;
-  leftToday: (remaining: number, limit: number) => string;
   removedBeforeSending: string;
   closeSheet: string;
   bands: [string, string, string, string, string];
@@ -98,6 +104,7 @@ type Strings = {
 export const REPORT_STRINGS: Record<ReportLang, Strings> = {
   en: {
     title: "Your report",
+    untitledRole: "Untitled role",
     sampleTitle: "Sample report",
     sampleBanner: "Sample report - fictional CV",
     printHead: (role) => `CareerOS · CV report for ${role}`,
@@ -120,6 +127,7 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     tabsLabel: "Report sections",
     counted: "Counted",
     outOf: "out of 100",
+    scoreAriaLabel: (score) => `Overall score ${score} out of 100`,
     whereScore: "Where the score comes from",
     strong: "Strong",
     needsWork: "Needs work",
@@ -141,6 +149,9 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     gaps: "Gaps",
     alreadyStrong: "Already strong",
     readExplanation: "Read the full explanation",
+    hideDetail: "Hide detail",
+    stubTitle: "Stub review.",
+    stubBody: "No model was called on this deployment.",
     doThis: "Do this",
     add: "Add",
     whyLabel: "Why:",
@@ -172,6 +183,7 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
       `${missing} of ${total} tracked skills are absent from your text. Grouped by how much each one matters for ${role}.`,
     coverageTitle: (coverage) => `Every tracked keyword · ${coverage}% weighted coverage`,
     postingWords: "From the posting's own words",
+    checkedAgainstJob: "Checked against the job description",
     coursesTitle: "Courses that close these gaps",
     coursesLede:
       "Matched to the skills this posting wants and your CV does not show. Links checked when the list was last reviewed.",
@@ -180,12 +192,12 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     paid: "Paid",
     open: "Open",
     downloadReport: "Download report",
+    downloadMarkdown: "Download Markdown",
     buildingPdf: "Building the PDF…",
     pdfFailed: "The PDF could not be built in this browser. Use Print / Save as PDF instead.",
     printPdf: "Print / Save as PDF",
     reportDisappears: "This report disappears when you close the tab.",
     startAnother: "Start another analysis",
-    leftToday: (remaining, limit) => `${remaining} of ${limit} left today`,
     removedBeforeSending: "Removed before sending:",
     closeSheet: "Close",
     weight: (percent) => `weight ${percent}%`,
@@ -207,6 +219,7 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
   },
   ar: {
     title: "تقريرك",
+    untitledRole: "وظيفة بلا مسمى",
     sampleTitle: "تقرير تجريبي",
     sampleBanner: "تقرير تجريبي - سيرة ذاتية خيالية",
     printHead: (role) => `CareerOS · تقرير السيرة الذاتية لوظيفة ${role}`,
@@ -229,6 +242,7 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     tabsLabel: "أقسام التقرير",
     counted: "محسوب",
     outOf: "من 100",
+    scoreAriaLabel: (score) => `الدرجة الإجمالية ${score} من 100`,
     whereScore: "من أين جاءت الدرجة",
     strong: "قوي",
     needsWork: "يحتاج عملًا",
@@ -250,6 +264,9 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     gaps: "الفجوات",
     alreadyStrong: "قوي بالفعل",
     readExplanation: "اقرأ الشرح كاملًا",
+    hideDetail: "أخفِ التفاصيل",
+    stubTitle: "مراجعة تجريبية.",
+    stubBody: "لم يُستدعَ أي نموذج في هذا النشر.",
     doThis: "افعل هذا",
     add: "أضف",
     whyLabel: "السبب:",
@@ -281,6 +298,7 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
       `${missing} من ${total} مهارة متتبَّعة غائبة عن نصك. مرتبة بحسب أهميتها لوظيفة ${role}.`,
     coverageTitle: (coverage) => `كل المهارات المتتبَّعة · تغطية موزونة ${coverage}%`,
     postingWords: "من كلمات الإعلان نفسه",
+    checkedAgainstJob: "تم التحقق منها في وصف الوظيفة",
     coursesTitle: "دورات تسد هذه الفجوات",
     coursesLede: "مطابقة للمهارات التي يطلبها الإعلان ولا تظهر في سيرتك. روجعت الروابط عند آخر تحديث للقائمة.",
     noCourses: "لا فجوة كبيرة تستدعي دورة. هذه علامة جيدة.",
@@ -288,12 +306,12 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     paid: "مدفوع",
     open: "افتح",
     downloadReport: "نزّل التقرير",
+    downloadMarkdown: "نزّل Markdown",
     buildingPdf: "جارٍ بناء ملف PDF…",
     pdfFailed: "تعذّر بناء ملف PDF في هذا المتصفح. استخدم الطباعة أو حفظ بصيغة PDF.",
     printPdf: "طباعة / حفظ بصيغة PDF",
     reportDisappears: "هذا التقرير يختفي عند إغلاق التبويب.",
     startAnother: "ابدأ تحليلًا آخر",
-    leftToday: (remaining, limit) => `${remaining} من ${limit} متبقية اليوم`,
     removedBeforeSending: "حُذف قبل الإرسال:",
     closeSheet: "إغلاق",
     weight: (percent) => `الوزن ${percent}%`,

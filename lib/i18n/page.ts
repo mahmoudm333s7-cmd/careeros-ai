@@ -46,7 +46,7 @@ type PageStrings = {
     title: string;
     flow: [string, string, string, string];
     doTitle: string;
-    doPoints: (dailyLimit: number) => string[];
+    doPoints: () => string[];
     notFixTitle: string;
     notFix: string[];
     closing: (courses: number) => string;
@@ -127,12 +127,11 @@ export const PAGE: Record<Locale, PageStrings> = {
       title: "Privacy",
       flow: ["Your browser", "This server", "Google Gemini", "Report in your tab"],
       doTitle: "What we do",
-      doPoints: (dailyLimit) => [
+      doPoints: () => [
         "Your CV is read in memory for one request. It is not written to a database, a bucket or a log.",
-        "Before anything is sent to Google, code removes your name line, email, phone numbers, profile links, street address and the contact line. The report tells you exactly what was removed.",
+        "Before text is sent to Google, best-effort patterns remove recognizable name lines, email, phone numbers, profile links and labeled or common street addresses. The report lists what matched; this is not anonymisation.",
         "The report lives in this browser tab. Close it and the report is gone.",
         "No account, no email capture, no analytics, no tracking pixels.",
-        `${dailyLimit} analyses per visitor per day, counted by IP and by a cookie.`,
       ],
       notFixTitle: "What that does not fix",
       notFix: [
@@ -222,12 +221,11 @@ export const PAGE: Record<Locale, PageStrings> = {
       title: "الخصوصية",
       flow: ["متصفحك", "هذا الخادم", "Google Gemini", "التقرير في تبويبك"],
       doTitle: "ما نفعله",
-      doPoints: (dailyLimit) => [
+      doPoints: () => [
         "تُقرأ سيرتك في الذاكرة لطلب واحد. لا تُكتب في قاعدة بيانات ولا في مخزن ولا في سجل.",
-        "قبل إرسال أي شيء إلى Google، يحذف الكود سطر اسمك وبريدك وأرقام هاتفك وروابط ملفك الشخصي وعنوان الشارع وسطر التواصل. والتقرير يخبرك بالضبط بما حُذف.",
+        "قبل إرسال النص إلى Google، تحاول أنماط الإخفاء حذف أسطر الاسم والبريد وأرقام الهاتف وروابط الملف الشخصي والعناوين المعرّفة أو الشائعة. يعرض التقرير ما طابقته الأنماط، لكن ذلك لا يجعل النص مجهول الهوية.",
         "التقرير يعيش في هذا التبويب. أغلقه فيختفي التقرير.",
         "بلا حساب، وبلا جمع بريد، وبلا تحليلات، وبلا بكسلات تتبع.",
-        `${dailyLimit} تحليلات لكل زائر يوميًا، تُحسب بعنوان IP وبكوكي.`,
       ],
       notFixTitle: "ما لا يصلحه ذلك",
       notFix: [

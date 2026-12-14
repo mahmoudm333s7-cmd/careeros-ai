@@ -16,6 +16,9 @@ export default function Nav({ locale = "en" }: { locale?: Locale }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const buttonRef = useRef<HTMLButtonElement>(null);
+  const menuLabel = locale === "ar"
+    ? (open ? "إغلاق القائمة" : "فتح القائمة")
+    : (open ? "Close menu" : "Open menu");
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -42,7 +45,7 @@ export default function Nav({ locale = "en" }: { locale?: Locale }) {
           <span className="logo-mark" aria-hidden="true">CO</span>
           CareerOS
         </a>
-        <nav className="nav-links" aria-label="Sections">
+        <nav className="nav-links" aria-label={locale === "ar" ? "أقسام الصفحة" : "Sections"}>
           {LINKS.map((link) => (
             <a key={link.href} href={link.href} {...(link.external ? { target: "_blank", rel: "noreferrer noopener" } : {})}>
               {link.label}
@@ -57,7 +60,7 @@ export default function Nav({ locale = "en" }: { locale?: Locale }) {
           className="menu-btn"
           aria-expanded={open}
           aria-controls="mobile-menu"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={menuLabel}
           onClick={() => setOpen((value) => !value)}
         >
           <span aria-hidden="true">{open ? "✕" : "☰"}</span>

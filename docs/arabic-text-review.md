@@ -65,7 +65,7 @@ Not in this sheet yet: the course category labels, and the words the model write
 | privacyLine | We don't store your CV. Analysis runs on Google Gemini. | نحن لا نخزّن سيرتك الذاتية. التحليل يجري على Google Gemini. |
 | beforeUpload | Before you upload | قبل أن ترفع |
 | privacyPoints0 | Your CV is read in memory for this request and not stored. | تُقرأ سيرتك في الذاكرة لهذا الطلب ولا تُخزَّن. |
-| privacyPoints1 | Name, email, phone, links and address are removed before AI review. | يُحذف الاسم والبريد والهاتف والروابط والعنوان قبل التحليل بالذكاء الاصطناعي. |
+| privacyPoints1 | Best-effort patterns remove recognizable name lines, email, phone numbers, profile links and addresses before AI review. | تحاول أنماط الإخفاء حذف أسطر الاسم والبريد وأرقام الهاتف وروابط الملف الشخصي والعناوين التي يمكن التعرّف عليها قبل مراجعة الذكاء الاصطناعي. |
 | privacyPoints2 | The rest is sent to Google Gemini on the free tier. | يُرسل الباقي إلى Google Gemini على الطبقة المجانية. |
 | privacyPoints3 | Do not upload anything you are not comfortable sending to a third-party AI provider. | لا ترفع ما لا ترتاح لإرساله إلى مزوّد ذكاء اصطناعي خارجي. |
 | readPrivacy | Read privacy details | اقرأ تفاصيل الخصوصية |
@@ -79,7 +79,7 @@ Not in this sheet yet: the course category labels, and the words the model write
 | stageStatespending | waiting | في الانتظار |
 | reassure | Your report will appear in this browser tab. We do not create an account. | سيظهر تقريرك في هذا التبويب. نحن لا ننشئ حسابًا. |
 | stopWaiting | Stop waiting | أوقف الانتظار |
-| stopped | Stopped waiting. If the analysis had already started, it still counts toward today's limit. | أوقفت الانتظار. إذا كان التحليل قد بدأ فعلًا فسيُحتسب ضمن حد اليوم. |
+| stopped | Stopped waiting. If the AI request had started, it may still use Gemini quota. | أوقفت الانتظار. إذا بدأ طلب Gemini فقد يستهلك من حصته رغم إغلاق الاتصال. |
 | errorsfileType | That file type is not supported. | نوع هذا الملف غير مدعوم. |
 | errorsfileTypeHint | Upload a PDF, DOCX or TXT file. | ارفع ملف PDF أو DOCX أو TXT. |
 | errorsfileBig | File is over 5 MB. | حجم الملف يتجاوز 5 ميجابايت. |
@@ -90,6 +90,8 @@ Not in this sheet yet: the course category labels, and the words the model write
 | errorsjobShortHint | (function) | (function) |
 | errorsunreachable | We could not reach the server. | لم نتمكن من الوصول إلى الخادم. |
 | errorsunreachableHint | Check your connection and try again. | تحقق من اتصالك وحاول مرة أخرى. |
+| errorsreviewIncomplete | The AI review ended before it finished. Your score and keyword analysis are complete. | انتهى اتصال التحليل قبل اكتماله. درجتك وتحليل المهارات جاهزان. |
+| errorsreviewUnavailable | The AI review could not be completed. Your score and keyword analysis are still available. | تعذّر إكمال مراجعة الذكاء الاصطناعي. ما زالت درجتك وتحليل المهارات متاحين. |
 | errorsgeneric | That did not work. | لم ينجح ذلك. |
 | reportTitle | Your report | تقريرك |
 
@@ -188,7 +190,6 @@ Not in this sheet yet: the course category labels, and the words the model write
 | printPdf | Print / Save as PDF | طباعة / حفظ بصيغة PDF |
 | reportDisappears | This report disappears when you close the tab. | هذا التقرير يختفي عند إغلاق التبويب. |
 | startAnother | Start another analysis | ابدأ تحليلًا آخر |
-| leftToday | (function) | (function) |
 | removedBeforeSending | Removed before sending: | حُذف قبل الإرسال: |
 | closeSheet | Close | إغلاق |
 | weight | (function) | (function) |
@@ -285,13 +286,12 @@ Not in this sheet yet: the course category labels, and the words the model write
 | --- | --- | --- |
 | sentence1 | 13 role benchmarks, last reviewed 2026-12-13. They list requirements that recur in public job postings; they never contain anyone's CV. | 13 نموذجًا وظيفيًا، آخر مراجعة 13 ديسمبر 2026. تسرد متطلبات تتكرر في إعلانات وظائف عامة، ولا تحتوي سيرة أي شخص. |
 | sentence2 | Your CV is read in memory for one request. It is not written to a database, a bucket or a log. | تُقرأ سيرتك في الذاكرة لطلب واحد. لا تُكتب في قاعدة بيانات ولا في مخزن ولا في سجل. |
-| sentence3 | Before anything is sent to Google, code removes your name line, email, phone numbers, profile links, street address and the contact line. The report tells you exactly what was removed. | قبل إرسال أي شيء إلى Google، يحذف الكود سطر اسمك وبريدك وأرقام هاتفك وروابط ملفك الشخصي وعنوان الشارع وسطر التواصل. والتقرير يخبرك بالضبط بما حُذف. |
+| sentence3 | Before text is sent to Google, best-effort patterns remove recognizable name lines, email, phone numbers, profile links and labeled or common street addresses. The report lists what matched; this is not anonymisation. | قبل إرسال النص إلى Google، تحاول أنماط الإخفاء حذف أسطر الاسم والبريد وأرقام الهاتف وروابط الملف الشخصي والعناوين المعرّفة أو الشائعة. يعرض التقرير ما طابقته الأنماط، لكن ذلك لا يجعل النص مجهول الهوية. |
 | sentence4 | The report lives in this browser tab. Close it and the report is gone. | التقرير يعيش في هذا التبويب. أغلقه فيختفي التقرير. |
 | sentence5 | No account, no email capture, no analytics, no tracking pixels. | بلا حساب، وبلا جمع بريد، وبلا تحليلات، وبلا بكسلات تتبع. |
-| sentence6 | 3 analyses per visitor per day, counted by IP and by a cookie. | 3 تحليلات لكل زائر يوميًا، تُحسب بعنوان IP وبكوكي. |
-| sentence7 | 65 courses in the recommendations, each with a real provider link, checked when the list was last reviewed. | 65 دورة في التوصيات، لكل منها رابط مزوّد حقيقي، روجعت عند آخر تحديث للقائمة. |
-| sentence8 | CareerOS found 9 opportunities in this sample | وجد CareerOS 9 فرصًا في هذه العيّنة |
-| sentence9 | Score 78/100 · 12 missing keywords · 2 weak lines | الدرجة 78/100 · 12 كلمات مفتاحية ناقصة · 2 أسطر ضعيفة |
+| sentence6 | 65 courses in the recommendations, each with a real provider link, checked when the list was last reviewed. | 65 دورة في التوصيات، لكل منها رابط مزوّد حقيقي، روجعت عند آخر تحديث للقائمة. |
+| sentence7 | CareerOS found 9 opportunities in this sample | وجد CareerOS 9 فرصًا في هذه العيّنة |
+| sentence8 | Score 78/100 · 12 missing keywords · 2 weak lines | الدرجة 78/100 · 12 كلمات مفتاحية ناقصة · 2 أسطر ضعيفة |
 
 ## why this matters (the line under an issue)
 

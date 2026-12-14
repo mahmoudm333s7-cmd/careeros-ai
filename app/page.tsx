@@ -7,7 +7,6 @@ import ScoringBar from "@/components/ScoringBar";
 import Tool from "@/components/Tool";
 import { BENCHMARK_REVIEWED, ROLES } from "@/lib/benchmark";
 import { COURSES } from "@/lib/courses";
-import { DAILY_LIMIT } from "@/lib/ratelimit";
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE, SHELL, isLocale, type Locale } from "@/lib/i18n";
 import { PAGE } from "@/lib/i18n/page";
@@ -102,7 +101,7 @@ export default async function Home() {
               <div>
                 <h3>{t.privacy.doTitle}</h3>
                 <ul>
-                  {t.privacy.doPoints(DAILY_LIMIT).map((item) => (
+                  {t.privacy.doPoints().map((item) => (
                     <li key={item}>{item}</li>
                   ))}
                 </ul>

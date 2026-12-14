@@ -4,12 +4,13 @@ import { useMemo } from "react";
 import Report from "./Report";
 import { SAMPLE, SAMPLE_CV, SAMPLE_JOB } from "@/lib/sample";
 import { scoreLocally } from "@/lib/score";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * The same report components, fed with the fictional fixture. No request is
- * made, so this never counts toward the daily limit and no CV leaves the page.
+ * made, so no CV leaves the page and no Gemini quota is used.
  */
-export default function SampleReport({ onClose }: { onClose: () => void }) {
+export default function SampleReport({ onClose, locale = "en" }: { onClose: () => void; locale?: Locale }) {
   const local = useMemo(
     () => scoreLocally({ cvText: SAMPLE_CV, jobTitle: SAMPLE.jobTitle, jobText: SAMPLE_JOB, roleId: null }),
     [],
@@ -25,11 +26,11 @@ export default function SampleReport({ onClose }: { onClose: () => void }) {
         aiError={null}
         aiPending={false}
         meta={{ fileName: "alex-doe-sample.pdf", kind: "pdf", pages: 1, warnings: [] }}
-        rateLimit={null}
         jobTitle={SAMPLE.jobTitle}
         jobDescription={SAMPLE_JOB}
         roleId={null}
         onReset={onClose}
+        initialReviewLanguage={locale}
         sample
       />
     </div>

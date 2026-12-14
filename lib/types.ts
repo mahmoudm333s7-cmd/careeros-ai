@@ -101,7 +101,6 @@ export interface AnalysisResult {
     aiMode: "gemini" | "stub";
     model: string | null;
     benchmarkReviewed: string;
-    rateLimit: { limit: number; remaining: number; resetAt: string };
   };
   cv: CVSummary;
   job: { title: string; descriptionWords: number };

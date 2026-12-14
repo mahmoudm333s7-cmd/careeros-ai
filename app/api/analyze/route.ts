@@ -1,16 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { MAX_FILE_BYTES, parseCV, ParseError } from "@/lib/parse";
 import { roleById } from "@/lib/benchmark";
-import {
-  COOKIE_NAME,
-  DAILY_LIMIT,
-  WINDOW_MS,
-  evaluate,
-  ipCheck,
-  ipIncrement,
-  readCookie,
-  serialiseCookie,
-} from "@/lib/ratelimit";
 import type { ApiError } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -25,22 +15,12 @@ function fail(code: string, message: string, status: number, hint?: string) {
   return NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
-function clientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return request.headers.get("x-real-ip") ?? "unknown";
-}
-
 /**
- * Step one of an analysis: read the file, check the job description, spend one
- * of the day's analyses. No model is involved, so this returns in well under a
- * second and the browser can score the text itself straight away.
+ * Step one of an analysis: read the file and check the job description. No
+ * model is involved, so this returns in well under a second and the browser can
+ * score the text itself straight away.
  */
 export async function POST(request: NextRequest) {
-  const now = Date.now();
-  const ip = clientIp(request);
-  const cookieState = readCookie(request.cookies.get(COOKIE_NAME)?.value, now);
-
   let form: FormData;
   try {
     form = await request.formData();
@@ -79,17 +59,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const ipState = ipCheck(ip, now);
-  const verdict = evaluate(ipState.count, cookieState.count, ipState.resetAt);
-  if (!verdict.allowed) {
-    return fail(
-      "rate_limited",
-      `You've used today's ${DAILY_LIMIT} analyses. Try again tomorrow.`,
-      429,
-      "The limit exists so one free AI key is not drained by a single visitor.",
-    );
-  }
-
   let parsed;
   try {
     parsed = await parseCV({
@@ -113,11 +82,7 @@ export async function POST(request: NextRequest) {
     return fail("parse_failed", "We could not read that file.", 400);
   }
 
-  const ipAfter = ipIncrement(ip, now);
-  void ipAfter;
-  const cookieAfter = { count: cookieState.count + 1, resetAt: cookieState.resetAt };
-
-  const response = NextResponse.json(
+  return NextResponse.json(
     {
       ok: true as const,
       text: parsed.text,
@@ -125,24 +90,9 @@ export async function POST(request: NextRequest) {
       kind: parsed.kind,
       pages: parsed.pages,
       warnings: parsed.warnings,
-      rateLimit: {
-        limit: DAILY_LIMIT,
-        remaining: Math.max(0, verdict.remaining - 1),
-        resetAt: new Date(verdict.resetAt).toISOString(),
-      },
     },
     { headers: { "cache-control": "no-store" } },
   );
-  response.cookies.set({
-    name: COOKIE_NAME,
-    value: serialiseCookie(cookieAfter),
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: Math.floor(WINDOW_MS / 1000),
-    secure: process.env.NODE_ENV === "production",
-  });
-  return response;
 }
 
 export async function GET() {

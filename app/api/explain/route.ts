@@ -2,7 +2,6 @@ import { NextResponse, type NextRequest } from "next/server";
 import { analyseWithGemini, AIError, type OutputLanguage } from "@/lib/gemini";
 import { scoreLocally } from "@/lib/score";
 import { redactCV, describeRedaction } from "@/lib/redact";
-import { COOKIE_NAME, DAILY_LIMIT, evaluate, ipCheck, readCookie } from "@/lib/ratelimit";
 import { roleById } from "@/lib/benchmark";
 import type { ApiError } from "@/lib/types";
 
@@ -18,12 +17,6 @@ function fail(code: string, message: string, status: number, hint?: string) {
   return NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
 }
 
-function clientIp(request: NextRequest): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) return forwarded.split(",")[0].trim();
-  return request.headers.get("x-real-ip") ?? "unknown";
-}
-
 /**
  * Step two: the part that needs a model. The CV is redacted here, on the server,
  * so identifying details never leave our infrastructure no matter what the
@@ -36,15 +29,6 @@ function clientIp(request: NextRequest): string {
  * never any CV text.
  */
 export async function POST(request: NextRequest) {
-  const now = Date.now();
-  const ip = clientIp(request);
-  const cookieState = readCookie(request.cookies.get(COOKIE_NAME)?.value, now);
-  const ipState = ipCheck(ip, now);
-  const verdict = evaluate(ipState.count, cookieState.count, ipState.resetAt);
-  if (!verdict.allowed) {
-    return fail("rate_limited", `You've used today's ${DAILY_LIMIT} analyses. Try again tomorrow.`, 429);
-  }
-
   let body: {
     cvText?: unknown;
     jobTitle?: unknown;
@@ -69,8 +53,8 @@ export async function POST(request: NextRequest) {
   if (jobText.length > MAX_JOB_CHARS) return fail("job_too_long", "That job description is too long.", 400);
   if (roleId && !roleById(roleId)) return fail("bad_role", "Unknown role benchmark.", 400);
 
-  // A language switch is the same analysis: this endpoint never touches the
-  // daily counter, so asking for the Arabic review costs no extra analysis.
+  // The written review can be returned in Arabic without changing the
+  // deterministic score or the CV's source language.
   const outputLanguage: OutputLanguage = body.outputLanguage === "ar" ? "ar" : "en";
 
   const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";

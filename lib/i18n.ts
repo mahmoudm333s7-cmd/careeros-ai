@@ -24,7 +24,7 @@ type Shell = {
     steps: { upload: string; compare: string; improve: string };
     stepsLabel: string;
     stepStates: { done: string; active: string; todo: string };
-    facts: (analyses: number, roles: number, courses: number) => string;
+    facts: (roles: number, courses: number) => string;
     factsNote: string;
     cvLabel: string;
     cvHint: string;
@@ -66,6 +66,8 @@ type Shell = {
       jobShortHint: (min: number) => string;
       unreachable: string;
       unreachableHint: string;
+      reviewIncomplete: string;
+      reviewUnavailable: string;
       generic: string;
     };
     reportTitle: string;
@@ -90,7 +92,7 @@ export const SHELL: Record<Locale, Shell> = {
       steps: { upload: "Upload", compare: "Compare", improve: "Improve" },
       stepsLabel: "Analysis steps",
       stepStates: { done: "done", active: "current step", todo: "not started" },
-      facts: (analyses, roles, courses) => `${analyses} analyses a day · ${roles} role benchmarks · ${courses} learning resources`,
+      facts: (roles, courses) => `${roles} role benchmarks · ${courses} learning resources`,
       factsNote: "Built for clarity, not false promises.",
       cvLabel: "Your CV",
       cvHint: "PDF, DOCX or TXT",
@@ -116,7 +118,7 @@ export const SHELL: Record<Locale, Shell> = {
       beforeUpload: "Before you upload",
       privacyPoints: [
         "Your CV is read in memory for this request and not stored.",
-        "Name, email, phone, links and address are removed before AI review.",
+        "Best-effort patterns remove recognizable name lines, email, phone numbers, profile links and addresses before AI review.",
         "The rest is sent to Google Gemini on the free tier.",
         "Do not upload anything you are not comfortable sending to a third-party AI provider.",
       ],
@@ -131,7 +133,7 @@ export const SHELL: Record<Locale, Shell> = {
       stageStates: { done: "finished", active: "in progress", pending: "waiting" },
       reassure: "Your report will appear in this browser tab. We do not create an account.",
       stopWaiting: "Stop waiting",
-      stopped: "Stopped waiting. If the analysis had already started, it still counts toward today's limit.",
+      stopped: "Stopped waiting. If the AI request had started, it may still use Gemini quota.",
       errors: {
         fileType: "That file type is not supported.",
         fileTypeHint: "Upload a PDF, DOCX or TXT file.",
@@ -143,6 +145,8 @@ export const SHELL: Record<Locale, Shell> = {
         jobShortHint: (min) => `Paste at least ${min} words from the posting.`,
         unreachable: "We could not reach the server.",
         unreachableHint: "Check your connection and try again.",
+        reviewIncomplete: "The AI review ended before it finished. Your score and keyword analysis are complete.",
+        reviewUnavailable: "The AI review could not be completed. Your score and keyword analysis are still available.",
         generic: "That did not work.",
       },
       reportTitle: "Your report",
@@ -165,7 +169,7 @@ export const SHELL: Record<Locale, Shell> = {
       steps: { upload: "ارفع", compare: "قارن", improve: "حسّن" },
       stepsLabel: "خطوات التحليل",
       stepStates: { done: "مكتمل", active: "الخطوة الحالية", todo: "لم يبدأ" },
-      facts: (analyses, roles, courses) => `${analyses} تحليلات يوميًا · ${roles} نموذجًا وظيفيًا · ${courses} مصدر تعلّم`,
+      facts: (roles, courses) => `${roles} نموذجًا وظيفيًا · ${courses} مصدر تعلّم`,
       factsNote: "وضوح بلا وعود زائفة.",
       cvLabel: "سيرتك الذاتية",
       cvHint: "PDF أو DOCX أو TXT",
@@ -191,7 +195,7 @@ export const SHELL: Record<Locale, Shell> = {
       beforeUpload: "قبل أن ترفع",
       privacyPoints: [
         "تُقرأ سيرتك في الذاكرة لهذا الطلب ولا تُخزَّن.",
-        "يُحذف الاسم والبريد والهاتف والروابط والعنوان قبل التحليل بالذكاء الاصطناعي.",
+        "تحاول أنماط الإخفاء حذف أسطر الاسم والبريد والهاتف والروابط والعناوين التي يمكن التعرّف عليها قبل مراجعة الذكاء الاصطناعي.",
         "يُرسل الباقي إلى Google Gemini على الطبقة المجانية.",
         "لا ترفع ما لا ترتاح لإرساله إلى مزوّد ذكاء اصطناعي خارجي.",
       ],
@@ -206,7 +210,7 @@ export const SHELL: Record<Locale, Shell> = {
       stageStates: { done: "انتهى", active: "جارٍ", pending: "في الانتظار" },
       reassure: "سيظهر تقريرك في هذا التبويب. نحن لا ننشئ حسابًا.",
       stopWaiting: "أوقف الانتظار",
-      stopped: "أوقفت الانتظار. إذا كان التحليل قد بدأ فعلًا فسيُحتسب ضمن حد اليوم.",
+      stopped: "أوقفت الانتظار. إذا بدأ طلب Gemini فقد يستهلك من حصته رغم إغلاق الاتصال.",
       errors: {
         fileType: "نوع هذا الملف غير مدعوم.",
         fileTypeHint: "ارفع ملف PDF أو DOCX أو TXT.",
@@ -218,6 +222,8 @@ export const SHELL: Record<Locale, Shell> = {
         jobShortHint: (min) => `الصق ${min} كلمة على الأقل من الإعلان.`,
         unreachable: "لم نتمكن من الوصول إلى الخادم.",
         unreachableHint: "تحقق من اتصالك وحاول مرة أخرى.",
+        reviewIncomplete: "انتهى اتصال التحليل قبل اكتماله. درجتك وتحليل المهارات جاهزان.",
+        reviewUnavailable: "تعذّر إكمال مراجعة الذكاء الاصطناعي. ما زالت درجتك وتحليل المهارات متاحين.",
         generic: "لم ينجح ذلك.",
       },
       reportTitle: "تقريرك",

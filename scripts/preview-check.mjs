@@ -22,7 +22,6 @@ const out = await p.evaluate(() => ({
   verdict: document.querySelector(".verdict")?.textContent?.trim(),
   aiCards: document.querySelectorAll(".finding").length,
   aiUnavailable: /AI review unavailable/.test(document.body.textContent || ""),
-  quota: [...document.querySelectorAll("*")].map((e) => e.childElementCount === 0 ? e.textContent : "").filter((t) => t && /left today/.test(t))[0],
 }));
 console.log("PREVIEW", JSON.stringify(out));
 await p.evaluate(() => document.querySelector(".report")?.scrollIntoView());
