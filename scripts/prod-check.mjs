@@ -30,7 +30,6 @@ while (Date.now() - t0 < 60000) {
       cards: [...document.querySelectorAll(".card-label")].map((c) => c.textContent.trim()),
       aiCards: document.querySelectorAll(".finding").length,
       savePdf: [...document.querySelectorAll("button")].some((b) => /Save as PDF/.test(b.textContent || "")),
-      quota: [...document.querySelectorAll("span")].map((s) => s.textContent).find((t) => /left today/.test(t || "")),
     }));
     console.log("PROD_RUN", JSON.stringify({ ...out, stages: [...seen] }));
     break;

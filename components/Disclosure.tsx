@@ -7,7 +7,15 @@ import { useId, useState, type ReactNode } from "react";
  * height animation done with grid-template-rows. Closed content is not
  * focusable, so a keyboard user never tabs into something they cannot see.
  */
-export default function Disclosure({ label, children }: { label: string; children: ReactNode }) {
+export default function Disclosure({
+  label,
+  hideLabel = "Hide detail",
+  children,
+}: {
+  label: string;
+  hideLabel?: string;
+  children: ReactNode;
+}) {
   const [open, setOpen] = useState(false);
   const id = useId();
 
@@ -15,7 +23,7 @@ export default function Disclosure({ label, children }: { label: string; childre
     <div className="disclosure" data-open={open}>
       <button type="button" className="disclosure-btn" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>
         <span aria-hidden="true" className="disclosure-mark">{open ? "−" : "+"}</span>
-        {open ? "Hide detail" : label}
+        {open ? hideLabel : label}
       </button>
       <div className="disclosure-body" id={id}>
         <div className="disclosure-inner">{children}</div>

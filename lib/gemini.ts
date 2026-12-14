@@ -58,6 +58,8 @@ const API_ROOT = "https://generativelanguage.googleapis.com/v1beta/models";
  */
 const DEFAULT_MODEL = "gemini-flash-lite-latest";
 const FALLBACK_MODELS = ["gemini-flash-lite-latest", "gemini-3.1-flash-lite", "gemini-flash-latest"];
+const REVIEW_DEADLINE_MS = 50_000;
+const MODEL_ATTEMPT_TIMEOUT_MS = 25_000;
 
 const RESPONSE_SCHEMA = {
   type: "OBJECT",
@@ -424,12 +426,19 @@ export async function analyseWithGemini(input: AIInput): Promise<AIAnalysis> {
 
   const preferred = input.model?.trim() || DEFAULT_MODEL;
   const models = Array.from(new Set([preferred, ...FALLBACK_MODELS]));
+  const deadline = Date.now() + REVIEW_DEADLINE_MS;
 
   let lastError: AIError | null = null;
   for (const model of models) {
     for (let attempt = 0; attempt < 2; attempt += 1) {
+      const remaining = deadline - Date.now();
+      if (remaining <= 0) break;
       try {
-        const { text } = await callModel(model, input, AbortSignal.timeout(45_000));
+        const { text } = await callModel(
+          model,
+          input,
+          AbortSignal.timeout(Math.min(MODEL_ATTEMPT_TIMEOUT_MS, remaining)),
+        );
         const parsed = parseAIResponse(text, input);
         return { ...parsed, model };
       } catch (error) {
@@ -440,11 +449,14 @@ export async function analyseWithGemini(input: AIInput): Promise<AIAnalysis> {
         lastError = aiError;
         if (aiError.code === "unavailable" && /not available to this API key/.test(aiError.message)) break;
         if (aiError.code === "auth" || aiError.code === "quota" || aiError.code === "not_configured") throw aiError;
-        if (attempt === 1) break;
+        if (attempt === 1 || deadline - Date.now() <= 1_700) break;
         await new Promise((resolve) => setTimeout(resolve, 1200));
       }
     }
   }
 
+  if (Date.now() >= deadline) {
+    throw new AIError("timeout", "The AI review took too long to finish. Your score is unaffected; try again.");
+  }
   throw lastError ?? new AIError("unavailable", "The AI service did not answer. Try again.");
 }

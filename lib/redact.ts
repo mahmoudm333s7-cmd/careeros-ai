@@ -2,11 +2,11 @@
  * Best-effort removal of identifying details from CV text before any of it is
  * sent to a third-party model.
  *
- * This is pattern matching, not anonymisation. It removes the things that
- * identify a person outright (name line, email, phone, links, street address,
- * the contact block) and nothing more. It cannot remove a uniquely identifying
- * employer, university, project or publication, so the UI says plainly that the
- * text still goes to Google and that the free tier may use and review it.
+ * This is best-effort pattern matching, not anonymisation. It recognises common
+ * English and Arabic name/address labels, standalone name lines near the top,
+ * emails, links and phone numbers written with common numeral systems. It cannot
+ * remove a uniquely identifying employer, university, project or publication.
+ * The UI says plainly that the remaining text still goes to Google.
  */
 
 export interface RedactionReport {
@@ -27,11 +27,13 @@ export interface RedactionResult {
 const EMAIL_RE = /[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g;
 const LINK_RE =
   /\b(?:https?:\/\/|www\.)[^\s,;)]+|\b(?:linkedin\.com|github\.com|gitlab\.com|bitbucket\.org|orcid\.org)\/[^\s,;)]*/gi;
-const PHONE_RE = /(?:\+\d[\d\s().-]{7,}\d)|(?:\b0\d[\d\s().-]{6,}\d)/g;
+const PHONE_RE = /(?:\+\p{Nd}[\p{Nd}\s().-]{7,}\p{Nd})|(?:[0٠۰]\p{Nd}[\p{Nd}\s().-]{6,}\p{Nd})/gu;
 const STREET_RE =
   /\b\d{1,5}\s+[A-Za-z][A-Za-z.'-]*(?:\s+[A-Za-z][A-Za-z.'-]*){0,3}\s+(?:street|st\.?|road|rd\.?|avenue|ave\.?|lane|ln\.?|drive|dr\.?|boulevard|blvd\.?|court|ct\.?|way|place|pl\.?)\b/gi;
 const NAME_LINE_RE = /^[A-Z][A-Za-z'’.-]+(?:\s+[A-Z][A-Za-z'’.-]+){1,3}$/;
-const LABELLED_NAME_RE = /^\s*(?:name|full name)\s*[:\-]\s*.+$/i;
+const ARABIC_NAME_LINE_RE = /^[\p{Script=Arabic}][\p{Script=Arabic}\p{M}'’.-]+(?:\s+[\p{Script=Arabic}][\p{Script=Arabic}\p{M}'’.-]+){1,3}$/u;
+const LABELLED_NAME_RE = /^\s*(?:name|full name|الاسم(?:\s+الكامل)?|اسمي)\s*[:：\-–—]\s*.+$/iu;
+const LABELLED_ADDRESS_RE = /^\s*(?:home\s+address|address|location|العنوان|عنوان(?:\s+السكن|\s+الإقامة)?|الموقع)\s*[:：\-–—]\s*.+$/iu;
 
 function countMatches(text: string, re: RegExp): number {
   const matches = text.match(re);
@@ -65,25 +67,39 @@ export function redactCV(input: string): RedactionResult {
 
   const lines = text.split("\n");
   let nameDone = false;
+  let headerLines = 0;
 
   for (let i = 0; i < lines.length; i += 1) {
     const raw = lines[i];
     const line = raw.trim();
     if (!line) continue;
 
+    if (LABELLED_ADDRESS_RE.test(line) && !/\[ADDRESS\]/.test(line)) {
+      lines[i] = raw.replace(/([:：\-–—]).*$/, "$1 [ADDRESS]");
+      report.address += 1;
+      continue;
+    }
+
     if (!nameDone) {
       if (LABELLED_NAME_RE.test(line)) {
-        lines[i] = raw.replace(/:.*$/, ": [NAME]");
+        lines[i] = raw.replace(/([:：\-–—]).*$/, "$1 [NAME]");
         report.name += 1;
         nameDone = true;
         continue;
       }
-      if (NAME_LINE_RE.test(line) && !/\d/.test(line)) {
+      const contactOnly = /\[(?:EMAIL|PHONE|LINK|ADDRESS)\]/.test(line) &&
+        line.replace(/\[(?:EMAIL|PHONE|LINK|ADDRESS)\]/g, "").replace(/[|·•,;:\-\s]/g, "").length === 0;
+      if (
+        headerLines < 2 &&
+        (NAME_LINE_RE.test(line) || ARABIC_NAME_LINE_RE.test(line)) &&
+        !/\p{N}/u.test(line)
+      ) {
         lines[i] = "[NAME]";
         report.name += 1;
         nameDone = true;
         continue;
       }
+      if (!contactOnly) headerLines += 1;
     }
 
     // A line that was nothing but contact details now holds only placeholders.

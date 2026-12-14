@@ -25,12 +25,12 @@ interface Props {
   aiError: string | null;
   aiPending: boolean;
   meta: { fileName: string; kind: string; pages: number | null; warnings: string[] };
-  rateLimit: { limit: number; remaining: number; resetAt: string } | null;
   jobTitle: string;
   jobDescription: string;
   roleId: string | null;
   onReset: () => void;
   sample?: boolean;
+  initialReviewLanguage?: "en" | "ar";
 }
 
 /**
@@ -83,7 +83,7 @@ function WithPlaceholders({ text }: { text: string }) {
   );
 }
 
-function ScoreCircle({ score, animate = true, outOf, verdicts }: { score: number; animate?: boolean; outOf: string; verdicts: { good: string; warn: string; bad: string } }) {
+function ScoreCircle({ score, animate = true, outOf, ariaLabel, verdicts }: { score: number; animate?: boolean; outOf: string; ariaLabel: string; verdicts: { good: string; warn: string; bad: string } }) {
   const [display, setDisplay] = useState(animate ? 0 : score);
 
   useEffect(() => {
@@ -114,7 +114,7 @@ function ScoreCircle({ score, animate = true, outOf, verdicts }: { score: number
   return (
     <div>
       <div className="score-circle">
-        <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label={`Overall score ${score} out of 100`}>
+        <svg width="160" height="160" viewBox="0 0 160 160" role="img" aria-label={ariaLabel}>
           <circle cx="80" cy="80" r={radius} fill="none" stroke="var(--line)" strokeWidth="10" />
           <circle
             cx="80"
@@ -150,12 +150,12 @@ export default function Report({
   aiError,
   aiPending,
   meta,
-  rateLimit,
   jobTitle,
   jobDescription,
   roleId,
   onReset,
   sample = false,
+  initialReviewLanguage = "en",
 }: Props) {
   const [tab, setTab] = useState<Tab>("fixes");
   const [openBar, setOpenBar] = useState<string | null>(null);
@@ -164,11 +164,17 @@ export default function Report({
   const [pdfState, setPdfState] = useState<"idle" | "building" | "failed">("idle");
   const reportRootRef = useRef<HTMLElement>(null);
   const [isMobile, setIsMobile] = useState(false);
-  const [reviewLang, setReviewLang] = useState<"en" | "ar">("en");
+  const [sourceReviewLanguage] = useState<"en" | "ar">(initialReviewLanguage);
+  const [reviewLang, setReviewLang] = useState<"en" | "ar">(initialReviewLanguage);
   const [arabicReview, setArabicReview] = useState<AIExplanation | null>(null);
+  const [englishReview, setEnglishReview] = useState<AIExplanation | null>(null);
   const [translating, setTranslating] = useState(false);
   const [translateError, setTranslateError] = useState<string | null>(null);
-  const review = reviewLang === "ar" && arabicReview ? arabicReview : ai;
+  const review = reviewLang === sourceReviewLanguage
+    ? ai
+    : reviewLang === "ar"
+      ? arabicReview
+      : englishReview;
   const t = REPORT_STRINGS[reviewLang];
   const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
@@ -249,7 +255,7 @@ export default function Report({
   const courses = useMemo(() => {
     const gapText = review ? [...review.gaps.map((gap) => `${gap.title} ${gap.detail}`), ...review.keywordSuggestions].join(" ") : "";
     return recommendCourses(local.keywords, gapText, 8);
-  }, [ai, local.keywords]);
+  }, [review, local.keywords]);
 
   const allHits = [...local.keywords.matched, ...local.keywords.missing];
   const groups = [
@@ -267,12 +273,12 @@ export default function Report({
 
   function downloadMarkdown() {
     const markdown = buildReportMarkdown({
-      jobTitle: jobTitle || "Untitled role",
+      jobTitle: jobTitle || t.untitledRole,
       fileName: meta.fileName,
       kind: meta.kind,
       pages: meta.pages,
       local,
-      ai,
+      ai: review,
       aiError,
       generatedAt: new Date().toISOString(),
     });
@@ -280,7 +286,7 @@ export default function Report({
     const url = URL.createObjectURL(blob);
     const anchor = document.createElement("a");
     anchor.href = url;
-    anchor.download = `careeros-${(jobTitle || "report").toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 40)}.md`;
+    anchor.download = `careeros-${(jobTitle || "report").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "-").slice(0, 40)}.md`;
     document.body.appendChild(anchor);
     anchor.click();
     anchor.remove();
@@ -292,16 +298,16 @@ export default function Report({
    * nothing is stored. The tabs switch to "all sections" first so the printed
    * report does not silently lose the keywords or the courses.
    */
-  /**
-   * The Arabic review is a second call for the same analysis: the quota was
-   * spent when the CV was analysed, so this never touches the counter. The
-   * result is cached in memory for this report, so switching back and forth
-   * calls the model once.
-   */
-  async function requestArabicReview() {
+  async function requestReview(language: "en" | "ar") {
     if (sample) return;
-    if (arabicReview) {
-      setReviewLang("ar");
+    const cached = language === sourceReviewLanguage
+      ? ai
+      : language === "ar"
+        ? arabicReview
+        : englishReview;
+    if (cached) {
+      setReviewLang(language);
+      setTranslateError(null);
       return;
     }
     setTranslating(true);
@@ -310,16 +316,18 @@ export default function Report({
       const response = await fetch("/api/explain", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ cvText, jobTitle, jobDescription, roleId, outputLanguage: "ar" }),
+        body: JSON.stringify({ cvText, jobTitle, jobDescription, roleId, outputLanguage: language }),
       });
       if (!response.ok || !response.body) {
-        setTranslateError("The Arabic review could not be produced. The English report is unchanged.");
+        setTranslateError(t.translateFailed);
         return;
       }
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
       let done = false;
+      let receivedReview = false;
+      let receivedFailure = false;
       while (!done) {
         const chunk = await reader.read();
         if (chunk.done) break;
@@ -335,20 +343,32 @@ export default function Report({
             continue;
           }
           if (event.type === "ai" && event.payload) {
-            setArabicReview(event.payload);
-            setReviewLang("ar");
+            receivedReview = true;
+            if (language === "ar") setArabicReview(event.payload);
+            else setEnglishReview(event.payload);
+            setReviewLang(language);
           } else if (event.type === "ai_unavailable") {
-            setTranslateError("The Arabic review could not be produced. The English report is unchanged.");
+            receivedFailure = true;
+            setTranslateError(t.translateFailed);
           } else if (event.type === "done") {
             done = true;
           }
         }
       }
+      if (!receivedReview && !receivedFailure) setTranslateError(t.translateFailed);
     } catch {
-      setTranslateError("The Arabic review could not be reached. The English report is unchanged.");
+      setTranslateError(t.translateFailed);
     } finally {
       setTranslating(false);
     }
+  }
+
+  function requestArabicReview() {
+    return requestReview("ar");
+  }
+
+  function requestEnglishReview() {
+    return requestReview("en");
   }
 
   function savePdf() {
@@ -375,7 +395,7 @@ export default function Report({
       <div className="sheet-head">
         <span className="label label-counted">{t.yourLineEditable}</span>
         {isMobile && (
-          <button type="button" className="btn-link" onClick={closeSheet}>Close</button>
+          <button type="button" className="btn-link" onClick={closeSheet}>{t.closeSheet}</button>
         )}
       </div>
       <textarea
@@ -387,7 +407,7 @@ export default function Report({
           onEdit(next.join("\n"));
         }}
       />
-      <p className="small muted">The score and bars update as you type. No model is called for this.</p>
+      <p className="small muted">{t.scoreUpdates}</p>
       <p className="small why-note">
         <strong>{t.whyMatters}</strong> {reviewLang === "ar" ? WHY_AR[categoriseLine(selectedText)] : whyFor(categoriseLine(selectedText))}
       </p>
@@ -400,11 +420,11 @@ export default function Report({
             </div>
           </div>
           {hasPlaceholder(selectedRewrite.after) ? (
-            <p className="small ph-note">Add your real number where the bracket is. Nothing here was invented for you.</p>
+            <p className="small ph-note">{t.placeholderNote}</p>
           ) : null}
           <div className="meta-row">
             <span>{selectedRewrite.why}</span>
-            <span className="conf">confidence {selectedRewrite.confidence.toFixed(2)}</span>
+            <span className="conf">{t.confidence} {selectedRewrite.confidence.toFixed(2)}</span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => copyRewrite(selectedRewrite.after)}>
               {copied ? t.copied : t.copy}
             </button>
@@ -419,7 +439,7 @@ export default function Report({
             </div>
           </div>
           {hasPlaceholder(selectedSuggestion.after) ? (
-            <p className="small ph-note">Add your real number where the bracket is. Nothing here was invented for you.</p>
+            <p className="small ph-note">{t.placeholderNote}</p>
           ) : null}
           <div className="meta-row">
             <span className="label label-counted">{t.counted}</span>
@@ -431,9 +451,7 @@ export default function Report({
         </>
       ) : (
         <p className="small muted">
-          {aiPending
-            ? "The AI review is still arriving. This line already carries a number and a strong verb."
-            : "This line already carries a number and a strong verb. Nothing to change."}
+          {aiPending ? `${t.aiPending} ${t.lineAlreadyGood}` : `${t.lineAlreadyGood} ${t.nothingToChange}`}
         </p>
       )}
     </div>
@@ -449,21 +467,22 @@ export default function Report({
       {sample ? (
         <p className="report-banner">{t.sampleBanner}</p>
       ) : null}
-      <p className="print-only print-head">{t.printHead(jobTitle || "this role")}</p>
+      <p className="print-only print-head">{t.printHead(jobTitle || t.untitledRole)}</p>
       <p className="print-only print-sub">{t.printNote}</p>
       <div className="report-head">
         <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
           {sample ? t.sampleTitle : t.title}
         </h2>
         {!sample && ai ? (
-          <div className="report-lang" role="group" aria-label="Language of the written review">
+          <div className="report-lang" role="group" aria-label={t.langGroupLabel}>
             <button
               type="button"
               className={`btn-link${reviewLang === "en" ? " is-active" : ""}`}
               aria-pressed={reviewLang === "en"}
-              onClick={() => setReviewLang("en")}
+              onClick={requestEnglishReview}
+              disabled={translating}
             >
-              {t.englishReview}
+              {translating && reviewLang !== "en" ? t.translating : t.englishReview}
             </button>
             <button
               type="button"
@@ -473,7 +492,7 @@ export default function Report({
               disabled={translating}
               lang="ar"
             >
-              {translating ? t.translating : t.arabicReview}
+              {translating && reviewLang !== "ar" ? t.translating : t.arabicReview}
             </button>
           </div>
         ) : null}
@@ -484,7 +503,12 @@ export default function Report({
       <div className="report-top report-card" style={{ ["--i" as string]: 0 }}>
         <span className="card-label">{t.cards.a}</span>
         <div>
-          <ScoreCircle score={local.scores.overall} outOf={t.outOf} verdicts={{ good: t.strong, warn: t.needsWork, bad: t.atRisk }} />
+          <ScoreCircle
+            score={local.scores.overall}
+            outOf={t.outOf}
+            ariaLabel={t.scoreAriaLabel(local.scores.overall)}
+            verdicts={{ good: t.strong, warn: t.needsWork, bad: t.atRisk }}
+          />
           <p className="small muted" style={{ marginTop: 12, maxWidth: 200 }}>
             {t.facts(local.facts.wordCount, local.facts.bulletCount, local.facts.quantifiedBullets)}
           </p>
@@ -495,7 +519,7 @@ export default function Report({
             <span className="label label-counted">{t.counted}</span>
           </div>
           <p className="small muted" style={{ marginTop: 6 }}>
-            {jobTitle || "Untitled role"} · {meta.fileName} ({meta.kind.toUpperCase()}
+            {jobTitle || t.untitledRole} · {meta.fileName} ({meta.kind.toUpperCase()}
             {meta.pages ? `, ${meta.pages} page${meta.pages === 1 ? "" : "s"}` : ""})
           </p>
           <p className="report-read">{t.bands[bandIndex(local.scores.overall)]}</p>
@@ -608,15 +632,14 @@ export default function Report({
                 <h3>{t.writtenReview}</h3>
                 <span className="label label-ai">AI</span>
               </div>
-              {aiPending && <p className="small muted">Reading your CV and the posting. This takes a few seconds.</p>}
+              {aiPending && <p className="small muted">{t.aiPending}</p>}
               {aiError && (
                 <div className="alert alert-warn" role="status">
                   <span className="icon" aria-hidden="true">!</span>
                   <span>
-                    <strong>AI review unavailable right now.</strong>
+                    <strong>{t.aiUnavailableTitle}</strong>
                     <span className="small">
-                      Everything measured on this page, the score, the subscores, the keywords and the courses, was
-                      computed without it and is complete. {aiError}
+                      {t.aiUnavailableBody(aiError)}
                     </span>
                   </span>
                 </div>
@@ -627,8 +650,8 @@ export default function Report({
                     <div className="alert alert-warn" role="status">
                       <span className="icon" aria-hidden="true">!</span>
                       <span>
-                        <strong>Stub review.</strong>
-                        <span className="small">No model was called on this deployment.</span>
+                        <strong>{t.stubTitle}</strong>
+                        <span className="small">{t.stubBody}</span>
                       </span>
                     </div>
                   )}
@@ -644,7 +667,7 @@ export default function Report({
                               <h4>{gap.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{gap.confidence.toFixed(2)}</span>
                             </div>
-                            <Disclosure label={t.readExplanation}>{gap.detail}</Disclosure>
+                            <Disclosure label={t.readExplanation} hideLabel={t.hideDetail}>{gap.detail}</Disclosure>
                             <p className="small" style={{ marginTop: 4 }}>{t.whyLabel} {gap.reason}</p>
                             {gap.fix ? (
                               <p className="small" style={{ marginTop: 8, color: "var(--text)" }}>
@@ -667,7 +690,7 @@ export default function Report({
                               <h4>{strength.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{strength.confidence.toFixed(2)}</span>
                             </div>
-                            <Disclosure label={t.readExplanation}>{strength.detail}</Disclosure>
+                            <Disclosure label={t.readExplanation} hideLabel={t.hideDetail}>{strength.detail}</Disclosure>
                           </div>
                         ))}
                       </div>
@@ -762,8 +785,8 @@ export default function Report({
             {review && review.keywordSuggestions.length > 0 && (
               <div className="kw-group">
                 <div className="kw-head">
-                  <h3>From the posting&apos;s own words</h3>
-                  <span>checked against the job description</span>
+                  <h3>{t.postingWords}</h3>
+                  <span>{t.checkedAgainstJob}</span>
                 </div>
                 <div className="chips">
                   {review.keywordSuggestions.map((term) => (
@@ -806,12 +829,14 @@ export default function Report({
         <button type="button" className="btn btn-primary btn-sm" onClick={download} disabled={pdfState === "building"}>
           {pdfState === "building" ? t.buildingPdf : t.downloadReport}
         </button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={downloadMarkdown}>
+          {t.downloadMarkdown}
+        </button>
         <button type="button" className="btn btn-secondary btn-sm" onClick={savePdf}>{t.printPdf}</button>
         {pdfState === "failed" ? (
           <span className="small" role="status">{t.pdfFailed}</span>
         ) : null}
         <span className="small muted">{t.reportDisappears}</span>
-        {rateLimit && <span className="small muted num">{t.leftToday(rateLimit.remaining, rateLimit.limit)}</span>}
         <button type="button" className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }} onClick={onReset}>
           {t.startAnother}
         </button>

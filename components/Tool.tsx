@@ -8,7 +8,6 @@ import { scoreLocally, type LocalScore } from "@/lib/score";
 import { ROLES } from "@/lib/benchmark";
 import { COURSES } from "@/lib/courses";
 import type { AIExplanation, ApiError } from "@/lib/types";
-import { DAILY_LIMIT } from "@/lib/ratelimit";
 import { SHELL, type Locale } from "@/lib/i18n";
 
 const SampleReport = dynamic(() => import("./SampleReport"), { ssr: false });
@@ -33,16 +32,7 @@ interface ParsedMeta {
   warnings: string[];
 }
 
-interface RateLimit {
-  limit: number;
-  remaining: number;
-  resetAt: string;
-}
-
-type ErrorKind = "file" | "form" | "network" | "server" | "limit";
-
 interface FormError {
-  kind: ErrorKind;
   message: string;
   hint?: string;
   field?: "cv" | "job";
@@ -62,7 +52,6 @@ interface State {
   local: LocalScore | null;
   ai: AIExplanation | null;
   aiError: string | null;
-  rateLimit: RateLimit | null;
 }
 
 const emptyStages: Record<StageId, StageState> = {
@@ -86,7 +75,6 @@ const initial: State = {
   local: null,
   ai: null,
   aiError: null,
-  rateLimit: null,
 };
 
 type Action =
@@ -97,11 +85,11 @@ type Action =
   | { type: "clear-error" }
   | { type: "submit" }
   | { type: "stage"; id: StageId; state: StageState }
-  | { type: "analyzed"; meta: ParsedMeta; cvText: string; local: LocalScore; rateLimit: RateLimit }
+  | { type: "analyzed"; meta: ParsedMeta; cvText: string; local: LocalScore }
   | { type: "ai"; ai: AIExplanation }
   | { type: "ai-unavailable"; message: string }
   | { type: "success" }
-  | { type: "stopped" }
+  | { type: "stopped"; message: string }
   | { type: "edit"; cvText: string; local: LocalScore }
   | { type: "reset" };
 
@@ -137,7 +125,6 @@ function reducer(state: State, action: Action): State {
         meta: action.meta,
         cvText: action.cvText,
         local: action.local,
-        rateLimit: action.rateLimit,
         stages: { ...state.stages, read: "done", count: "done" },
       };
     case "ai":
@@ -151,12 +138,12 @@ function reducer(state: State, action: Action): State {
         ...state,
         status: "idle",
         stages: emptyStages,
-        note: "Stopped waiting. If the analysis had already started, it still counts toward today's limit.",
+        note: action.message,
       };
     case "edit":
       return { ...state, cvText: action.cvText, local: action.local };
     case "reset":
-      return { ...initial, rateLimit: state.rateLimit };
+      return initial;
     default:
       return state;
   }
@@ -213,31 +200,31 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
     if (!ok) {
       dispatch({
         type: "error",
-        error: { kind: "file", message: t.errors.fileType, hint: t.errors.fileTypeHint, field: "cv" },
+        error: { message: t.errors.fileType, hint: t.errors.fileTypeHint, field: "cv" },
       });
       return;
     }
     if (candidate.size > MAX_BYTES) {
       dispatch({
         type: "error",
-        error: { kind: "file", message: t.errors.fileBig, hint: t.errors.fileBigHint, field: "cv" },
+        error: { message: t.errors.fileBig, hint: t.errors.fileBigHint, field: "cv" },
       });
       return;
     }
     dispatch({ type: "file", file: candidate });
-  }, []);
+  }, [t]);
 
   async function run(event: React.FormEvent) {
     event.preventDefault();
     if (busy) return;
     if (!state.file) {
-      dispatch({ type: "error", error: { kind: "form", message: t.errors.noFile, hint: t.errors.noFileHint, field: "cv" } });
+      dispatch({ type: "error", error: { message: t.errors.noFile, hint: t.errors.noFileHint, field: "cv" } });
       return;
     }
     if (jobWords < MIN_JOB_WORDS) {
       dispatch({
         type: "error",
-        error: { kind: "form", message: t.errors.jobShort, hint: t.errors.jobShortHint(MIN_JOB_WORDS), field: "job" },
+        error: { message: t.errors.jobShort, hint: t.errors.jobShortHint(MIN_JOB_WORDS), field: "job" },
       });
       return;
     }
@@ -256,7 +243,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
     body.append("jobDescription", state.jobDescription.trim());
     body.append("role", state.role);
 
-    let parsed: (ParsedMeta & { text: string; rateLimit: RateLimit }) | null = null;
+    let parsed: (ParsedMeta & { text: string }) | null = null;
     try {
       const response = await fetch("/api/analyze", { method: "POST", body, signal: controller.signal });
       const payload = await response.json();
@@ -266,23 +253,22 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
         dispatch({
           type: "error",
           error: {
-            kind: response.status === 429 ? "limit" : "server",
             message: failed.error?.message ?? t.errors.generic,
             hint: failed.error?.hint,
           },
         });
         return;
       }
-      parsed = payload as ParsedMeta & { text: string; rateLimit: RateLimit };
+      parsed = payload as ParsedMeta & { text: string };
     } catch (error) {
       if (requestRef.current !== requestId) return;
       if ((error as Error)?.name === "AbortError") {
-        dispatch({ type: "stopped" });
+        dispatch({ type: "stopped", message: t.stopped });
         return;
       }
       dispatch({
         type: "error",
-        error: { kind: "network", message: t.errors.unreachable, hint: t.errors.unreachableHint },
+        error: { message: t.errors.unreachable, hint: t.errors.unreachableHint },
       });
       return;
     }
@@ -298,7 +284,6 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
       meta: { fileName: parsed.fileName, kind: parsed.kind, pages: parsed.pages, warnings: parsed.warnings },
       cvText: parsed.text,
       local: scored,
-      rateLimit: parsed.rateLimit,
     });
     requestAnimationFrame(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
@@ -312,6 +297,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
           jobTitle: state.jobTitle.trim(),
           jobDescription: state.jobDescription.trim(),
           roleId: state.role || null,
+          outputLanguage: locale,
         }),
       });
 
@@ -320,7 +306,9 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
         if (requestRef.current !== requestId) return;
         dispatch({
           type: "ai-unavailable",
-          message: (payload as ApiError | null)?.error?.message ?? "The written review is unavailable right now.",
+          message: locale === "ar"
+            ? t.errors.reviewUnavailable
+            : (payload as ApiError | null)?.error?.message ?? t.errors.reviewUnavailable,
         });
         dispatch({ type: "success" });
         return;
@@ -330,6 +318,8 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
       const decoder = new TextDecoder();
       let buffer = "";
       let finished = false;
+      let receivedAi = false;
+      let receivedFailure = false;
 
       while (!finished) {
         const chunk = await reader.read();
@@ -349,9 +339,14 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
           if (event.type === "stage" && event.id) {
             dispatch({ type: "stage", id: event.id, state: "active" });
           } else if (event.type === "ai" && event.payload) {
+            receivedAi = true;
             dispatch({ type: "ai", ai: event.payload });
           } else if (event.type === "ai_unavailable") {
-            dispatch({ type: "ai-unavailable", message: event.message ?? "The written review is unavailable right now." });
+            receivedFailure = true;
+            dispatch({
+              type: "ai-unavailable",
+              message: locale === "ar" ? t.errors.reviewUnavailable : event.message ?? t.errors.reviewUnavailable,
+            });
           } else if (event.type === "done") {
             dispatch({ type: "stage", id: "prepare", state: "done" });
             dispatch({ type: "success" });
@@ -359,16 +354,22 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
           }
         }
       }
-      if (!finished && requestRef.current === requestId) dispatch({ type: "success" });
+      if (!finished && requestRef.current === requestId) {
+        if (!receivedAi && !receivedFailure) {
+          dispatch({ type: "ai-unavailable", message: t.errors.reviewIncomplete });
+        }
+        dispatch({ type: "stage", id: "prepare", state: "done" });
+        dispatch({ type: "success" });
+      }
     } catch (error) {
       if (requestRef.current !== requestId) return;
       if ((error as Error)?.name === "AbortError") {
-        dispatch({ type: "stopped" });
+        dispatch({ type: "stopped", message: t.stopped });
         return;
       }
       dispatch({
         type: "ai-unavailable",
-        message: "The written review could not be reached. Your score and keywords are complete.",
+        message: t.errors.reviewUnavailable,
       });
       dispatch({ type: "success" });
     }
@@ -392,7 +393,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
     requestRef.current += 1;
     abortRef.current?.abort();
     abortRef.current = null;
-    dispatch({ type: "stopped" });
+    dispatch({ type: "stopped", message: t.stopped });
   }
 
   function reset() {
@@ -430,7 +431,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
       </ol>
 
       <p className="facts-row">
-        <span className="num">{t.facts(DAILY_LIMIT, ROLES.length, COURSES.length)}</span>
+        <span className="num">{t.facts(ROLES.length, COURSES.length)}</span>
         <span className="facts-note">{t.factsNote}</span>
       </p>
 
@@ -615,7 +616,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
       {showSample && (
         <div id="sample-report" className="sample-report-wrap">
           <ReportBoundary>
-            <SampleReport onClose={() => setShowSample(false)} />
+            <SampleReport onClose={() => setShowSample(false)} locale={locale} />
           </ReportBoundary>
         </div>
       )}
@@ -630,11 +631,11 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
           aiError={state.aiError}
           aiPending={busy}
           meta={state.meta}
-          rateLimit={state.rateLimit}
           jobTitle={state.jobTitle}
           jobDescription={state.jobDescription}
           roleId={state.role || null}
           onReset={reset}
+          initialReviewLanguage={locale}
         />
         </ReportBoundary>
       )}

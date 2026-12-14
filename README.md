@@ -7,7 +7,7 @@ lines, and points at free and paid courses that close those gaps.
 Free, no sign-up, nothing stored. Built with Next.js on Vercel, with Google Gemini on its free tier
 doing the judgement calls.
 
-![CareerOS report](docs/screenshot-results.png)
+![CareerOS landing page](docs/screenshot-landing.png)
 
 Design: a dark desk with the CV as the only lit thing in it, a teal beam passing over the paper, and
 the lines that lose interviews highlighted. Teal is interactive, emerald is good, amber is middle,
@@ -15,10 +15,10 @@ coral is a problem, and every state also carries an icon so colour is never the 
 
 ## What it actually does
 
-0. **Redacts before anything leaves.** `lib/redact.ts` removes the name line, email, phone numbers,
-   profile links, street address and the contact line from the text before it is sent to Google. The
-   report tells the user exactly what was removed. This is pattern matching, not anonymisation, and
-   the Privacy section says so.
+0. **Redacts before sending text to Google.** `lib/redact.ts` uses best-effort patterns for
+   recognizable English and Arabic name lines and labels, email, phone numbers, profile links and
+   common or labeled addresses. The report lists what matched. This is pattern matching, not
+   anonymisation, and the Privacy section says so.
 1. **Reads the CV properly.** PDF text is extracted page by page with `unpdf` (a serverless build of
    PDF.js), DOCX through `mammoth`, TXT decoded as UTF-8. There is no byte-to-string decoding of
    binary files anywhere. A scanned or image-only PDF is refused with a message that says so, rather
@@ -96,16 +96,12 @@ Hugging Face, Bioconductor, Galaxy Training, Coursera, Udacity, Frontend Masters
 PortSwigger, Microsoft Learn and others. 53 are free, 12 are paid with their price band shown. Every
 URL was checked by HTTP request when the file was last reviewed; the app prints that review date.
 
-## Rate limit, honestly
+## Gemini quota, honestly
 
-Three analyses per visitor per day, to stop one free API key being drained by one visitor. The
-counter is kept in two places: a per-IP counter in server memory, and a signed-count cookie in the
-browser. The stricter of the two wins.
-
-The honest limitation: on Vercel, server memory resets when a new instance starts, so the per-IP half
-is best-effort. The cookie half is enforced by the server on every request but a visitor who clears
-cookies gets a fresh allowance. Durable per-IP limiting needs a KV store; that is a deliberate
-non-goal here, not an oversight.
+CareerOS does not impose a per-visitor daily analysis limit. The written review uses the Gemini
+quota configured for the deployment, so Google can still throttle or refuse model requests when
+that quota is exhausted. The deterministic score, keyword analysis and course recommendations do
+not depend on Gemini and remain available.
 
 ## Privacy
 
@@ -140,7 +136,7 @@ synthetic, and it says so.
 ## Tests
 
 ```bash
-npm test          # 71 tests
+npm test
 npm run typecheck
 npm run build
 ```
@@ -157,11 +153,11 @@ The suite covers the things that break silently:
 - **The AI boundary**: a rewrite quoting a line that is not in the CV is dropped; a keyword that is
   not in the posting is dropped; confidence written as "high" is normalised; JSON wrapped in prose is
   recovered; an empty answer raises a readable error.
-- **Redaction**: the name line, email, phone, links and street address are gone before the model call,
-  and the content the analysis needs survives.
+- **Redaction**: best-effort patterns remove recognizable names, emails, phone numbers, links and
+  common or labeled addresses before the model call, and the content the analysis needs survives.
 - **Rule-based suggestions** never invent a number, and never touch a line that already carries a
   number and a strong verb.
-- **Rate limiting** and **the Markdown export**.
+- **The Markdown export** and report generation.
 
 ## Deploying
 
@@ -177,9 +173,9 @@ they were reviewed, which is the quickest way to check a deployment.
 
 ## Not built yet
 
-Kept honest on purpose, from his own "later" list: a sample report that costs no quota, client-side PDF
-export (the download is Markdown), an Academic CV mode, an Arabic explanation option, and any
-cross-user comparison. The report also shows the CV's physical lines, so a sentence that the PDF
+An Academic CV mode and any cross-user comparison are not built. The sample report uses fictional
+data and makes no model request. Reports can be downloaded as PDF or Markdown, and the written review
+can be requested in Arabic. The report also shows the CV's physical lines, so a sentence that the PDF
 wrapped across two lines appears on two lines.
 
 ## Limits worth repeating
@@ -218,7 +214,6 @@ lib/
   gemini.ts             the model call, schema, validation, retries
   stub.ts               the clearly-badged local stand-in
   courses.ts            gap to course matching
-  ratelimit.ts          per-IP and cookie counters
   report.ts             Markdown export
 data/                   roles, skills lexicon, courses (all hand-curated)
 tests/                  vitest suite and real fixture files
