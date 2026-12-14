@@ -14,6 +14,7 @@ type Strings = {
   sampleBanner: string;
   printHead: (role: string) => string;
   printSub: string;
+  printNote: string;
   englishReview: string;
   arabicReview: string;
   translating: string;
@@ -58,6 +59,17 @@ type Strings = {
   placeholderNote: string;
   nothingToChange: string;
   lineAlreadyGood: string;
+  skillsBlock: {
+    missing: (n: number) => string;
+    evidenceCore: (role: string) => string;
+    evidenceJob: string;
+    evidenceSecondary: (role: string) => string;
+    notFound: string;
+    add: (label: string) => string;
+    course: (title: string) => string;
+    counts: [string, string, string];
+    presentMissing: (present: number, missing: number) => string;
+  };
   missingSkillsTitle: string;
   missingSkillsLede: (missing: number, total: number, role: string) => string;
   coverageTitle: (coverage: number) => string;
@@ -89,6 +101,7 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     sampleTitle: "Sample report",
     sampleBanner: "Sample report - fictional CV",
     printHead: (role) => `CareerOS · CV report for ${role}`,
+    printNote: "Generated in your browser. Nothing was stored, and the printed page is the only copy.",
     printSub: "Generated in your browser. Nothing was stored, and the printed page is the only copy.",
     englishReview: "English review",
     arabicReview: "التحليل بالعربية",
@@ -143,6 +156,17 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     placeholderNote: "Add your real number where the bracket is. Nothing here was invented for you.",
     nothingToChange: "Nothing to change.",
     lineAlreadyGood: "This line already carries a number and a strong verb.",
+    skillsBlock: {
+      missing: (n) => `${n} missing`,
+      evidenceCore: (role) => `A core skill for ${role}: the benchmark lists it as expected.`,
+      evidenceJob: "Named in this posting.",
+      evidenceSecondary: (role) => `A secondary skill for ${role}.`,
+      notFound: "Not found anywhere in your CV.",
+      add: (label) => `Add ${label} to your Skills section, with one line showing where you used it.`,
+      course: (title) => `Course: ${title}`,
+      counts: ["counts x3", "counts x2", "counts x1"],
+      presentMissing: (present, missing) => `${present} present, ${missing} missing`,
+    },
     missingSkillsTitle: "Skills this role needs that your CV does not show",
     missingSkillsLede: (missing, total, role) =>
       `${missing} of ${total} tracked skills are absent from your text. Grouped by how much each one matters for ${role}.`,
@@ -187,6 +211,7 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     sampleBanner: "تقرير تجريبي - سيرة ذاتية خيالية",
     printHead: (role) => `CareerOS · تقرير السيرة الذاتية لوظيفة ${role}`,
     printSub: "أُنشئ في متصفحك. لم يُخزَّن شيء، والنسخة المطبوعة هي النسخة الوحيدة.",
+    printNote: "أُنشئ في متصفحك. لم يُخزَّن شيء، والصفحة المطبوعة هي النسخة الوحيدة.",
     englishReview: "التحليل بالإنجليزية",
     arabicReview: "التحليل بالعربية",
     translating: "جارٍ إعداد التحليل بالعربية…",
@@ -240,6 +265,17 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     placeholderNote: "ضع رقمك الحقيقي مكان القوس. لم يُختلق شيء هنا نيابة عنك.",
     nothingToChange: "لا شيء يحتاج تعديلًا.",
     lineAlreadyGood: "هذا السطر يحمل رقمًا وفعلًا قويًا بالفعل.",
+    skillsBlock: {
+      missing: (n) => `${n} ناقصة`,
+      evidenceCore: (role) => `مهارة أساسية لـ${role}: النموذج الوظيفي يعدّها متوقعة.`,
+      evidenceJob: "مذكورة في هذا الإعلان.",
+      evidenceSecondary: (role) => `مهارة ثانوية لـ${role}.`,
+      notFound: "غير موجودة في أي مكان في سيرتك.",
+      add: (label) => `أضف ${label} إلى قسم المهارات، مع سطر واحد يبيّن أين استخدمتها.`,
+      course: (title) => `دورة: ${title}`,
+      counts: ["تُحسب ×3", "تُحسب ×2", "تُحسب ×1"],
+      presentMissing: (present, missing) => `${present} موجودة، و${missing} ناقصة`,
+    },
     missingSkillsTitle: "مهارات تطلبها الوظيفة ولا تظهر في سيرتك",
     missingSkillsLede: (missing, total, role) =>
       `${missing} من ${total} مهارة متتبَّعة غائبة عن نصك. مرتبة بحسب أهميتها لوظيفة ${role}.`,

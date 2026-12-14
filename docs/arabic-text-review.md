@@ -5,7 +5,7 @@ Terminology follows Mahmoud's decisions: gaps is الفجوات, the written rev
 
 Still English on purpose: the sample CV and its weak lines (the CV itself is English), course and provider names, skill names in the chips, and the words quoted from a CV.
 
-Not in this sheet yet: the 102 skill explanations and the course category labels. They are the next block.
+Not in this sheet yet: the course category labels, and the words the model writes in the written review (those are Gemini output, not ours).
 
 ## nav
 
@@ -108,6 +108,7 @@ Not in this sheet yet: the 102 skill explanations and the course category labels
 | sampleTitle | Sample report | تقرير تجريبي |
 | sampleBanner | Sample report - fictional CV | تقرير تجريبي - سيرة ذاتية خيالية |
 | printHead | (function) | (function) |
+| printNote | Generated in your browser. Nothing was stored, and the printed page is the only copy. | أُنشئ في متصفحك. لم يُخزَّن شيء، والصفحة المطبوعة هي النسخة الوحيدة. |
 | printSub | Generated in your browser. Nothing was stored, and the printed page is the only copy. | أُنشئ في متصفحك. لم يُخزَّن شيء، والنسخة المطبوعة هي النسخة الوحيدة. |
 | englishReview | English review | التحليل بالإنجليزية |
 | arabicReview | التحليل بالعربية | التحليل بالعربية |
@@ -160,6 +161,17 @@ Not in this sheet yet: the 102 skill explanations and the course category labels
 | placeholderNote | Add your real number where the bracket is. Nothing here was invented for you. | ضع رقمك الحقيقي مكان القوس. لم يُختلق شيء هنا نيابة عنك. |
 | nothingToChange | Nothing to change. | لا شيء يحتاج تعديلًا. |
 | lineAlreadyGood | This line already carries a number and a strong verb. | هذا السطر يحمل رقمًا وفعلًا قويًا بالفعل. |
+| skillsBlockmissing | (function) | (function) |
+| skillsBlockevidenceCore | (function) | (function) |
+| skillsBlockevidenceJob | Named in this posting. | مذكورة في هذا الإعلان. |
+| skillsBlockevidenceSecondary | (function) | (function) |
+| skillsBlocknotFound | Not found anywhere in your CV. | غير موجودة في أي مكان في سيرتك. |
+| skillsBlockadd | (function) | (function) |
+| skillsBlockcourse | (function) | (function) |
+| skillsBlockcounts0 | counts x3 | تُحسب ×3 |
+| skillsBlockcounts1 | counts x2 | تُحسب ×2 |
+| skillsBlockcounts2 | counts x1 | تُحسب ×1 |
+| skillsBlockpresentMissing | (function) | (function) |
 | missingSkillsTitle | Skills this role needs that your CV does not show | مهارات تطلبها الوظيفة ولا تظهر في سيرتك |
 | missingSkillsLede | (function) | (function) |
 | coverageTitle | (function) | (function) |
@@ -280,4 +292,124 @@ Not in this sheet yet: the 102 skill explanations and the course category labels
 | sentence7 | 65 courses in the recommendations, each with a real provider link, checked when the list was last reviewed. | 65 دورة في التوصيات، لكل منها رابط مزوّد حقيقي، روجعت عند آخر تحديث للقائمة. |
 | sentence8 | CareerOS found 9 opportunities in this sample | وجد CareerOS 9 فرصًا في هذه العيّنة |
 | sentence9 | Score 78/100 · 12 missing keywords · 2 weak lines | الدرجة 78/100 · 12 كلمات مفتاحية ناقصة · 2 أسطر ضعيفة |
+
+## why this matters (the line under an issue)
+
+| key | English | Arabic |
+| --- | --- | --- |
+| weakOpener | A recruiter reads the first two words of a bullet. "Responsible for" says what you were allowed to do; it does not say what you did. | المسؤول يقرأ أول كلمتين في النقطة. «مسؤول عن» تقول ما كان مسموحًا لك فعله، ولا تقول ما فعلته. |
+| noResult | Without a number the reader cannot tell whether the work was small or large, so they assume small. One figure is usually enough. | بلا رقم لا يستطيع القارئ أن يعرف إن كان العمل صغيرًا أم كبيرًا، فيفترض أنه صغير. رقم واحد يكفي عادة. |
+| vagueScope | Naming the system, the team size or the volume is what makes a line credible. "Databases" could be anything from a spreadsheet to a warehouse. | تسمية النظام أو حجم الفريق أو الحجم الذي عملت عليه هي ما يجعل السطر مقنعًا. «قواعد بيانات» قد تكون جدولًا أو مستودعًا كاملًا. |
+| missingKeyword | An applicant tracking system filters on the words in the posting. If the word is not in your CV, the CV is not in the shortlist, however well you can do the job. | نظام تتبع المتقدمين يفلتر على الكلمات الموجودة في الإعلان. إن لم تكن الكلمة في سيرتك، فالسيرة ليست في القائمة القصيرة، مهما كنت قادرًا على العمل. |
+| missingSection | A parser files your text by section heading. Without the heading it expects, that content may never be read at all. | نظام التحليل يرتّب نصك حسب عناوين الأقسام. وبلا العنوان الذي يتوقعه، قد لا يُقرأ ذلك المحتوى أبدًا. |
+| formatting | A parser that cannot find your email, your dates or your bullets has nothing to put in the fields the recruiter sees. | نظام تحليل لا يجد بريدك ولا تواريخك ولا نقاطك ليس أمامه ما يضعه في الحقول التي يراها المسؤول. |
+| length | Under a page reads as thin and over two pages reads as unfocused. Both cost the same second of attention, and that second is the whole decision. | أقل من صفحة يُقرأ كضعف، وأكثر من صفحتين يُقرأ كتشتت. الاثنان يخسران الثانية نفسها من الانتباه، وتلك الثانية هي القرار كله. |
+| generic | This is the change that turns a description of the job into evidence that you did the work. | هذا هو التغيير الذي يحوّل وصف الوظيفة إلى دليل على أنك أنت من أدّاها. |
+
+## skill explanations (102)
+
+| id | English | Arabic |
+| --- | --- | --- |
+| javascript | The language of the browser, and increasingly of the server too. | لغة المتصفح، وصارت لغة الخادم أيضًا. |
+| typescript | JavaScript with types, so mistakes show up before the browser does. | JavaScript بأنواع، فتظهر الأخطاء قبل أن يظهرها المتصفح. |
+| react | Component-based interfaces in JavaScript, the most common frontend library. | واجهات مبنية من مكوّنات في JavaScript، وهي أشهر مكتبة للواجهات. |
+| nextjs | React with routing, server rendering and API routes in one framework. | React مع التوجيه والتوليد على الخادم ومسارات API في إطار واحد. |
+| redux | Shared state management in a React application. | إدارة حالة مشتركة في تطبيق React. |
+| tailwind | Utility-first CSS, styling directly in the markup. | CSS بأدوات جاهزة، والتنسيق داخل الوسم مباشرة. |
+| html | The structure of a page, which is what a parser reads first. | بنية الصفحة، وهي أول ما يقرأه نظام التحليل. |
+| css | Layout, spacing and type: how the page actually looks. | التخطيط والمسافات والخطوط: شكل الصفحة كما تراه. |
+| accessibility | Interfaces that work with a keyboard and a screen reader, not just a mouse. | واجهات تعمل بلوحة المفاتيح وقارئ الشاشة، لا بالفأرة وحدها. |
+| responsive | Layouts that hold up on a phone as well as a laptop. | تخطيطات تصمد على الهاتف كما على الحاسوب. |
+| webpack | The build step that bundles and optimises frontend assets. | خطوة البناء التي تجمع أصول الواجهة وتضغطها. |
+| jest | Unit testing in JavaScript. | اختبارات وحدة في JavaScript. |
+| playwright | Driving a real browser to test that the interface works end to end. | تشغيل متصفح حقيقي للتأكد أن الواجهة تعمل من طرف إلى طرف. |
+| nodejs | Running JavaScript on the server. | تشغيل JavaScript على الخادم. |
+| python | The default language for data work, automation and machine learning. | اللغة الافتراضية للبيانات والأتمتة وتعلّم الآلة. |
+| rest | Designing and consuming HTTP APIs, the contract between systems. | تصميم واجهات HTTP واستهلاكها، وهي العقد بين الأنظمة. |
+| microservices | Splitting a system into small services that deploy independently. | تقسيم النظام إلى خدمات صغيرة تُنشر كل واحدة وحدها. |
+| redis | Fast in-memory storage for caching, sessions and queues. | تخزين سريع في الذاكرة للتخزين المؤقت والجلسات والطوابير. |
+| postgresql | A relational database with real SQL, indexes and transactions. | قاعدة بيانات علائقية بـ SQL حقيقي وفهارس ومعاملات. |
+| sql | Querying relational databases directly, the base skill for almost every data role. | استعلام قواعد البيانات العلائقية مباشرة، المهارة الأساس لأي دور بيانات. |
+| kafka | A durable event log for moving data between systems reliably. | سجل أحداث دائم لنقل البيانات بين الأنظمة بموثوقية. |
+| docker | Packaging an analysis so it runs the same way on any machine, not just yours. | تعبئة التحليل ليعمل بالطريقة نفسها على أي جهاز، لا على جهازك وحده. |
+| kubernetes | Running many containers reliably in production, with restarts and scaling handled for you. | تشغيل حاويات كثيرة في الإنتاج بثبات، مع إعادة التشغيل والتوسّع تلقائيًا. |
+| terraform | Describing cloud infrastructure in files so it can be rebuilt exactly. | وصف البنية السحابية في ملفات، لإعادة بنائها كما هي. |
+| aws | Running analysis and storage on Amazon's cloud: S3 buckets, EC2 servers, and managed databases. | تحليل وتخزين على سحابة أمازون: حزم S3 وخوادم EC2 وقواعد بيانات مُدارة. |
+| azure | Microsoft's cloud platform, common in hospitals, universities and large employers. | سحابة مايكروسوفت، شائعة في المستشفيات والجامعات والمؤسسات الكبيرة. |
+| gcp | Google's cloud platform, including BigQuery for large-scale SQL. | سحابة Google، ومنها BigQuery لاستعلامات SQL على نطاق كبير. |
+| cicd | Automating tests and deployment every time code changes, so releases are boring. | أتمتة الاختبارات والنشر كلما تغيّر الكود، فتصبح الإصدارات روتينًا. |
+| linux | Working on the command line of a Linux server, which is where analysis actually runs. | العمل على سطر أوامر خادم Linux، وهو المكان الذي يعمل فيه التحليل فعلًا. |
+| git | Version control: every change recorded, branches for experiments, history you can return to. | التحكم في الإصدارات: كل تغيير مسجَّل، وفروع للتجارب، وتاريخ يمكن الرجوع إليه. |
+| systemdesign | Choosing how components talk, where state lives, and what happens at scale. | اختيار كيف تتخاطب المكوّنات، وأين تعيش الحالة، وما يحدث عند التوسّع. |
+| observability | Logs, metrics and traces, so a production problem is visible before a user reports it. | سجلات ومقاييس وتتبّع، فيظهر عطل الإنتاج قبل أن يشتكي مستخدم. |
+| pandas | Python's table library: loading, cleaning and reshaping data without a database. | مكتبة الجداول في Python: تحميل البيانات وتنظيفها وإعادة تشكيلها بلا قاعدة بيانات. |
+| numpy | Numerical arrays and fast maths in Python, the layer under pandas and scikit-learn. | مصفوفات عددية وحساب سريع في Python، وهي الطبقة تحت pandas وscikit-learn. |
+| sklearn | The standard Python library for classical machine learning models. | المكتبة المعيارية في Python لنماذج تعلّم الآلة التقليدية. |
+| tensorflow | Google's deep-learning framework, common in industry deployments. | إطار التعلّم العميق من Google، شائع في النشر الصناعي. |
+| pytorch | The deep-learning framework most research and production models are built on. | إطار التعلّم العميق الذي تُبنى عليه معظم نماذج البحث والإنتاج. |
+| xgboost | Gradient-boosted trees, still the strongest baseline for tabular data. | أشجار معزَّزة بالتدرّج، ولا يزال أقوى خط أساس للبيانات الجدولية. |
+| statistics | Hypothesis tests, regression and multiple-testing correction: how you know a result is real. | اختبارات الفرض والانحدار وتصحيح الاختبارات المتعددة: كيف تعرف أن النتيجة حقيقية. |
+| abtesting | Designing and reading controlled experiments, so decisions rest on evidence. | تصميم التجارب المضبوطة وقراءتها، فتقوم القرارات على دليل. |
+| dataviz | Turning a table into a figure or dashboard a non-specialist can read at a glance. | تحويل جدول إلى شكل أو لوحة يقرأها غير المتخصص بنظرة واحدة. |
+| tableau | A drag-and-drop dashboard tool used by business teams. | أداة لوحات بالسحب والإفلات تستخدمها فرق الأعمال. |
+| powerbi | Microsoft's dashboard tool, standard in organisations already on Microsoft. | أداة مايكروسوفت للوحات، معيارية في المؤسسات التي تعمل على مايكروسوفت. |
+| excel | Spreadsheet analysis, still the language most business stakeholders work in. | تحليل بالجداول، ولا يزال اللغة التي يعمل بها معظم أصحاب المصلحة. |
+| etl | Moving and reshaping data on a schedule so the tables downstream are trustworthy. | نقل البيانات وإعادة تشكيلها وفق جدول، فتصبح الجداول اللاحقة موثوقة. |
+| spark | Processing data too large for one machine, in parallel. | معالجة بيانات أكبر من أن يحملها جهاز واحد، بالتوازي. |
+| datamodeling | Deciding how tables relate before anyone queries them. | تحديد علاقات الجداول قبل أن يستعلم عنها أحد. |
+| ml | Training, evaluating and shipping models rather than one-off analyses. | تدريب النماذج وتقييمها ونشرها، لا تحليلًا لمرة واحدة. |
+| deeplearning | Neural networks for problems where hand-written rules fail: images, text, signals. | شبكات عصبية لمشكلات تفشل فيها القواعد المكتوبة يدويًا: الصور والنص والإشارات. |
+| nlp | Getting meaning out of text: classification, extraction, embeddings. | استخراج المعنى من النص: تصنيف واستخلاص وتضمينات. |
+| computervision | Extracting information from images, from cell microscopy to photographs. | استخراج معلومات من الصور، من صور الخلايا المجهرية إلى الصور الفوتوغرافية. |
+| llm | Working with large language models: prompting, retrieval, evaluation and cost control. | العمل مع النماذج اللغوية الكبيرة: التوجيه والاسترجاع والتقييم وضبط التكلفة. |
+| mlops | Keeping models alive in production: monitoring, retraining, versioning. | إبقاء النماذج حيّة في الإنتاج: مراقبة وإعادة تدريب وإدارة إصدارات. |
+| featureeng | Turning raw columns into the signals a model can actually learn from. | تحويل الأعمدة الخام إلى إشارات يستطيع النموذج التعلّم منها. |
+| timeseries | Analysing and forecasting data indexed by time. | تحليل بيانات مرتّبة بالزمن والتنبؤ بها. |
+| recsys | Ranking what a user should see next, from behaviour rather than rules. | ترتيب ما ينبغي أن يراه المستخدم تاليًا، من السلوك لا من القواعد. |
+| bioinformatics | Turning sequencing and omics data into biological conclusions with code. | تحويل بيانات التسلسل والأوميكس إلى استنتاجات بيولوجية بالكود. |
+| r | The language of statistics and, in biology, of Bioconductor analysis. | لغة الإحصاء، وفي الأحياء لغة تحليل Bioconductor. |
+| bioconductor | The R package ecosystem for genomics: DESeq2, edgeR, limma and friends. | منظومة حزم R للجينوم: DESeq2 وedgeR وlimma وأمثالها. |
+| rnaseq | Measuring gene expression from RNA sequencing and finding what changed. | قياس التعبير الجيني من تسلسل RNA، ومعرفة ما تغيّر. |
+| singlecell | Per-cell expression analysis: clustering cell types rather than bulk averages. | تحليل التعبير لكل خلية: تصنيف أنواع الخلايا بدلًا من متوسط إجمالي. |
+| genomics | Working with whole genomes: alignment, variant calling, annotation. | العمل على الجينوم الكامل: المواءمة واستدعاء المتغيّرات والتعليق عليها. |
+| ngs | The pipeline around sequencing data: QC, alignment, quantification, in a workflow manager. | خط أنابيب بيانات التسلسل: ضبط الجودة والمواءمة والقياس، داخل مدير سير عمل. |
+| biopython | Python tooling for sequences, alignments and biological file formats. | أدوات Python للتسلسلات والمواءمات وصيغ الملفات البيولوجية. |
+| statgen | The statistics behind genetic association: GWAS, population structure, multiple testing. | الإحصاء وراء الارتباط الجيني: GWAS وبنية المجتمع والاختبارات المتعددة. |
+| proteomics | Protein and metabolite measurements, usually mass spectrometry, and their analysis. | قياسات البروتين والأيض، عادة بالطيف الكتلي، وتحليلها. |
+| microbiome | Community sequencing: who is there and in what proportion. | تسلسل المجتمعات: من الموجود فيها، وبأي نسبة. |
+| pathway | Asking which biological processes a gene list is enriched for, not just which genes moved. | السؤال عن العمليات البيولوجية التي تتركّز فيها قائمة جينات، لا أي الجينات تحرّك فقط. |
+| lab | Bench skills: pipetting, culture, assays. Evidence that you know where the data comes from. | مهارات المعمل: الماصة والزراعة والفحوص. دليل على أنك تعرف من أين تأتي البيانات. |
+| reactnative | Mobile apps in JavaScript instead of two native codebases. | تطبيقات جوال بـ JavaScript بدلًا من شيفرتين أصليتين. |
+| flutter | Google's cross-platform mobile framework, in Dart. | إطار Google لتطبيقات الجوال متعددة المنصات، بلغة Dart. |
+| swift | Apple's language for iOS and macOS apps. | لغة Apple لتطبيقات iOS وmacOS. |
+| kotlin | The modern language for Android apps. | اللغة الحديثة لتطبيقات أندرويد. |
+| testing | Automated tests, so a change that breaks something is caught before a user sees it. | اختبارات آلية، فيُلتقط التغيير الذي يكسر شيئًا قبل أن يراه مستخدم. |
+| postman | Exercising an API by hand before and after it changes. | تجربة الـ API يدويًا قبل تغييره وبعده. |
+| security | Finding and closing the holes attackers use: OWASP basics, threat modelling, incident response. | إيجاد الثغرات التي يستغلها المهاجمون وسدّها: أساسيات OWASP ونمذجة التهديد والاستجابة للحوادث. |
+| product | Deciding what to build and why, with a roadmap others can follow. | تحديد ما يُبنى ولماذا، بخريطة طريق يستطيع الآخرون اتباعها. |
+| agile | Working in short cycles with a visible backlog and regular review. | العمل في دورات قصيرة بقائمة عمل ظاهرة ومراجعة منتظمة. |
+| userresearch | Watching real users try the thing, instead of guessing what they need. | مشاهدة مستخدمين حقيقيين يجرّبون الشيء، بدلًا من تخمين ما يحتاجونه. |
+| figma | Design files and prototypes a developer can read measurements from. | ملفات تصميم ونماذج يستطيع المطوّر قراءة القياسات منها. |
+| stakeholders | Keeping the people who fund and use the work informed and un-surprised. | إبقاء من يموّل العمل ويستخدمه على علم، وبلا مفاجآت. |
+| okrs | Framing work as measurable objectives rather than a list of tasks. | صياغة العمل كأهداف قابلة للقياس بدلًا من قائمة مهام. |
+| analytics | Reading behaviour data from a product: funnels, retention, segments. | قراءة بيانات السلوك من المنتج: مسارات التحويل والبقاء والشرائح. |
+| seo | Making pages rank for what people actually search for. | جعل الصفحات تظهر لما يبحث عنه الناس فعلًا. |
+| content | Writing things people choose to read, in the channel they use. | كتابة أشياء يختار الناس قراءتها، في القناة التي يستخدمونها. |
+| emailmarketing | Lifecycle email: onboarding, retention, win-back, measured. | بريد دورة الحياة: الترحيب والبقاء والاستعادة، مقيسًا. |
+| crm | The system of record for customers, and the reporting on top of it. | سجل العملاء الرسمي، والتقارير المبنية عليه. |
+| ads | Paid acquisition: audiences, bids, creative, and cost per result. | الاستحواذ المدفوع: الجماهير والمزايدات والتصاميم وتكلفة النتيجة. |
+| projectmgmt | Plans, dependencies and risk, so a date is a commitment rather than a hope. | خطط وتبعيات ومخاطر، فيصبح الموعد التزامًا لا أملًا. |
+| communication | Saying what you did and why in writing, to people who were not there. | قول ما فعلت ولماذا كتابةً، لمن لم يكن حاضرًا. |
+| teamwork | Working inside someone else's codebase and review process without friction. | العمل داخل شيفرة غيرك ومراجعاتهم بلا احتكاك. |
+| leadership | Setting direction and unblocking other people, not just delivering your own part. | تحديد الاتجاه وإزالة العوائق عن الآخرين، لا تسليم جزئك وحده. |
+| problemsolving | Getting to a root cause instead of the first plausible explanation. | الوصول إلى السبب الجذري بدلًا من أول تفسير معقول. |
+| documentation | Writing the thing down so the next person, including future you, can run it. | كتابة الشيء ليستطيع الشخص التالي، ومنهم أنت لاحقًا، تشغيله. |
+| timemanagement | Finishing what matters first, and saying so when the date moves. | إنهاء المهم أولًا، وقول ذلك عندما يتغيّر الموعد. |
+| english | Working fluently in the language the role is conducted in. | العمل بطلاقة باللغة التي تُدار بها الوظيفة. |
+| research | Designing a question, gathering evidence and writing it up for scrutiny. | تصميم سؤال، وجمع دليل، وكتابته ليمرّ على الفحص. |
+| degrees | The formal qualification the posting screens for. | المؤهل الرسمي الذي يفحصه الإعلان. |
+| certification | A credential that proves the skill to someone who will not test it themselves. | شهادة تثبت المهارة لمن لن يختبرها بنفسه. |
+| opensource | Code you can show: commits, issues and reviews that anyone can read. | كود يمكنك عرضه: commits وissues ومراجعات يقرأها أي أحد. |
+| firebase | Managed backend for mobile apps: auth, database, push. | خادم مُدار لتطبيقات الجوال: مصادقة وقاعدة بيانات وإشعارات. |
+| copywriting | Writing that makes someone act, not just understand. | كتابة تجعل الشخص يتصرف، لا يفهم فقط. |
 

@@ -9,8 +9,10 @@ import { isBulletLine, isQuantified, normaliseForMatch, startsWithActionVerb, st
 import { suggestLine } from "@/lib/suggest";
 import { hasPlaceholder, splitPlaceholders } from "@/lib/placeholders";
 import { categoriseLine, whyFor } from "@/lib/why";
+import { WHY_AR } from "@/lib/i18n/why";
 import { downloadReportPdf } from "@/lib/pdf";
 import { REPORT_STRINGS } from "@/lib/i18n/report";
+import { SKILL_WHAT_AR } from "@/lib/i18n/skills";
 import Disclosure from "./Disclosure";
 
 type Tab = "fixes" | "keywords" | "courses";
@@ -251,9 +253,9 @@ export default function Report({
 
   const allHits = [...local.keywords.matched, ...local.keywords.missing];
   const groups = [
-    { label: "Core", weight: 3, note: "counts x3" },
-    { label: "Secondary", weight: 2, note: "counts x2" },
-    { label: "Posting", weight: 1, note: "counts x1" },
+    { label: "Core", weight: 3, note: t.skillsBlock.counts[0] },
+    { label: "Secondary", weight: 2, note: t.skillsBlock.counts[1] },
+    { label: "Posting", weight: 1, note: t.skillsBlock.counts[2] },
   ];
 
   function download() {
@@ -387,7 +389,7 @@ export default function Report({
       />
       <p className="small muted">The score and bars update as you type. No model is called for this.</p>
       <p className="small why-note">
-        <strong>{t.whyMatters}</strong> {whyFor(categoriseLine(selectedText))}
+        <strong>{t.whyMatters}</strong> {reviewLang === "ar" ? WHY_AR[categoriseLine(selectedText)] : whyFor(categoriseLine(selectedText))}
       </p>
       {selectedRewrite ? (
         <>
@@ -448,9 +450,7 @@ export default function Report({
         <p className="report-banner">{t.sampleBanner}</p>
       ) : null}
       <p className="print-only print-head">CareerOS · CV report for {jobTitle || "this role"}</p>
-      <p className="print-only print-sub">
-        Generated in your browser. Nothing was stored, and the printed page is the only copy.
-      </p>
+      <p className="print-only print-sub">{t.printNote}</p>
       <div className="report-head">
         <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
           {sample ? t.sampleTitle : t.title}
@@ -645,10 +645,10 @@ export default function Report({
                               <span className="conf" style={{ marginLeft: "auto" }}>{gap.confidence.toFixed(2)}</span>
                             </div>
                             <Disclosure label={t.readExplanation}>{gap.detail}</Disclosure>
-                            <p className="small" style={{ marginTop: 4 }}>Why: {gap.reason}</p>
+                            <p className="small" style={{ marginTop: 4 }}>{t.whyLabel} {gap.reason}</p>
                             {gap.fix ? (
                               <p className="small" style={{ marginTop: 8, color: "var(--text)" }}>
-                                <span className="label label-ai">{t.add}</span> {gap.fix}
+                                <span className="label label-ai">{t.add}</span> {gap.fix.replace(/^(?:add|أضف|أضيف)\s+/i, "")}
                               </p>
                             ) : null}
                           </div>
@@ -685,11 +685,10 @@ export default function Report({
               <span className="label label-counted">{t.counted}</span>
             </div>
             <p className="small muted" style={{ marginBottom: 16 }}>
-              {local.keywords.missing.length} of {allHits.length} tracked skills are absent from your text. Grouped by how
-              much each one matters for {local.benchmark.roleTitle}.
+              {t.missingSkillsLede(local.keywords.missing.length, allHits.length, local.benchmark.roleTitle)}
             </p>
             <p className="small why-note" style={{ marginBottom: 16 }}>
-              <strong>{t.whyMatters}</strong> {whyFor("missingKeyword")}
+              <strong>{t.whyMatters}</strong> {reviewLang === "ar" ? WHY_AR.missingKeyword : whyFor("missingKeyword")}
             </p>
             {groups.map((group) => {
               const missing = allHits.filter((hit) => hit.weight === group.weight && !hit.inCV);
@@ -697,32 +696,32 @@ export default function Report({
               return (
                 <div className="kw-group" key={`missing-${group.label}`}>
                   <div className="kw-head">
-                    <h3>{t.groups[group.weight] ?? group.label}</h3>
-                    <span>{group.note} · {missing.length} missing</span>
+                    <h3>{t.groups[group.weight === 3 ? "core" : group.weight === 2 ? "secondary" : "posting"] ?? group.label}</h3>
+                    <span>{group.note} · {t.skillsBlock.missing(missing.length)}</span>
                   </div>
                   {missing.map((hit) => {
                     const course = COURSES.find((item) => item.skills.includes(hit.id));
                     const evidence = hit.required
-                      ? `A core skill for ${local.benchmark.roleTitle}: the benchmark lists it as expected.`
+                      ? t.skillsBlock.evidenceCore(local.benchmark.roleTitle)
                       : hit.source === "job"
-                        ? "Named in this posting."
-                        : `A secondary skill for ${local.benchmark.roleTitle}.`;
+                        ? t.skillsBlock.evidenceJob
+                        : t.skillsBlock.evidenceSecondary(local.benchmark.roleTitle);
+                    const what = reviewLang === "ar" ? SKILL_WHAT_AR[hit.id] ?? hit.what : hit.what;
                     return (
                       <div className="finding" key={hit.id} style={{ marginTop: 8 }}>
                         <div style={{ display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap" }}>
                           <h4>{hit.label}</h4>
                           <span className="conf" style={{ marginLeft: "auto" }}>{group.note}</span>
                         </div>
-                        {hit.what ? <p>{hit.what}</p> : null}
-                        <p className="small" style={{ marginTop: 4 }}>{evidence} Not found anywhere in your CV.</p>
+                        {what ? <p>{what}</p> : null}
+                        <p className="small" style={{ marginTop: 4 }}>{evidence} {t.skillsBlock.notFound}</p>
                         <p className="small" style={{ marginTop: 6, color: "var(--text)" }}>
-                          <span className="label label-counted">{t.doThis}</span> Add {hit.label} to your Skills section,
-                          with one line showing where you used it.
+                          <span className="label label-counted">{t.doThis}</span> {t.skillsBlock.add(hit.label)}
                           {course ? (
                             <>
                               {" "}
                               <a href={course.url} target="_blank" rel="noreferrer noopener">
-                                Course: {course.title}
+                                {t.skillsBlock.course(course.title)}
                               </a>{" "}
                               ({course.free ? "free" : course.price ?? "paid"})
                             </>
@@ -746,8 +745,8 @@ export default function Report({
               return (
                 <div className="kw-group" key={group.label}>
                   <div className="kw-head">
-                    <h3>{t.groups[group.weight] ?? group.label}</h3>
-                    <span>{group.note} · {present.length} present, {missing.length} missing</span>
+                    <h3>{t.groups[group.weight === 3 ? "core" : group.weight === 2 ? "secondary" : "posting"] ?? group.label}</h3>
+                    <span>{group.note} · {t.skillsBlock.presentMissing(present.length, missing.length)}</span>
                   </div>
                   <div className="chips">
                     {present.map((hit) => (
