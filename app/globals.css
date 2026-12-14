@@ -836,6 +836,9 @@ mark.ph {
   .disclosure-body { grid-template-rows: 1fr !important; visibility: visible !important; }
   .disclosure-btn { display: none !important; }
   .report .paper, .report .cv-paper { border: 1px solid #bbb !important; padding: 8pt !important; }
+  /* On screen the CV panel scrolls inside a fixed height; on paper that height
+     would cut the CV off mid-line, so the panel has to grow instead. */
+  .report .cv-paper { max-height: none !important; overflow: visible !important; }
   .report svg circle { stroke: #0f766e !important; }
   .report .tone-bad, .report .fill-bad, .report .mark.bad { color: #9d2b3a !important; }
   .report .tone-good, .report .fill-good, .report .mark.good { color: #14614a !important; }
@@ -860,4 +863,35 @@ mark.ph {
   .report .bar-fill.fill-warn { background: #7a5a09 !important; }
   .report .bar-score { color: #111 !important; }
 }
+
+
+/* ---------- Arabic shell ---------- */
+html[lang="ar"] body {
+  font-family: var(--font-arabic), var(--font-sans), system-ui, sans-serif;
+  line-height: 1.75;
+}
+.lang-toggle {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-height: 44px; min-width: 44px; padding: 0 12px;
+  border: 1px solid var(--border-strong); border-radius: 8px;
+  background: none; color: var(--text); font: inherit; font-size: 14px; font-weight: 600;
+  cursor: pointer;
+}
+.lang-toggle:hover { background: rgb(255 255 255 / .06); }
+.lang-toggle:focus-visible { outline: 2px solid var(--teal); outline-offset: 2px; }
+
+/* ---------- Report language control ---------- */
+.report-head { display: flex; align-items: center; justify-content: space-between; gap: var(--s4); flex-wrap: wrap; }
+.report-lang { display: inline-flex; align-items: center; gap: var(--s3); }
+.report-lang .btn-link { min-height: 24px; }
+.report-lang .btn-link.is-active { color: var(--text); text-decoration: underline; text-underline-offset: 4px; }
+.report-lang .btn-link[disabled] { opacity: .7; cursor: progress; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .report-lang .btn-link { min-height: 44px; }
+}
+@media print { .report-lang { display: none !important; } }
+
+/* English islands inside the Arabic page keep their own direction. */
+[dir="ltr"] { unicode-bidi: isolate; }
+
 

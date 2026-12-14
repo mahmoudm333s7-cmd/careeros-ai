@@ -1,11 +1,20 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, IBM_Plex_Sans } from "next/font/google";
+import { Bricolage_Grotesque, IBM_Plex_Sans, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { cookies } from "next/headers";
 import "./globals.css";
+import { LOCALE_COOKIE, SHELL, direction, isLocale, type Locale } from "@/lib/i18n";
 
 const display = Bricolage_Grotesque({
   subsets: ["latin"],
   weight: ["700"],
   variable: "--font-display",
+  display: "swap",
+});
+
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic"],
+  weight: ["400", "600", "700"],
+  variable: "--font-arabic",
   display: "swap",
 });
 
@@ -45,12 +54,14 @@ export const viewport: Viewport = {
   themeColor: "#0C171D",
 };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const stored = (await cookies()).get(LOCALE_COOKIE)?.value;
+  const locale: Locale = isLocale(stored) ? stored : "en";
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html lang={locale} dir={direction(locale)} className={`${display.variable} ${sans.variable} ${arabic.variable}`}>
       <body>
         <a className="skip-link" href="#tool">
-          Skip to the analysis
+          {SHELL[locale].skip}
         </a>
         {children}
       </body>

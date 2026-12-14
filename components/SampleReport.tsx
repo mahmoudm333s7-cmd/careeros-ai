@@ -27,6 +27,8 @@ export default function SampleReport({ onClose }: { onClose: () => void }) {
         meta={{ fileName: "alex-doe-sample.pdf", kind: "pdf", pages: 1, warnings: [] }}
         rateLimit={null}
         jobTitle={SAMPLE.jobTitle}
+        jobDescription={SAMPLE_JOB}
+        roleId={null}
         onReset={onClose}
         sample
       />

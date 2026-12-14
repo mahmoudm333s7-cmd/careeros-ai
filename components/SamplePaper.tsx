@@ -3,6 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { SAMPLE } from "@/lib/sample";
 import { isBulletLine, stripBulletMarker } from "@/lib/text";
+import { PAGE } from "@/lib/i18n/page";
+import type { Locale } from "@/lib/i18n";
 
 /**
  * The hero sheet. Every number and every highlight on it comes from
@@ -10,7 +12,8 @@ import { isBulletLine, stripBulletMarker } from "@/lib/text";
  * The score is plain text in the server-rendered HTML: there is no count-up here
  * and nothing starts at zero.
  */
-export default function SamplePaper() {
+export default function SamplePaper({ locale }: { locale: Locale }) {
+  const t = PAGE[locale].sample;
   const [revealed, setRevealed] = useState(false);
   const [found, setFound] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -53,9 +56,9 @@ export default function SamplePaper() {
   return (
     <div className="hero-art" id="sample" ref={sheetRef}>
       <figure className="sample-figure">
-        <div className="paper sample-paper">
+        <div className="paper sample-paper" dir="ltr">
           <div className="beam" aria-hidden="true" />
-          <span className="paper-tag">Sample</span>
+          <span className="paper-tag">{t.tag}</span>
           <div className="sample-body">
             {lines.map((line, index) => {
               const trimmed = line.trim();
@@ -96,20 +99,19 @@ export default function SamplePaper() {
 
         <figcaption className="sample-caption">
           <span className={`sample-score num${found ? " is-found" : ""}`}>
-            {found ? `CareerOS found ${SAMPLE.opportunities} opportunities in this sample` : "Before CareerOS"}
+            {found ? t.found(SAMPLE.opportunities) : t.before}
           </span>
           <span className="sample-score-detail">
-            Score {SAMPLE.score}/100 · {SAMPLE.missingKeywords.length} missing keywords ·{" "}
-            {SAMPLE.weakLines.length} weak lines
+            {t.detail(SAMPLE.score, SAMPLE.missingKeywords.length, SAMPLE.weakLines.length)}
           </span>
-          <span className="small muted">See what the analysis catches before you upload your own CV.</span>
+          <span className="small muted">{t.caption}</span>
         </figcaption>
       </figure>
 
       <ul className="hero-annot">
-        <li className="annot"><i className="bad" aria-hidden="true" />Weak line: no result, no number</li>
-        <li className="annot"><i className="good" aria-hidden="true" />Measurable line: action and a number</li>
-        <li className="annot"><i className="bad dashed" aria-hidden="true" />Dashed: asked for by the job, missing from the CV</li>
+        <li className="annot"><i className="bad" aria-hidden="true" />{t.legendWeak}</li>
+        <li className="annot"><i className="good" aria-hidden="true" />{t.legendGood}</li>
+        <li className="annot"><i className="bad dashed" aria-hidden="true" />{t.legendDashed}</li>
       </ul>
     </div>
   );

@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { analyseWithGemini, AIError } from "@/lib/gemini";
+import { analyseWithGemini, AIError, type OutputLanguage } from "@/lib/gemini";
 import { scoreLocally } from "@/lib/score";
 import { redactCV, describeRedaction } from "@/lib/redact";
 import { COOKIE_NAME, DAILY_LIMIT, evaluate, ipCheck, readCookie } from "@/lib/ratelimit";
@@ -50,6 +50,7 @@ export async function POST(request: NextRequest) {
     jobTitle?: unknown;
     jobDescription?: unknown;
     roleId?: unknown;
+    outputLanguage?: unknown;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -67,6 +68,10 @@ export async function POST(request: NextRequest) {
   if (jobText.length < 80) return fail("no_job", "There is no job description to compare against.", 400);
   if (jobText.length > MAX_JOB_CHARS) return fail("job_too_long", "That job description is too long.", 400);
   if (roleId && !roleById(roleId)) return fail("bad_role", "Unknown role benchmark.", 400);
+
+  // A language switch is the same analysis: this endpoint never touches the
+  // daily counter, so asking for the Arabic review costs no extra analysis.
+  const outputLanguage: OutputLanguage = body.outputLanguage === "ar" ? "ar" : "en";
 
   const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
   const stubMode = process.env.GEMINI_MODE?.trim().toLowerCase() === "stub";
@@ -115,6 +120,7 @@ export async function POST(request: NextRequest) {
         } else {
           const ai = await analyseWithGemini({
             apiKey,
+            outputLanguage,
             model: process.env.GEMINI_MODEL,
             jobTitle,
             jobText,

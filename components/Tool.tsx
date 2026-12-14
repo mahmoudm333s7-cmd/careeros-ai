@@ -9,6 +9,7 @@ import { ROLES } from "@/lib/benchmark";
 import { COURSES } from "@/lib/courses";
 import type { AIExplanation, ApiError } from "@/lib/types";
 import { DAILY_LIMIT } from "@/lib/ratelimit";
+import { SHELL, type Locale } from "@/lib/i18n";
 
 const SampleReport = dynamic(() => import("./SampleReport"), { ssr: false });
 
@@ -167,7 +168,8 @@ function formatBytes(bytes: number): string {
   return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
 }
 
-export default function Tool() {
+export default function Tool({ locale = "en" }: { locale?: Locale }) {
+  const t = SHELL[locale].tool;
   const [state, dispatch] = useReducer(reducer, initial);
   const [reserve, setReserve] = useState<number | null>(null);
   const [showSample, setShowSample] = useState(false);
@@ -211,14 +213,14 @@ export default function Tool() {
     if (!ok) {
       dispatch({
         type: "error",
-        error: { kind: "file", message: "That file type is not supported.", hint: "Upload a PDF, DOCX or TXT file.", field: "cv" },
+        error: { kind: "file", message: t.errors.fileType, hint: t.errors.fileTypeHint, field: "cv" },
       });
       return;
     }
     if (candidate.size > MAX_BYTES) {
       dispatch({
         type: "error",
-        error: { kind: "file", message: "File is over 5 MB.", hint: "Export a smaller PDF and try again.", field: "cv" },
+        error: { kind: "file", message: t.errors.fileBig, hint: t.errors.fileBigHint, field: "cv" },
       });
       return;
     }
@@ -229,13 +231,13 @@ export default function Tool() {
     event.preventDefault();
     if (busy) return;
     if (!state.file) {
-      dispatch({ type: "error", error: { kind: "form", message: "Choose a CV file first.", hint: "PDF, DOCX or TXT, up to 5 MB.", field: "cv" } });
+      dispatch({ type: "error", error: { kind: "form", message: t.errors.noFile, hint: t.errors.noFileHint, field: "cv" } });
       return;
     }
     if (jobWords < MIN_JOB_WORDS) {
       dispatch({
         type: "error",
-        error: { kind: "form", message: "The job description is too short to compare against.", hint: `Paste at least ${MIN_JOB_WORDS} words from the posting.`, field: "job" },
+        error: { kind: "form", message: t.errors.jobShort, hint: t.errors.jobShortHint(MIN_JOB_WORDS), field: "job" },
       });
       return;
     }
@@ -265,7 +267,7 @@ export default function Tool() {
           type: "error",
           error: {
             kind: response.status === 429 ? "limit" : "server",
-            message: failed.error?.message ?? "That did not work.",
+            message: failed.error?.message ?? t.errors.generic,
             hint: failed.error?.hint,
           },
         });
@@ -280,7 +282,7 @@ export default function Tool() {
       }
       dispatch({
         type: "error",
-        error: { kind: "network", message: "We could not reach the server.", hint: "Check your connection and try again." },
+        error: { kind: "network", message: t.errors.unreachable, hint: t.errors.unreachableHint },
       });
       return;
     }
@@ -411,26 +413,25 @@ export default function Tool() {
 
   return (
     <div id="tool" ref={reportRef}>
-      <h2 className="sr-only">Analyse your CV</h2>
-      <ol className="steps-inline" aria-label="Analysis steps">
+      <h2 className="sr-only">{t.sectionTitle}</h2>
+      <ol className="steps-inline" aria-label={t.stepsLabel}>
         {[
-          { n: "01", label: "Upload", state: step1 },
-          { n: "02", label: "Compare", state: step2 },
-          { n: "03", label: "Improve", state: step3 },
+          { n: "01", label: t.steps.upload, state: step1 },
+          { n: "02", label: t.steps.compare, state: step2 },
+          { n: "03", label: t.steps.improve, state: step3 },
         ].map((step) => (
           <li key={step.n} className={`steps-inline-item is-${step.state}`}>
             <span className="num" aria-hidden="true">{step.n}</span>
             <span>{step.label}</span>
             {step.state === "done" ? <span aria-hidden="true">✓</span> : null}
-            <span className="sr-only">{step.state === "done" ? "done" : step.state === "active" ? "current step" : "not started"}</span>
+            <span className="sr-only">{t.stepStates[step.state]}</span>
           </li>
         ))}
       </ol>
 
       <p className="facts-row">
-        <span className="num">{DAILY_LIMIT} analyses a day</span> · <span className="num">{ROLES.length} role benchmarks</span> ·{" "}
-        <span className="num">{COURSES.length} learning resources</span>
-        <span className="facts-note">Built for clarity, not false promises.</span>
+        <span className="num">{t.facts(DAILY_LIMIT, ROLES.length, COURSES.length)}</span>
+        <span className="facts-note">{t.factsNote}</span>
       </p>
 
       {!showingReport && !busy && (
@@ -438,8 +439,8 @@ export default function Tool() {
           <div className="tool-grid">
             <div className="field">
               <label htmlFor="cv-input">
-                Your CV
-                <span>{state.file ? formatBytes(state.file.size) : "PDF, DOCX or TXT"}</span>
+                {t.cvLabel}
+                <span>{state.file ? formatBytes(state.file.size) : t.cvHint}</span>
               </label>
               <div
                 className={`drop${state.file ? " filled" : ""}`}
@@ -458,12 +459,12 @@ export default function Tool() {
                   <div>
                     <div className="file-row">
                       <span className="chip chip-present" aria-hidden="true">✓</span>
-                      <span style={{ fontWeight: 600 }}>{state.file.name}</span>
+                      <span style={{ fontWeight: 600 }} dir="ltr">{state.file.name}</span>
                       <span className="muted small">{formatBytes(state.file.size)}</span>
                     </div>
                     <div className="file-actions">
                       <button type="button" className="btn btn-secondary btn-sm" onClick={() => inputRef.current?.click()}>
-                        Replace
+                        {t.replace}
                       </button>
                       <button
                         type="button"
@@ -473,15 +474,15 @@ export default function Tool() {
                           if (inputRef.current) inputRef.current.value = "";
                         }}
                       >
-                        Remove
+                        {t.remove}
                       </button>
                     </div>
                   </div>
                 ) : (
                   <button type="button" className="drop-choose" onClick={() => inputRef.current?.click()}>
                     <span className="drop-icon" aria-hidden="true">↑</span>
-                    <span className="drop-title">Drop your CV here, or choose a file</span>
-                    <span className="drop-sub">PDF, DOCX or TXT, up to 5 MB</span>
+                    <span className="drop-title">{t.chooseFile}</span>
+                    <span className="drop-sub">{t.fileHint}</span>
                   </button>
                 )}
               </div>
@@ -503,24 +504,24 @@ export default function Tool() {
 
             <div className="stack-3">
               <div className="field">
-                <label htmlFor="job-title">Job title <span>optional</span></label>
+                <label htmlFor="job-title">{t.jobTitle} <span>{t.optional}</span></label>
                 <input
                   id="job-title"
                   type="text"
-                  placeholder="Bioinformatics Scientist"
+                  placeholder={t.jobTitlePlaceholder}
                   value={state.jobTitle}
                   maxLength={120}
                   onChange={(event) => dispatch({ type: "field", field: "jobTitle", value: event.target.value })}
                 />
               </div>
               <div className="field">
-                <label htmlFor="role">Role benchmark <span>auto if left blank</span></label>
+                <label htmlFor="role">{t.roleBenchmark} <span>{t.autoIfBlank}</span></label>
                 <select
                   id="role"
                   value={state.role}
                   onChange={(event) => dispatch({ type: "field", field: "role", value: event.target.value })}
                 >
-                  <option value="">Detect from the job description</option>
+                  <option value="">{t.detectRole}</option>
                   {ROLES.map((item) => (
                     <option key={item.id} value={item.id}>{item.title}</option>
                   ))}
@@ -528,15 +529,15 @@ export default function Tool() {
               </div>
               <div className="field">
                 <label htmlFor="job-description">
-                  Job description
-                  <span className="num">{jobWords} words</span>
+                  {t.jobDescription}
+                  <span className="num">{t.words(jobWords)}</span>
                 </label>
                 <textarea
                   id="job-description"
                   ref={jobRef}
                   rows={7}
                   value={state.jobDescription}
-                  placeholder="Paste the responsibilities and requirements from the posting."
+                  placeholder={t.jobPlaceholder}
                   aria-describedby={state.error?.field === "job" ? "job-error" : undefined}
                   onChange={(event) => dispatch({ type: "field", field: "jobDescription", value: event.target.value })}
                 />
@@ -550,16 +551,13 @@ export default function Tool() {
           </div>
 
           <div className="tool-card submit-card">
-            <h3>Get your report</h3>
-            <p className="small muted">
-              One score, the skills the posting wants and your CV never mentions, the lines that lose interviews, and a
-              rewrite for each of them.
-            </p>
+            <h3>{t.submitCardTitle}</h3>
+            <p className="small muted">{t.submitCardBody}</p>
             <div className="tool-foot">
             <button type="submit" className="btn btn-primary" disabled={busy}>
-              {busy ? "Analysing…" : "Analyse my CV"}
+              {busy ? t.analysing : t.analyse}
             </button>
-            <p className="privacy small">We don&apos;t store your CV. Analysis runs on Google Gemini.</p>
+            <p className="privacy small">{t.privacyLine}</p>
             </div>
           </div>
 
@@ -576,37 +574,36 @@ export default function Tool() {
       )}
 
       <aside className="privacy-panel" aria-labelledby="privacy-panel-title">
-        <h2 id="privacy-panel-title">Before you upload</h2>
+        <h2 id="privacy-panel-title">{t.beforeUpload}</h2>
         <ul>
-          <li>Your CV is read in memory for this request and not stored.</li>
-          <li>Name, email, phone, links and address are removed before AI review.</li>
-          <li>The rest is sent to Google Gemini on the free tier.</li>
-          <li>Do not upload anything you are not comfortable sending to a third-party AI provider.</li>
+          {t.privacyPoints.map((point) => (
+            <li key={point}>{point}</li>
+          ))}
         </ul>
-        <a className="btn-link" href="#privacy">Read privacy details</a>
+        <a className="btn-link" href="#privacy">{t.readPrivacy}</a>
       </aside>
 
       {busy && (
         <div className="stage-panel" aria-labelledby="stage-title" style={reserve ? { minHeight: reserve } : undefined}>
           <h2 id="stage-title" ref={statusRef} tabIndex={-1}>
-            Analysing your CV
+            {t.stageTitle}
           </h2>
           <ol className="stage-list">
             {STAGE_LABELS.map((stage) => (
               <li key={stage.id} className={`stage is-${state.stages[stage.id]}`}>
                 <span className="stage-dot" aria-hidden="true" />
-                <span>{stage.label}</span>
+                <span>{t.stages[stage.id]}</span>
                 <span className="sr-only">
-                  {state.stages[stage.id] === "done" ? "finished" : state.stages[stage.id] === "active" ? "in progress" : "waiting"}
+                  {t.stageStates[state.stages[stage.id]]}
                 </span>
               </li>
             ))}
           </ol>
           <p className="small muted" aria-live="polite">
-            Your report will appear in this browser tab. We do not create an account.
+            {t.reassure}
           </p>
           <button type="button" className="btn-link" onClick={stopWaiting}>
-            Stop waiting
+            {t.stopWaiting}
           </button>
         </div>
       )}
@@ -635,6 +632,8 @@ export default function Tool() {
           meta={state.meta}
           rateLimit={state.rateLimit}
           jobTitle={state.jobTitle}
+          jobDescription={state.jobDescription}
+          roleId={state.role || null}
           onReset={reset}
         />
         </ReportBoundary>

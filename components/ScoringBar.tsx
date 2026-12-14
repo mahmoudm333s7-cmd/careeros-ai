@@ -2,16 +2,22 @@
 
 import { useRef, useState } from "react";
 import { WEIGHTS } from "@/lib/scoring";
+import { PAGE } from "@/lib/i18n/page";
+import type { Locale } from "@/lib/i18n";
 
-const SEGMENTS = [
-  { key: "keywordMatch", label: "Keyword match", note: "How much of what the job asks for appears in your CV. A core skill counts 3, a secondary skill 2, a term that only appears in this posting 1." },
-  { key: "sections", label: "Sections", note: "Experience 35, education 20, skills 30, summary 15. A missing section loses its weight." },
-  { key: "achievements", label: "Achievements", note: "65% is the share of bullets carrying a number, 35% the share opening with a strong verb." },
-  { key: "formatting", label: "Formatting", note: "Starts at 100 and loses points for real problems: no email, no phone, no link, too few bullets, bullets over 40 words, no dates, first-person voice, shouted lines." },
-  { key: "length", label: "Length", note: "350-800 words is the sweet spot. Under 120 scores 20, over 1,500 scores 55, and dense bullets cost 5 more." },
-] as const;
+function segmentsFor(locale: Locale) {
+  const t = PAGE[locale];
+  return [
+    { key: "keywordMatch", label: t.segments.keywordMatch, note: t.segmentNotes.keywordMatch },
+    { key: "sections", label: t.segments.sections, note: t.segmentNotes.sections },
+    { key: "achievements", label: t.segments.achievements, note: t.segmentNotes.achievements },
+    { key: "formatting", label: t.segments.formatting, note: t.segmentNotes.formatting },
+    { key: "length", label: t.segments.length, note: t.segmentNotes.length },
+  ] as const;
+}
 
-export default function ScoringBar() {
+export default function ScoringBar({ locale }: { locale: Locale }) {
+  const SEGMENTS = segmentsFor(locale);
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);
   const current = SEGMENTS[active];
