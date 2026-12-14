@@ -804,16 +804,16 @@ export default function Report({
 
       <div className="report-foot">
         <button type="button" className="btn btn-primary btn-sm" onClick={download} disabled={pdfState === "building"}>
-          {pdfState === "building" ? "Building the PDF…" : "Download report"}
+          {pdfState === "building" ? t.buildingPdf : t.downloadReport}
         </button>
-        <button type="button" className="btn btn-secondary btn-sm" onClick={savePdf}>Print / Save as PDF</button>
+        <button type="button" className="btn btn-secondary btn-sm" onClick={savePdf}>{t.printPdf}</button>
         {pdfState === "failed" ? (
-          <span className="small" role="status">The PDF could not be built in this browser. Use Print / Save as PDF instead.</span>
+          <span className="small" role="status">{t.pdfFailed}</span>
         ) : null}
-        <span className="small muted">This report disappears when you close the tab.</span>
-        {rateLimit && <span className="small muted num">{rateLimit.remaining} of {rateLimit.limit} left today</span>}
+        <span className="small muted">{t.reportDisappears}</span>
+        {rateLimit && <span className="small muted num">{t.leftToday(rateLimit.remaining, rateLimit.limit)}</span>}
         <button type="button" className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }} onClick={onReset}>
-          Start another analysis
+          {t.startAnother}
         </button>
       </div>
 
