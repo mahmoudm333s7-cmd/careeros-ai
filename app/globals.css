@@ -783,6 +783,33 @@ mark.ph {
 .report-top > .card-label { grid-column: 1 / -1; }
 .report { scroll-margin-top: calc(var(--header-h) + 16px); }
 
+
+/* ---------- PDF download: an off-screen print document ---------- */
+.pdf-doc {
+  position: fixed; inset-block-start: 0; inset-inline-start: -20000px;
+  width: 900px; padding: 0; background: #fff; color: #111;
+  font-family: var(--font-sans), system-ui, sans-serif;
+}
+.pdf-doc .report { margin: 0; padding: 0; border: 0; }
+.pdf-doc .report, .pdf-doc .report * { color: #111 !important; background: transparent !important; box-shadow: none !important; }
+.pdf-doc .tabs, .pdf-doc .report-foot, .pdf-doc .report-lang, .pdf-doc .card-label,
+.pdf-doc .hero-annot, .pdf-doc .cv-line:empty, .pdf-doc .report-banner, .pdf-doc .note { display: none !important; }
+.pdf-doc .tab-panel[hidden] { display: block !important; }
+.pdf-doc .disclosure-body { grid-template-rows: 1fr !important; visibility: visible !important; }
+.pdf-doc .disclosure-btn { display: none !important; }
+.pdf-doc .print-only { display: block !important; }
+.pdf-doc .print-head { font-weight: 700; font-size: 15px; margin: 0; }
+.pdf-doc .print-sub { font-size: 12px; color: #444 !important; margin: 2px 0 16px; }
+.pdf-doc .report-title { font-size: 22px; margin: 0 0 6px; }
+.pdf-doc .paper, .pdf-doc .cv-paper { border: 1px solid #bbb !important; padding: 10px !important; }
+.pdf-doc svg circle { stroke: #0f766e !important; }
+.pdf-doc .bar-track { background: #eee !important; border: 1px solid #ccc !important; }
+.pdf-doc .bar-fill { background: #0f766e !important; }
+.pdf-doc .bar-fill.fill-bad { background: #9d2b3a !important; }
+.pdf-doc .bar-fill.fill-warn { background: #7a5a09 !important; }
+.pdf-doc .cv-paper, .pdf-doc .paper, .pdf-doc .sample-body { max-height: none !important; overflow: visible !important; }
+.pdf-doc .report * { animation: none !important; transition: none !important; }
+
 /* ---------- Phase 3: print only the report ---------- */
 .print-only { display: none; }
 
@@ -834,6 +861,7 @@ mark.ph {
   .report .bar-score { color: #111 !important; }
 }
 
+
 /* ---------- Arabic shell ---------- */
 html[lang="ar"] body {
   font-family: var(--font-arabic), var(--font-sans), system-ui, sans-serif;
@@ -862,3 +890,5 @@ html[lang="ar"] body {
 
 /* English islands inside the Arabic page keep their own direction. */
 [dir="ltr"] { unicode-bidi: isolate; }
+
+
