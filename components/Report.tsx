@@ -449,7 +449,7 @@ export default function Report({
       {sample ? (
         <p className="report-banner">{t.sampleBanner}</p>
       ) : null}
-      <p className="print-only print-head">CareerOS · CV report for {jobTitle || "this role"}</p>
+      <p className="print-only print-head">{t.printHead(jobTitle || "this role")}</p>
       <p className="print-only print-sub">{t.printNote}</p>
       <div className="report-head">
         <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>

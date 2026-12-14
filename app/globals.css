@@ -836,6 +836,9 @@ mark.ph {
   .disclosure-body { grid-template-rows: 1fr !important; visibility: visible !important; }
   .disclosure-btn { display: none !important; }
   .report .paper, .report .cv-paper { border: 1px solid #bbb !important; padding: 8pt !important; }
+  /* On screen the CV panel scrolls inside a fixed height; on paper that height
+     would cut the CV off mid-line, so the panel has to grow instead. */
+  .report .cv-paper { max-height: none !important; overflow: visible !important; }
   .report svg circle { stroke: #0f766e !important; }
   .report .tone-bad, .report .fill-bad, .report .mark.bad { color: #9d2b3a !important; }
   .report .tone-good, .report .fill-good, .report .mark.good { color: #14614a !important; }
