@@ -39,7 +39,7 @@ export default async function Home() {
         </section>
 
         <section className="wrap">
-          <Tool />
+          <Tool locale={locale} />
         </section>
 
         <section className="section" id="how">
