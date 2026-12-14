@@ -723,7 +723,7 @@ export default function Report({
                               <a href={course.url} target="_blank" rel="noreferrer noopener">
                                 {t.skillsBlock.course(course.title)}
                               </a>{" "}
-                              ({course.free ? "free" : course.price ?? "paid"})
+                              ({course.free ? t.free : course.price ?? t.paid})
                             </>
                           ) : null}
                         </p>

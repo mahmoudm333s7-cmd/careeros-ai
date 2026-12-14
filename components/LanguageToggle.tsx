@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useTransition } from "react";
-import { LOCALE_COOKIE, SHELL, direction, type Locale } from "@/lib/i18n";
+import { LOCALE_COOKIE, direction, type Locale } from "@/lib/i18n";
 
 /**
  * The user's choice, never ours: pressing this writes the cookie and the
@@ -27,10 +27,14 @@ export default function LanguageToggle({ locale }: { locale: Locale }) {
     startTransition(() => router.refresh());
   }
 
+  const visible = next === "ar" ? "عربي" : "EN";
+  const action = next === "ar" ? "التبديل إلى العربية" : "Switch to English";
+
+  // The accessible name starts with the visible text: WCAG 2.5.3 wants the name
+  // of a control to contain the words printed on it.
   return (
-    <button type="button" className="lang-toggle" onClick={choose} aria-label={SHELL[locale].langLabel} disabled={pending}>
-      <span aria-hidden="true">{next === "ar" ? "عربي" : "EN"}</span>
-      <span className="sr-only">{next === "ar" ? "التبديل إلى العربية" : "Switch to English"}</span>
+    <button type="button" className="lang-toggle" onClick={choose} aria-label={`${visible} - ${action}`} disabled={pending}>
+      <span aria-hidden="true">{visible}</span>
     </button>
   );
 }
