@@ -78,6 +78,9 @@ type Strings = {
   removedBeforeSending: string;
   closeSheet: string;
   bands: [string, string, string, string, string];
+  weight: (percent: number) => string;
+  subscores: Record<string, string>;
+  groups: Record<string, string>;
 };
 
 export const REPORT_STRINGS: Record<ReportLang, Strings> = {
@@ -88,8 +91,8 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     printHead: (role) => `CareerOS · CV report for ${role}`,
     printSub: "Generated in your browser. Nothing was stored, and the printed page is the only copy.",
     englishReview: "English review",
-    arabicReview: "المراجعة بالعربية",
-    translating: "جارٍ ترجمة المراجعة…",
+    arabicReview: "التحليل بالعربية",
+    translating: "جارٍ إعداد التحليل بالعربية…",
     translateFailed: "The Arabic review could not be produced. The English report is unchanged.",
     langGroupLabel: "Language of the written review",
     cards: {
@@ -161,6 +164,15 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     leftToday: (remaining, limit) => `${remaining} of ${limit} left today`,
     removedBeforeSending: "Removed before sending:",
     closeSheet: "Close",
+    weight: (percent) => `weight ${percent}%`,
+    subscores: {
+      keywordMatch: "Keyword match",
+      sections: "Section completeness",
+      achievements: "Quantified achievements",
+      formatting: "Formatting and parseability",
+      length: "Length and density",
+    },
+    groups: { core: "Core", secondary: "Secondary", posting: "Posting" },
     bands: [
       "Large parts of this CV are hard for a parser to read. Start with the weak lines below.",
       "Several basics are missing. The fixes below are the shortest path to a higher score.",
@@ -175,11 +187,11 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     sampleBanner: "تقرير تجريبي - سيرة ذاتية خيالية",
     printHead: (role) => `CareerOS · تقرير السيرة الذاتية لوظيفة ${role}`,
     printSub: "أُنشئ في متصفحك. لم يُخزَّن شيء، والنسخة المطبوعة هي النسخة الوحيدة.",
-    englishReview: "المراجعة بالإنجليزية",
-    arabicReview: "المراجعة بالعربية",
-    translating: "جارٍ ترجمة المراجعة…",
-    translateFailed: "لم نتمكن من إنتاج المراجعة العربية. تقرير الإنجليزية كما هو دون تغيير.",
-    langGroupLabel: "لغة المراجعة المكتوبة",
+    englishReview: "التحليل بالإنجليزية",
+    arabicReview: "التحليل بالعربية",
+    translating: "جارٍ إعداد التحليل بالعربية…",
+    translateFailed: "لم نتمكن من إعداد التحليل العربي. تقرير الإنجليزية كما هو دون تغيير.",
+    langGroupLabel: "لغة التحليل المكتوب",
     cards: {
       a: "أ · نظرة على الدرجة",
       b: "ب · ما هو قوي في سيرتك",
@@ -205,9 +217,9 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     legendGood: "رقم وفعل قوي",
     legendWarn: "واحد من الاثنين",
     legendBad: "لا هذا ولا ذاك، أو أعاد الذكاء الاصطناعي صياغته",
-    writtenReview: "المراجعة المكتوبة",
+    writtenReview: "التحليل المكتوب",
     aiPending: "يقرأ سيرتك وإعلان الوظيفة. يستغرق ذلك ثوانٍ.",
-    aiUnavailableTitle: "المراجعة بالذكاء الاصطناعي غير متاحة الآن.",
+    aiUnavailableTitle: "التحليل بالذكاء الاصطناعي غير متاح الآن.",
     aiUnavailableBody: (detail) =>
       `كل ما هو محسوب في هذه الصفحة، الدرجة والدرجات الفرعية والمهارات والدورات، حُسب دونها وهو كامل. ${detail}`,
     gaps: "الفجوات",
@@ -248,6 +260,15 @@ export const REPORT_STRINGS: Record<ReportLang, Strings> = {
     leftToday: (remaining, limit) => `${remaining} من ${limit} متبقية اليوم`,
     removedBeforeSending: "حُذف قبل الإرسال:",
     closeSheet: "إغلاق",
+    weight: (percent) => `الوزن ${percent}%`,
+    subscores: {
+      keywordMatch: "مطابقة الكلمات المفتاحية",
+      sections: "اكتمال الأقسام",
+      achievements: "إنجازات مدعومة بأرقام",
+      formatting: "التنسيق وقابلية القراءة الآلية",
+      length: "الطول والكثافة",
+    },
+    groups: { core: "أساسية", secondary: "ثانوية", posting: "من الإعلان" },
     bands: [
       "أجزاء كبيرة من هذه السيرة يصعب على نظام التتبع قراءتها. ابدأ بالأسطر الضعيفة أدناه.",
       "عدة أساسيات ناقصة. الإصلاحات أدناه هي أقصر طريق إلى درجة أعلى.",

@@ -473,7 +473,7 @@ export default function Report({
               disabled={translating}
               lang="ar"
             >
-              {translating ? "جارٍ ترجمة المراجعة…" : "المراجعة بالعربية"}
+              {translating ? t.translating : t.arabicReview}
             </button>
           </div>
         ) : null}
@@ -486,7 +486,7 @@ export default function Report({
         <div>
           <ScoreCircle score={local.scores.overall} outOf={t.outOf} verdicts={{ good: t.strong, warn: t.needsWork, bad: t.atRisk }} />
           <p className="small muted" style={{ marginTop: 12, maxWidth: 200 }}>
-            {local.facts.wordCount} words · {local.facts.bulletCount} bullets · {local.facts.quantifiedBullets} quantified
+            {t.facts(local.facts.wordCount, local.facts.bulletCount, local.facts.quantifiedBullets)}
           </p>
         </div>
         <div>
@@ -517,8 +517,8 @@ export default function Report({
                     aria-expanded={open}
                     onClick={() => setOpenBar(open ? null : sub.key)}
                   >
-                    <span className="bar-name">{sub.label}</span>
-                    <span className="bar-weight">weight {sub.weight}%</span>
+                    <span className="bar-name">{t.subscores[sub.key] ?? sub.label}</span>
+                    <span className="bar-weight">{t.weight(sub.weight)}</span>
                     <span className={`bar-score tone-${tone}`}>{sub.score}</span>
                   </button>
                   <div className="bar-track">
@@ -697,7 +697,7 @@ export default function Report({
               return (
                 <div className="kw-group" key={`missing-${group.label}`}>
                   <div className="kw-head">
-                    <h3>{group.label}</h3>
+                    <h3>{t.groups[group.weight] ?? group.label}</h3>
                     <span>{group.note} · {missing.length} missing</span>
                   </div>
                   {missing.map((hit) => {
@@ -735,7 +735,7 @@ export default function Report({
               );
             })}
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 32, marginBottom: 16 }}>
-              <h3>Every tracked keyword · {local.keywords.coverage}% weighted coverage</h3>
+              <h3>{t.coverageTitle(local.keywords.coverage)}</h3>
               <span className="label label-counted">{t.counted}</span>
             </div>
             {groups.map((group) => {
@@ -746,7 +746,7 @@ export default function Report({
               return (
                 <div className="kw-group" key={group.label}>
                   <div className="kw-head">
-                    <h3>{group.label}</h3>
+                    <h3>{t.groups[group.weight] ?? group.label}</h3>
                     <span>{group.note} · {present.length} present, {missing.length} missing</span>
                   </div>
                   <div className="chips">
