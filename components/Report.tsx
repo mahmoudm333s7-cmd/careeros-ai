@@ -636,7 +636,7 @@ export default function Report({
                   <p className="small muted" style={{ marginTop: 8 }}>{review.redactionNote}</p>
                   {review.gaps.length > 0 && (
                     <>
-                      <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Gaps</h4>
+                      <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>{t.gaps}</h4>
                       <div style={{ marginTop: 8 }}>
                         {review.gaps.map((gap, index) => (
                           <div className="finding" key={index}>

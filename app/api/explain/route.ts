@@ -114,7 +114,7 @@ export async function POST(request: NextRequest) {
               model: null,
               stub: true,
               redaction: report,
-              redactionNote: describeRedaction(report),
+              redactionNote: describeRedaction(report, outputLanguage),
             },
           });
         } else {
@@ -142,7 +142,7 @@ export async function POST(request: NextRequest) {
               model: ai.model,
               stub: false,
               redaction: report,
-              redactionNote: describeRedaction(report),
+              redactionNote: describeRedaction(report, outputLanguage),
             },
           });
         }

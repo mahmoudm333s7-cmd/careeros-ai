@@ -102,7 +102,18 @@ export function redactCV(input: string): RedactionResult {
   return { text, report };
 }
 
-export function describeRedaction(report: RedactionReport): string {
+export function describeRedaction(report: RedactionReport, lang: "en" | "ar" = "en"): string {
+  if (lang === "ar") {
+    if (report.total === 0) return "لم توجد بيانات تعريفية تُحذف.";
+    const arabic: string[] = [];
+    if (report.name) arabic.push("اسمك");
+    if (report.email) arabic.push("البريد الإلكتروني");
+    if (report.phone) arabic.push("رقم الهاتف");
+    if (report.link) arabic.push("روابط الملف الشخصي");
+    if (report.address) arabic.push("عنوان الشارع");
+    if (report.contactBlock) arabic.push("سطر التواصل");
+    return `حُذف قبل الإرسال: ${arabic.join("، و")}.`;
+  }
   if (report.total === 0) return "No identifying details were found to remove.";
   const parts: string[] = [];
   if (report.name) parts.push("your name");
