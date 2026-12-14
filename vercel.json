@@ -1,0 +1,10 @@
+{
+  "redirects": [
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "careeros-ai-rho.vercel.app" }],
+      "destination": "https://careeros-cv.vercel.app/$1",
+      "permanent": true
+    }
+  ]
+}
