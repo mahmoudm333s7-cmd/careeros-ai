@@ -10,6 +10,7 @@ import { COURSES } from "@/lib/courses";
 import { DAILY_LIMIT } from "@/lib/ratelimit";
 import { cookies } from "next/headers";
 import { LOCALE_COOKIE, SHELL, isLocale, type Locale } from "@/lib/i18n";
+import { PAGE } from "@/lib/i18n/page";
 
 const REPO = "https://github.com/mahmoudm333s7-cmd/careeros-ai";
 
@@ -17,6 +18,7 @@ export default async function Home() {
   const stored = (await cookies()).get(LOCALE_COOKIE)?.value;
   const locale: Locale = isLocale(stored) ? stored : "en";
   const hero = SHELL[locale].hero;
+  const t = PAGE[locale];
   return (
     <>
       <Nav locale={locale} />
@@ -34,7 +36,7 @@ export default async function Home() {
               </div>
               <p className="hero-note">{hero.note}</p>
             </div>
-            <SamplePaper />
+            <SamplePaper locale={locale} />
           </div>
         </section>
 
@@ -44,50 +46,40 @@ export default async function Home() {
 
         <section className="section" id="how">
           <Reveal className="wrap">
-            <h2>How it works</h2>
-            <p className="lede">Three things happen, in this order. Two are measurements, one is judgement.</p>
-            <Story />
+            <h2>{t.how.title}</h2>
+            <p className="lede">{t.how.lede}</p>
+            <Story locale={locale} />
           </Reveal>
         </section>
 
         <section className="section" id="scoring">
           <Reveal className="wrap">
-            <h2>How the score is built</h2>
-            <p className="lede">Five subscores, each weighted. Pick one to see what it measures.</p>
-            <ScoringBar />
-            <p className="small muted">
-              {ROLES.length} role benchmarks, last reviewed {BENCHMARK_REVIEWED}. They list requirements that recur in
-              public job postings; they never contain anyone&apos;s CV.
-            </p>
+            <h2>{t.scoring.title}</h2>
+            <p className="lede">{t.scoring.lede}</p>
+            <ScoringBar locale={locale} />
+            <p className="small muted">{t.scoring.note(ROLES.length, BENCHMARK_REVIEWED)}</p>
           </Reveal>
         </section>
 
         <section className="section" id="limits">
           <Reveal className="wrap">
-            <h2>Limits</h2>
-            <p className="lede">Worth knowing before you trust a number on a screen.</p>
+            <h2>{t.limits.title}</h2>
+            <p className="lede">{t.limits.lede}</p>
             <div className="two-col">
               <div>
-                <h3>What we measure</h3>
+                <h3>{t.limits.measureTitle}</h3>
                 <ul>
-                  <li>Which sections exist and can be found by a parser.</li>
-                  <li>How many bullets carry a number, and how many open with a strong verb.</li>
-                  <li>Contact details, date ranges, bullet length, first-person voice, shouted lines.</li>
-                  <li>Which tracked skills from the posting and the role benchmark appear in your text.</li>
-                  <li>Word count and density against the 1-2 page range recruiters read.</li>
+                  {t.limits.measure.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               </div>
               <div>
-                <h3>What we can&apos;t</h3>
+                <h3>{t.limits.cannotTitle}</h3>
                 <ul>
-                  <li>Tell you whether a human will like you. This measures what a parser and a fast reader see.</li>
-                  <li>Know today&apos;s postings: the benchmark is curated, not a live crawl. A niche role falls back to
-                    the closest one, and the report says so.</li>
-                  <li>Read meaning in synonyms perfectly. &quot;Built pipelines in Airflow&quot; and a posting asking for
-                    &quot;orchestration&quot; is a match a human sees faster than the keyword pass.</li>
-                  <li>Predict a specific vendor&apos;s ATS. It scores the properties most parsers share.</li>
-                  <li>Guarantee the AI review: it runs on a free tier and can be rate-limited by Google. Your score
-                    never depends on it.</li>
+                  {t.limits.cannot.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               </div>
             </div>
@@ -96,60 +88,43 @@ export default async function Home() {
 
         <section className="section" id="privacy">
           <Reveal className="wrap">
-            <h2>Privacy</h2>
-            <div className="flow" aria-label="What happens to your CV">
-              <span className="flow-node">Your browser</span>
-              <span className="flow-arrow" aria-hidden="true">→</span>
-              <span className="flow-node">This server</span>
-              <span className="flow-arrow" aria-hidden="true">→</span>
-              <span className="flow-node">Google Gemini</span>
-              <span className="flow-arrow" aria-hidden="true">→</span>
-              <span className="flow-node">Report in your tab</span>
+            <h2>{t.privacy.title}</h2>
+            <div className="flow" aria-label={t.privacy.title}>
+              <span className="flow-node">{t.privacy.flow[0]}</span>
+              <span className="flow-arrow" aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>
+              <span className="flow-node">{t.privacy.flow[1]}</span>
+              <span className="flow-arrow" aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>
+              <span className="flow-node" dir="ltr">{t.privacy.flow[2]}</span>
+              <span className="flow-arrow" aria-hidden="true">{locale === "ar" ? "←" : "→"}</span>
+              <span className="flow-node">{t.privacy.flow[3]}</span>
             </div>
             <div className="two-col">
               <div>
-                <h3>What we do</h3>
+                <h3>{t.privacy.doTitle}</h3>
                 <ul>
-                  <li>Your CV is read in memory for one request. It is not written to a database, a bucket or a log.</li>
-                  <li>Before anything is sent to Google, code removes your name line, email, phone numbers, profile
-                    links, street address and the contact line. The report tells you exactly what was removed.</li>
-                  <li>The report lives in this browser tab. Close it and the report is gone.</li>
-                  <li>No account, no email capture, no analytics, no tracking pixels.</li>
-                  <li>{DAILY_LIMIT} analyses per visitor per day, counted by IP and by a cookie.</li>
+                  {t.privacy.doPoints(DAILY_LIMIT).map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               </div>
               <div>
-                <h3>What that does not fix</h3>
+                <h3>{t.privacy.notFixTitle}</h3>
                 <ul>
-                  <li>
-                    The rest of your CV text is still sent to Google Gemini. On the free tier, Google&apos;s terms allow
-                    submitted content to be used to improve its products, and human reviewers may read it. Those terms
-                    also say not to submit personal data, and a CV is personal data.
-                  </li>
-                  <li>
-                    Redaction lowers the risk; it does not remove it. A unique employer, university, project or
-                    publication can still identify you.
-                  </li>
-                  <li>
-                    Google requires the paid service for users in the EEA, the UK and Switzerland. This deployment runs
-                    on the free tier, so treat it accordingly.
-                  </li>
-                  <li>Do not upload a CV you are not willing to send to a third-party model.</li>
+                  {t.privacy.notFix.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
                 </ul>
               </div>
             </div>
-            <p className="small muted" style={{ marginTop: 24 }}>
-              {COURSES.length} courses in the recommendations, each with a real provider link, checked when the list was
-              last reviewed.
-            </p>
+            <p className="small muted" style={{ marginTop: 24 }}>{t.privacy.closing(COURSES.length)}</p>
           </Reveal>
         </section>
       </main>
 
       <footer className="footer">
         <div className="wrap">
-          <span>Built by Mahmoud Khalaf-Allah</span>
-          <a href={REPO} target="_blank" rel="noreferrer noopener">Source code</a>
+          <span>{t.footer.built}</span>
+          <a href={REPO} target="_blank" rel="noreferrer noopener">{t.footer.source}</a>
         </div>
       </footer>
     </>

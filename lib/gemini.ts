@@ -134,6 +134,7 @@ const ARABIC_REVIEW_INSTRUCTION = `OUTPUT LANGUAGE: Arabic (Modern Standard Arab
 - Never translate "before": it is a character-for-character quote from the CV.
 - Never translate "after": it is a line the candidate pastes into their own CV, so it stays in the CV's language. If the CV is in English, "after" is in English even though the explanation around it is Arabic.
 - Keep tool names, company names, universities and technology names in their original form inside the Arabic sentence.
+- Write ATS as ATS, never as an Arabic phrase for applicant tracking systems: it is the term people use.
 - Arabic technical writing, no dialect, no emoji, no exclamation marks. Numbers stay Western digits (1, 2, 3).
 - Correct Arabic grammar, including gender agreement: السيرة الذاتية is feminine, so write "تقدم السيرة الذاتية" not "يقدم". Avoid literal translation of English idioms; write what an Arabic-speaking recruiter would write.`;
 
