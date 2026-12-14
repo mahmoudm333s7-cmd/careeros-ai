@@ -10,6 +10,7 @@ import { suggestLine } from "@/lib/suggest";
 import { hasPlaceholder, splitPlaceholders } from "@/lib/placeholders";
 import { categoriseLine, whyFor } from "@/lib/why";
 import { downloadReportPdf } from "@/lib/pdf";
+import { REPORT_STRINGS } from "@/lib/i18n/report";
 import Disclosure from "./Disclosure";
 
 type Tab = "fixes" | "keywords" | "courses";
@@ -34,12 +35,12 @@ interface Props {
  * One line of interpretation, chosen in code from five bands. No model, no
  * invented certainty: each band says what the number does and does not mean.
  */
-function bandLine(score: number): string {
-  if (score < 40) return "Large parts of this CV are hard for a parser to read. Start with the weak lines below.";
-  if (score < 60) return "Several basics are missing. The fixes below are the shortest path to a higher score.";
-  if (score < 75) return "Strong foundation, but several role-specific keywords are missing.";
-  if (score < 90) return "Close to ready. What is left is detail work on the lines below.";
-  return "This reads well to a parser. Check the posting's own words before you send it.";
+function bandIndex(score: number): 0 | 1 | 2 | 3 | 4 {
+  if (score < 40) return 0;
+  if (score < 60) return 1;
+  if (score < 75) return 2;
+  if (score < 90) return 3;
+  return 4;
 }
 
 function toneFor(score: number): "good" | "warn" | "bad" {
@@ -80,7 +81,7 @@ function WithPlaceholders({ text }: { text: string }) {
   );
 }
 
-function ScoreCircle({ score, animate = true }: { score: number; animate?: boolean }) {
+function ScoreCircle({ score, animate = true, outOf, verdicts }: { score: number; animate?: boolean; outOf: string; verdicts: { good: string; warn: string; bad: string } }) {
   const [display, setDisplay] = useState(animate ? 0 : score);
 
   useEffect(() => {
@@ -128,12 +129,12 @@ function ScoreCircle({ score, animate = true }: { score: number; animate?: boole
         </svg>
         <div className="score-inner" aria-hidden="true">
           <span className="score-value">{display}</span>
-          <span className="score-of">out of 100</span>
+          <span className="score-of">{outOf}</span>
         </div>
       </div>
       <div className={`verdict tone-${tone}`}>
         <span className={`icon icon-${tone}`} aria-hidden="true">{VERDICT[tone].icon}</span>
-        {VERDICT[tone].label}
+        {verdicts[tone]}
       </div>
     </div>
   );
@@ -166,6 +167,7 @@ export default function Report({
   const [translating, setTranslating] = useState(false);
   const [translateError, setTranslateError] = useState<string | null>(null);
   const review = reviewLang === "ar" && arabicReview ? arabicReview : ai;
+  const t = REPORT_STRINGS[reviewLang];
   const sheetRef = useRef<HTMLDivElement>(null);
   const openerRef = useRef<HTMLElement | null>(null);
 
@@ -369,14 +371,14 @@ export default function Report({
   const editor = selected !== null && (
     <div className="line-editor">
       <div className="sheet-head">
-        <span className="label label-counted">Your line, editable</span>
+        <span className="label label-counted">{t.yourLineEditable}</span>
         {isMobile && (
           <button type="button" className="btn-link" onClick={closeSheet}>Close</button>
         )}
       </div>
       <textarea
         value={selectedText}
-        aria-label="Edit this line"
+        aria-label={t.editLineLabel}
         onChange={(event) => {
           const next = [...lines];
           next[selected] = event.target.value;
@@ -385,13 +387,13 @@ export default function Report({
       />
       <p className="small muted">The score and bars update as you type. No model is called for this.</p>
       <p className="small why-note">
-        <strong>Why this matters.</strong> {whyFor(categoriseLine(selectedText))}
+        <strong>{t.whyMatters}</strong> {whyFor(categoriseLine(selectedText))}
       </p>
       {selectedRewrite ? (
         <>
           <div className="beforeafter">
             <div className="ba ba-after">
-              <span className="ba-tag">AI suggestion</span>
+              <span className="ba-tag">{t.aiSuggestion}</span>
               <WithPlaceholders text={selectedRewrite.after} />
             </div>
           </div>
@@ -402,7 +404,7 @@ export default function Report({
             <span>{selectedRewrite.why}</span>
             <span className="conf">confidence {selectedRewrite.confidence.toFixed(2)}</span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => copyRewrite(selectedRewrite.after)}>
-              {copied ? "Copied" : "Copy"}
+              {copied ? t.copied : t.copy}
             </button>
           </div>
         </>
@@ -410,7 +412,7 @@ export default function Report({
         <>
           <div className="beforeafter">
             <div className="ba ba-after">
-              <span className="ba-tag">Rule-based suggestion</span>
+              <span className="ba-tag">{t.ruleSuggestion}</span>
               <WithPlaceholders text={selectedSuggestion.after} />
             </div>
           </div>
@@ -418,10 +420,10 @@ export default function Report({
             <p className="small ph-note">Add your real number where the bracket is. Nothing here was invented for you.</p>
           ) : null}
           <div className="meta-row">
-            <span className="label label-counted">Counted</span>
+            <span className="label label-counted">{t.counted}</span>
             <span>{selectedSuggestion.why}</span>
             <button type="button" className="btn btn-secondary btn-sm" onClick={() => copyRewrite(selectedSuggestion.after)}>
-              {copied ? "Copied" : "Copy"}
+              {copied ? t.copied : t.copy}
             </button>
           </div>
         </>
@@ -443,7 +445,7 @@ export default function Report({
       aria-labelledby={sample ? "sample-report-title" : "report-title"}
     >
       {sample ? (
-        <p className="report-banner">Sample report - fictional CV</p>
+        <p className="report-banner">{t.sampleBanner}</p>
       ) : null}
       <p className="print-only print-head">CareerOS · CV report for {jobTitle || "this role"}</p>
       <p className="print-only print-sub">
@@ -451,7 +453,7 @@ export default function Report({
       </p>
       <div className="report-head">
         <h2 id={sample ? "sample-report-title" : "report-title"} className="report-title" tabIndex={-1}>
-          {sample ? "Sample report" : "Your report"}
+          {sample ? t.sampleTitle : t.title}
         </h2>
         {!sample && ai ? (
           <div className="report-lang" role="group" aria-label="Language of the written review">
@@ -461,7 +463,7 @@ export default function Report({
               aria-pressed={reviewLang === "en"}
               onClick={() => setReviewLang("en")}
             >
-              English review
+              {t.englishReview}
             </button>
             <button
               type="button"
@@ -480,30 +482,28 @@ export default function Report({
         <p className="note" role="status">{translateError}</p>
       ) : null}
       <div className="report-top report-card" style={{ ["--i" as string]: 0 }}>
-        <span className="card-label">A · Score overview</span>
+        <span className="card-label">{t.cards.a}</span>
         <div>
-          <ScoreCircle score={local.scores.overall} />
+          <ScoreCircle score={local.scores.overall} outOf={t.outOf} verdicts={{ good: t.strong, warn: t.needsWork, bad: t.atRisk }} />
           <p className="small muted" style={{ marginTop: 12, maxWidth: 200 }}>
             {local.facts.wordCount} words · {local.facts.bulletCount} bullets · {local.facts.quantifiedBullets} quantified
           </p>
         </div>
         <div>
           <div style={{ display: "flex", alignItems: "baseline", gap: 12, flexWrap: "wrap" }}>
-            <h2 style={{ fontSize: 26 }}>Where the score comes from</h2>
-            <span className="label label-counted">Counted</span>
+            <h2 style={{ fontSize: 26 }}>{t.whereScore}</h2>
+            <span className="label label-counted">{t.counted}</span>
           </div>
           <p className="small muted" style={{ marginTop: 6 }}>
             {jobTitle || "Untitled role"} · {meta.fileName} ({meta.kind.toUpperCase()}
             {meta.pages ? `, ${meta.pages} page${meta.pages === 1 ? "" : "s"}` : ""})
           </p>
-          <p className="report-read">{bandLine(local.scores.overall)}</p>
+          <p className="report-read">{t.bands[bandIndex(local.scores.overall)]}</p>
           <p className="small muted num report-counts">
-            {local.facts.quantifiedBullets} quantified bullets · {local.keywords.missing.length} missing keywords ·{" "}
-            {review ? review.rewrites.length : 0} rewrites
+            {t.counts(local.facts.quantifiedBullets, local.keywords.missing.length, review ? review.rewrites.length : 0)}
           </p>
           <p className="small muted">
-            This measures what a parser and a fast reader see, not whether a human will hire you.{" "}
-            <a href="#limits">What that means</a>
+            {t.measuredNote} <a href="#limits">{t.whatThatMeans}</a>
           </p>
           <div className="bars" style={{ marginTop: 16 }}>
             {local.scores.subscores.map((sub) => {
@@ -533,7 +533,7 @@ export default function Report({
                         ))}
                       </ul>
                       <p className="bar-reason">
-                        <span className="label label-counted">Do this</span>{" "}
+                        <span className="label label-counted">{t.doThis}</span>{" "}
                         <span style={{ color: "var(--text)" }}>{sub.fix}</span>
                       </p>
                     </>
@@ -545,7 +545,7 @@ export default function Report({
         </div>
       </div>
 
-      <div className="tabs" role="tablist" aria-label="Report sections">
+      <div className="tabs" role="tablist" aria-label={t.tabsLabel}>
         {(["fixes", "keywords", "courses"] as Tab[]).map((key) => (
           <button
             key={key}
@@ -558,7 +558,7 @@ export default function Report({
             className={`tab${tab === key ? " active" : ""}`}
             onClick={() => setTab(key)}
           >
-            {key === "fixes" ? "Fixes" : key === "keywords" ? "Keywords" : "Courses"}
+            {t.tabs[key]}
           </button>
         ))}
       </div>
@@ -566,10 +566,10 @@ export default function Report({
       <div className="tab-body">
         <div className="tab-panel" role="tabpanel" id="panel-fixes" aria-labelledby="tab-fixes" hidden={tab !== "fixes"}>
             <div>
-              <span className="card-label">D · Lines that weaken your CV</span>
+              <span className="card-label">{t.cards.d}</span>
               <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
-                <h3>Your CV, line by line</h3>
-                <span className="label label-counted">Counted</span>
+                <h3>{t.cvLineByLine}</h3>
+                <span className="label label-counted">{t.counted}</span>
               </div>
               <div className="paper cv-paper" dir="ltr">
                 {lines.map((line, index) => {
@@ -595,17 +595,17 @@ export default function Report({
                 })}
               </div>
               <div className="hero-annot" style={{ marginTop: 16 }}>
-                <span className="annot"><i className="good" aria-hidden="true" />Number and a strong verb</span>
-                <span className="annot"><i className="warn" aria-hidden="true" />One of the two</span>
-                <span className="annot"><i className="bad" aria-hidden="true" />Neither, or rewritten by the AI</span>
+                <span className="annot"><i className="good" aria-hidden="true" />{t.legendGood}</span>
+                <span className="annot"><i className="warn" aria-hidden="true" />{t.legendWarn}</span>
+                <span className="annot"><i className="bad" aria-hidden="true" />{t.legendBad}</span>
               </div>
               {!isMobile && editor}
             </div>
 
             <div>
-              <span className="card-label">E · Suggested rewrites</span>
+              <span className="card-label">{t.cards.e}</span>
               <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 12 }}>
-                <h3>The written review</h3>
+                <h3>{t.writtenReview}</h3>
                 <span className="label label-ai">AI</span>
               </div>
               {aiPending && <p className="small muted">Reading your CV and the posting. This takes a few seconds.</p>}
@@ -644,11 +644,11 @@ export default function Report({
                               <h4>{gap.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{gap.confidence.toFixed(2)}</span>
                             </div>
-                            <Disclosure label="Read the full explanation">{gap.detail}</Disclosure>
+                            <Disclosure label={t.readExplanation}>{gap.detail}</Disclosure>
                             <p className="small" style={{ marginTop: 4 }}>Why: {gap.reason}</p>
                             {gap.fix ? (
                               <p className="small" style={{ marginTop: 8, color: "var(--text)" }}>
-                                <span className="label label-ai">Add</span> {gap.fix}
+                                <span className="label label-ai">{t.add}</span> {gap.fix}
                               </p>
                             ) : null}
                           </div>
@@ -658,8 +658,8 @@ export default function Report({
                   )}
                   {review.strengths.length > 0 && (
                     <>
-                      <span className="card-label">B · What is working</span>
-                      <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>Already strong</h4>
+                      <span className="card-label">{t.cards.b}</span>
+                      <h4 style={{ marginTop: 20, fontFamily: "inherit", fontSize: 15, fontWeight: 600 }}>{t.alreadyStrong}</h4>
                       <div style={{ marginTop: 8 }}>
                         {review.strengths.map((strength, index) => (
                           <div className="finding" key={index}>
@@ -667,7 +667,7 @@ export default function Report({
                               <h4>{strength.title}</h4>
                               <span className="conf" style={{ marginLeft: "auto" }}>{strength.confidence.toFixed(2)}</span>
                             </div>
-                            <Disclosure label="Read the full explanation">{strength.detail}</Disclosure>
+                            <Disclosure label={t.readExplanation}>{strength.detail}</Disclosure>
                           </div>
                         ))}
                       </div>
@@ -679,17 +679,17 @@ export default function Report({
           </div>
 
         <div className="tab-panel" role="tabpanel" id="panel-keywords" aria-labelledby="tab-keywords" hidden={tab !== "keywords"}>
-            <span className="card-label">C · What is missing</span>
+            <span className="card-label">{t.cards.c}</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
-              <h3>Skills this role needs that your CV does not show</h3>
-              <span className="label label-counted">Counted</span>
+              <h3>{t.missingSkillsTitle}</h3>
+              <span className="label label-counted">{t.counted}</span>
             </div>
             <p className="small muted" style={{ marginBottom: 16 }}>
               {local.keywords.missing.length} of {allHits.length} tracked skills are absent from your text. Grouped by how
               much each one matters for {local.benchmark.roleTitle}.
             </p>
             <p className="small why-note" style={{ marginBottom: 16 }}>
-              <strong>Why this matters.</strong> {whyFor("missingKeyword")}
+              <strong>{t.whyMatters}</strong> {whyFor("missingKeyword")}
             </p>
             {groups.map((group) => {
               const missing = allHits.filter((hit) => hit.weight === group.weight && !hit.inCV);
@@ -716,7 +716,7 @@ export default function Report({
                         {hit.what ? <p>{hit.what}</p> : null}
                         <p className="small" style={{ marginTop: 4 }}>{evidence} Not found anywhere in your CV.</p>
                         <p className="small" style={{ marginTop: 6, color: "var(--text)" }}>
-                          <span className="label label-counted">Do this</span> Add {hit.label} to your Skills section,
+                          <span className="label label-counted">{t.doThis}</span> Add {hit.label} to your Skills section,
                           with one line showing where you used it.
                           {course ? (
                             <>
@@ -736,7 +736,7 @@ export default function Report({
             })}
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginTop: 32, marginBottom: 16 }}>
               <h3>Every tracked keyword · {local.keywords.coverage}% weighted coverage</h3>
-              <span className="label label-counted">Counted</span>
+              <span className="label label-counted">{t.counted}</span>
             </div>
             {groups.map((group) => {
               const hits = allHits.filter((hit) => hit.weight === group.weight);
@@ -776,14 +776,14 @@ export default function Report({
           </div>
 
         <div className="tab-panel" role="tabpanel" id="panel-courses" aria-labelledby="tab-courses" hidden={tab !== "courses"}>
-            <span className="card-label">F · Recommended learning</span>
+            <span className="card-label">{t.cards.f}</span>
             <div style={{ display: "flex", gap: 12, alignItems: "center", marginBottom: 8 }}>
-              <h3>Courses that close these gaps</h3>
-              <span className="label label-counted">Counted</span>
+              <h3>{t.coursesTitle}</h3>
+              <span className="label label-counted">{t.counted}</span>
             </div>
-            <p className="small muted">Matched to the skills this posting wants and your CV does not show. Links checked when the list was last reviewed.</p>
+            <p className="small muted">{t.coursesLede}</p>
             <div style={{ marginTop: 16 }}>
-              {courses.length === 0 && <p className="small muted">No gap large enough to justify a course. That is a good sign.</p>}
+              {courses.length === 0 && <p className="small muted">{t.noCourses}</p>}
               {courses.map((course) => (
                 <div className="course-row" key={course.id}>
                   <div>
@@ -793,9 +793,9 @@ export default function Report({
                   <div className="course-side">
                     <span className="course-gap">{course.matchedSkills.join(", ")}</span>
                     <span className={`pill ${course.free ? "pill-free" : "pill-paid"}`}>
-                      {course.free ? "Free" : course.price ?? "Paid"}
+                      {course.free ? t.free : course.price ?? t.paid}
                     </span>
-                    <a href={course.url} target="_blank" rel="noreferrer noopener">Open</a>
+                    <a href={course.url} target="_blank" rel="noreferrer noopener">{t.open}</a>
                   </div>
                 </div>
               ))}
