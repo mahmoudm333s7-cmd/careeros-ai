@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import LanguageToggle from "./LanguageToggle";
+import BrandMark from "./BrandMark";
 import { SHELL, type Locale } from "@/lib/i18n";
 
 export default function Nav({ locale = "en" }: { locale?: Locale }) {
@@ -42,7 +43,7 @@ export default function Nav({ locale = "en" }: { locale?: Locale }) {
     <header className={`nav${scrolled ? " scrolled" : ""}`}>
       <div className="wrap">
         <a className="logo" href="#top">
-          <span className="logo-mark" aria-hidden="true">CO</span>
+          <BrandMark size={32} />
           CareerOS
         </a>
         <nav className="nav-links" aria-label={locale === "ar" ? "أقسام الصفحة" : "Sections"}>

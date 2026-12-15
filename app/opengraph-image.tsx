@@ -1,5 +1,6 @@
 import { ImageResponse } from "next/og";
 import { SAMPLE } from "@/lib/sample";
+import BrandMark from "@/components/BrandMark";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
@@ -29,22 +30,7 @@ export default function OpengraphImage() {
       >
         <div style={{ display: "flex", flexDirection: "column", flex: 1, gap: 24 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <div
-              style={{
-                width: 44,
-                height: 44,
-                borderRadius: 10,
-                background: "#14B8A6",
-                color: "#04201D",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 20,
-                fontWeight: 700,
-              }}
-            >
-              CO
-            </div>
+            <BrandMark size={48} />
             <div style={{ color: "#E7EFEE", fontSize: 26, fontWeight: 600 }}>CareerOS</div>
           </div>
           <div style={{ color: "#E7EFEE", fontSize: 56, lineHeight: 1.08, fontWeight: 700 }}>

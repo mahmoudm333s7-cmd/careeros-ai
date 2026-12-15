@@ -81,11 +81,7 @@ code { font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monosp
 .nav .wrap { display: flex; align-items: center; gap: var(--s5); height: 64px; }
 .logo { display: flex; align-items: center; gap: var(--s2); font-weight: 600; color: var(--text); font-size: 15px; }
 .logo:hover { text-decoration: none; }
-.logo-mark {
-  width: 26px; height: 26px; border-radius: 6px; background: var(--teal);
-  display: grid; place-items: center; color: var(--on-teal); font-weight: 700; font-size: 13px;
-  font-family: var(--font-display), sans-serif;
-}
+.logo > svg { display: block; flex: 0 0 auto; width: 32px; height: 32px; }
 .nav-links { margin-left: auto; display: flex; align-items: center; gap: var(--s5); }
 .nav-links a { color: var(--muted); font-size: 15px; }
 .nav-links a:hover { color: var(--text); text-decoration: none; }
