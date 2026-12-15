@@ -73,16 +73,6 @@ export async function POST(request: NextRequest) {
   const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
   const stubMode = process.env.GEMINI_MODE?.trim().toLowerCase() === "stub";
 
-  if (!stubMode && process.env.GEMINI_PAID_SERVICE_CONFIRMED !== "true") {
-    return fail(
-      "ai_provider_not_ready",
-      outputLanguage === "ar"
-        ? "مراجعة الذكاء الاصطناعي متوقفة حتى يضبط مالك الموقع مشروع Gemini API مدفوعًا. تظل الدرجة المحلية متاحة."
-        : "The AI review is paused until the site owner confirms an eligible paid Gemini API project. Your local score remains available.",
-      503,
-    );
-  }
-
   if (!apiKey) {
     return fail(
       "ai_not_configured",

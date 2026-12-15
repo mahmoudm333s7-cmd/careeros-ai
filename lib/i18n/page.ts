@@ -122,7 +122,7 @@ export const PAGE: Record<Locale, PageStrings> = {
         "Know today's postings: the benchmark is curated, not a live crawl. A niche role falls back to the closest one, and the report says so.",
         "Read meaning in synonyms perfectly. \"Built pipelines in Airflow\" and a posting asking for \"orchestration\" is a match a human sees faster than the keyword pass.",
         "Predict a specific vendor's ATS. It scores the properties most parsers share.",
-        "Guarantee the AI review: it may be unavailable when the owner has not enabled a paid Gemini project or when Google rejects a request. Your score never depends on it.",
+        "Guarantee the AI review: it runs on a free tier, so Google can throttle or refuse a request. Your score never depends on it.",
       ],
     },
     privacy: {
@@ -137,7 +137,7 @@ export const PAGE: Record<Locale, PageStrings> = {
       ],
       notFixTitle: "What that does not fix",
       notFix: [
-        "If you opt in and the paid AI review is enabled, the remaining CV text is sent to Google Gemini. Google's paid-service terms allow limited prompt and response logs for safety and legal purposes, but not product improvement. The unpaid API route is disabled for CV review.",
+        "If you opt in, the remaining CV text is sent to Google Gemini. On the free tier, Google's terms allow submitted content to be used to improve its products, and human reviewers may read it.",
         "Redaction lowers the risk; it does not remove it. A unique employer, university, project or publication can still identify you.",
         "A CV can contain sensitive personal information. Do not upload one unless you accept the processing described here and can lawfully share it.",
         "Do not upload a CV you are not willing to send to a third-party model.",
@@ -223,7 +223,7 @@ export const PAGE: Record<Locale, PageStrings> = {
         "أن نعرف إعلانات اليوم: النموذج مُنتقى يدويًا وليس زحفًا حيًّا. والوظيفة المتخصصة ترجع إلى أقرب نموذج، والتقرير يقول ذلك.",
         "أن نقرأ المعنى في المترادفات بدقة تامة. «بنيت خطوط أنابيب في Airflow» وإعلان يطلب «orchestration» تطابق يراه إنسان أسرع من مرور الكلمات المفتاحية.",
         "أن نتوقع نظام ATS لمزوّد بعينه. نحن نقيّم الخصائص التي تشترك فيها معظم أنظمة التحليل.",
-        "أن نضمن مراجعة الذكاء الاصطناعي: قد لا تتاح إذا لم يفعّل المالك مشروع Gemini مدفوعًا أو رفضت Google الطلب. ودرجتك لا تعتمد عليها أبدًا.",
+        "أن نضمن مراجعة الذكاء الاصطناعي: تعمل على طبقة مجانية، وقد تحدّ Google من معدلها أو ترفض الطلب. ودرجتك لا تعتمد عليها أبدًا.",
       ],
     },
     privacy: {
@@ -238,7 +238,7 @@ export const PAGE: Record<Locale, PageStrings> = {
       ],
       notFixTitle: "ما لا يصلحه ذلك",
       notFix: [
-        "إذا وافقت وكانت المراجعة المدفوعة مفعلة، يُرسل باقي نص السيرة إلى Google Gemini. تسمح شروط Google المدفوعة بسجلات محدودة للطلبات والردود لأغراض السلامة والقانون، لكنها لا تسمح باستخدامها لتحسين المنتجات. مسار API المجاني متوقف عن مراجعة السير.",
+        "إذا وافقت، يُرسل باقي نص السيرة إلى Google Gemini. وعلى الطبقة المجانية تسمح شروط Google باستخدام المحتوى المرسل لتحسين منتجاتها، وقد يقرأه مراجعون بشريون.",
         "الإخفاء يقلل الخطر ولا يزيله. صاحب عمل أو جامعة أو مشروع أو منشور فريد قد يعرّفك.",
         "قد تحتوي السيرة على بيانات شخصية حساسة. لا ترفعها إلا إذا كنت تقبل المعالجة الموضحة هنا ويحق لك مشاركتها.",
         "لا ترفع سيرة لا ترغب في إرسالها إلى نموذج خارجي.",
