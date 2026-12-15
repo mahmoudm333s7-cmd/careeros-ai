@@ -4,8 +4,9 @@ Upload a CV and a job description. CareerOS reads both, scores the CV the way an
 tracking system and a busy recruiter would, shows the gaps that cost interviews, rewrites weak
 lines, and points at free and paid courses that close those gaps.
 
-Free, no sign-up, nothing stored. Built with Next.js on Vercel, with Google Gemini on its free tier
-doing the judgement calls.
+**Live demo:** https://careeros-cv.vercel.app/
+The deterministic score is free and needs no account. The optional Gemini review runs only when
+the owner has confirmed a paid Gemini API project; the unpaid API route is disabled for CV data.
 
 ![CareerOS landing page](docs/screenshot-landing.png)
 
@@ -15,7 +16,8 @@ coral is a problem, and every state also carries an icon so colour is never the 
 
 ## What it actually does
 
-0. **Redacts before sending text to Google.** `lib/redact.ts` uses best-effort patterns for
+0. **Gets consent before sending text to Google.** The written Gemini review is optional. After a
+   separate opt-in, `lib/redact.ts` uses best-effort patterns for
    recognizable English and Arabic name lines and labels, email, phone numbers, profile links and
    common or labeled addresses. The report lists what matched. This is pattern matching, not
    anonymisation, and the Privacy section says so.
@@ -27,7 +29,8 @@ coral is a problem, and every state also carries an icon so colour is never the 
    carry a number, how many open with a strong verb, word count, words per bullet, and which skills
    from the posting and the role benchmark appear in the text. All of that is counted in code, so the
    same CV always produces the same numbers.
-3. **Asks the model for the parts that need judgement.** One Gemini call, with a JSON response schema,
+3. **Asks the model for the parts that need judgement.** Only after explicit opt-in and only through
+   an owner-confirmed paid API project, one Gemini call with a JSON response schema
    returns a two-sentence summary, strengths, gaps, and rewrites of specific lines. Every item carries
    a confidence and a one-line reason.
 4. **Checks the model before showing it.** Each suggested rewrite must quote a line that really exists
@@ -39,8 +42,8 @@ coral is a problem, and every state also carries an icon so colour is never the 
 
 ## Two requests, on purpose
 
-`POST /api/analyze` reads the file and spends one of the day's analyses. No model is involved, so it
-answers in about 300ms. The browser then scores the text itself with the same pure functions
+`POST /api/analyze` reads the file; there is no per-visitor daily analysis cap. No model is involved,
+so it answers in about 300ms. The browser then scores the text itself with the same pure functions
 (`lib/score.ts`), which is why the score appears almost immediately.
 
 `POST /api/explain` does the model call afterwards, on the redacted text.
@@ -98,23 +101,25 @@ URL was checked by HTTP request when the file was last reviewed; the app prints 
 
 ## Gemini quota, honestly
 
-CareerOS does not impose a per-visitor daily analysis limit. The written review uses the Gemini
-quota configured for the deployment, so Google can still throttle or refuse model requests when
-that quota is exhausted. The deterministic score, keyword analysis and course recommendations do
-not depend on Gemini and remain available.
+CareerOS does not impose a per-visitor daily analysis limit or request-count cap. Google's own
+project quota and billing controls still apply. The written review is disabled unless
+`GEMINI_PAID_SERVICE_CONFIRMED=true` is set after verifying that the API key belongs to a project with
+active billing. The deterministic score, keyword analysis and course recommendations remain
+available without Gemini.
 
 ## Privacy
 
-The CV is parsed in memory for one request. It is not written to a database, a bucket or a log, and
-the report lives only in the browser tab until it is closed. The extracted text and the job
-description are sent to Google's Gemini API under Google's terms; that is the only third party
-involved. No accounts, no email, no analytics.
+CareerOS does not deliberately persist CV files or reports. The app does not log CV text; hosting
+providers may process temporary request and security metadata. Text is sent to Google Gemini only
+after opt-in and only when the paid review is enabled. Google's paid-service terms allow limited
+prompt/response logs for safety and legal purposes, but not product improvement. See the site's
+[Privacy Policy](https://careeros-cv.vercel.app/privacy) and Google's [Gemini API terms](https://ai.google.dev/gemini-api/terms).
 
 ## Running it locally
 
 ```bash
 npm install
-cp .env.example .env.local     # then paste your key
+cp .env.example .env.local     # add a Gemini key only for a paid-billing project
 npm run dev                    # http://localhost:3000
 ```
 
@@ -122,7 +127,8 @@ Environment:
 
 | Variable | Purpose |
 | --- | --- |
-| `GEMINI_API_KEY` | Google AI Studio key. Without it the app refuses to analyse and says so on screen. |
+| `GEMINI_API_KEY` | Google AI Studio key for the selected project. |
+| `GEMINI_PAID_SERVICE_CONFIRMED=true` | Required to enable AI CV review. Set only after confirming active Cloud Billing on the Gemini API project. |
 | `GEMINI_MODEL` | Optional. Defaults to `gemini-flash-lite-latest`, falling back to `gemini-3.1-flash-lite` then `gemini-flash-latest`. Measured 2026-12-13 on this exact prompt: lite answered in 2.5s, full flash in 82s, which exceeds the 60s serverless limit. Pinned names get retired: `gemini-2.5-flash` already returns 404 "no longer available to new users". |
 | `GEMINI_MODE=stub` | Development only. Runs the pipeline with a locally generated, clearly badged STUB analysis so the UI can be built without a key. Never set this in production. |
 
@@ -165,7 +171,7 @@ The repo is set up for Vercel as a single project: the Next.js app and its API r
 no separate server.
 
 1. Vercel → **Add New… → Project → Import** `careeros-ai`.
-2. Add the environment variable `GEMINI_API_KEY` (Production, Preview and Development).
+2. Add `GEMINI_API_KEY` for the Gemini project. Set `GEMINI_PAID_SERVICE_CONFIRMED=true` only if its billing status is actually active; otherwise leave AI review paused.
 3. Deploy. Every push to `main` redeploys from then on.
 
 `/api/health` reports whether a key is configured, how many roles and courses are loaded, and when
@@ -173,10 +179,11 @@ they were reviewed, which is the quickest way to check a deployment.
 
 ## Not built yet
 
-An Academic CV mode and any cross-user comparison are not built. The sample report uses fictional
-data and makes no model request. Reports can be downloaded as PDF or Markdown, and the written review
-can be requested in Arabic. The report also shows the CV's physical lines, so a sentence that the PDF
-wrapped across two lines appears on two lines.
+An Academic CV mode, multi-role comparison, report history, automatic CV rewrite, OCR, ATS templates,
+and public role benchmark pages are not built yet. The sample CV is fictional and is translated for
+Arabic. Reports can be downloaded as PDF or Markdown, and the written review can be requested in
+Arabic. The report also shows the CV's physical lines, so a sentence that the PDF wrapped across two
+lines appears on two lines.
 
 ## Limits worth repeating
 
@@ -186,16 +193,18 @@ wrapped across two lines appears on two lines.
 - Keyword matching is literal. "Built pipelines in Airflow" and a posting asking for "orchestration"
   is a match a human sees and a keyword pass may not.
 - ATS behaviour differs by vendor. This scores properties most parsers share.
-- The AI writes the qualitative review on a free tier, so it can be rate-limited by Google at busy
-  times; the app surfaces that as a plain message rather than an empty report.
+- The AI review requires an owner-confirmed paid Gemini project and can still be unavailable if
+  Google rejects a request or the configured project has no usable quota. The local score remains.
 
 ## Structure
 
 ```
 app/
-  page.tsx              landing, tool, how it works, scoring, limits, privacy
-  api/analyze/route.ts  parse the file and spend one analysis (no model)
-  api/explain/route.ts  redact, then ask Gemini for the written review
+  page.tsx              English landing page and tool
+  ar/                   Arabic landing page, policy, and translated guides
+  [slug]/page.tsx       English guide articles
+  api/analyze/route.ts  validate and parse the file (no model)
+  api/explain/route.ts  require opt-in, redact, then ask Gemini for the review
   api/health/route.ts   configuration and data freshness
 components/
   Tool.tsx              upload, validation, the three loading steps, orchestration

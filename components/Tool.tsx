@@ -9,21 +9,17 @@ import { ROLES } from "@/lib/benchmark";
 import { COURSES } from "@/lib/courses";
 import type { AIExplanation, ApiError } from "@/lib/types";
 import { SHELL, type Locale } from "@/lib/i18n";
+import { localizedRoleTitle } from "@/lib/i18n/roles";
 
 const SampleReport = dynamic(() => import("./SampleReport"), { ssr: false });
 
 const MIN_JOB_WORDS = 25;
-const MAX_BYTES = 5 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 
 type StageId = "read" | "count" | "review" | "prepare";
 type StageState = "pending" | "active" | "done";
 
-const STAGE_LABELS: { id: StageId; label: string }[] = [
-  { id: "read", label: "Reading your CV" },
-  { id: "count", label: "Counting what a parser sees" },
-  { id: "review", label: "Reviewing with AI" },
-  { id: "prepare", label: "Preparing your report" },
-];
+const STAGE_IDS: StageId[] = ["read", "count", "review", "prepare"];
 
 interface ParsedMeta {
   fileName: string;
@@ -160,6 +156,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
   const [state, dispatch] = useReducer(reducer, initial);
   const [reserve, setReserve] = useState<number | null>(null);
   const [showSample, setShowSample] = useState(false);
+  const [consent, setConsent] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const jobRef = useRef<HTMLTextAreaElement>(null);
@@ -195,6 +192,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
 
   const acceptFile = useCallback((candidate: File | null | undefined) => {
     if (!candidate) return;
+    setConsent(false);
     const name = candidate.name.toLowerCase();
     const ok = name.endsWith(".pdf") || name.endsWith(".docx") || name.endsWith(".txt") || name.endsWith(".md");
     if (!ok) {
@@ -287,6 +285,12 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
     });
     requestAnimationFrame(() => reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }));
 
+    if (!consent) {
+      dispatch({ type: "ai-unavailable", message: t.reviewSkipped });
+      dispatch({ type: "success" });
+      return;
+    }
+
     try {
       const response = await fetch("/api/explain", {
         method: "POST",
@@ -298,6 +302,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
           jobDescription: state.jobDescription.trim(),
           roleId: state.role || null,
           outputLanguage: locale,
+          consentToGemini: true,
         }),
       });
 
@@ -306,8 +311,8 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
         if (requestRef.current !== requestId) return;
         dispatch({
           type: "ai-unavailable",
-          message: locale === "ar"
-            ? t.errors.reviewUnavailable
+            message: locale === "ar"
+            ? (payload as ApiError | null)?.error?.code === "ai_provider_not_ready" ? t.reviewPaused : t.errors.reviewUnavailable
             : (payload as ApiError | null)?.error?.message ?? t.errors.reviewUnavailable,
         });
         dispatch({ type: "success" });
@@ -401,6 +406,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
     abortRef.current?.abort();
     abortRef.current = null;
     dispatch({ type: "reset" });
+    setConsent(false);
     if (inputRef.current) inputRef.current.value = "";
     requestAnimationFrame(() => {
       document.getElementById("tool")?.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -524,7 +530,7 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
                 >
                   <option value="">{t.detectRole}</option>
                   {ROLES.map((item) => (
-                    <option key={item.id} value={item.id}>{item.title}</option>
+                    <option key={item.id} value={item.id}>{localizedRoleTitle(item.id, item.title, locale)}</option>
                   ))}
                 </select>
               </div>
@@ -554,6 +560,11 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
           <div className="tool-card submit-card">
             <h3>{t.submitCardTitle}</h3>
             <p className="small muted">{t.submitCardBody}</p>
+            <p className="small disclaimer">{t.disclaimer}</p>
+            <label className="consent-row">
+              <input type="checkbox" checked={consent} onChange={(event) => setConsent(event.target.checked)} />
+              <span>{t.consentLabel} <a href={locale === "ar" ? "/ar/privacy" : "/privacy"}>{t.consentLink}</a></span>
+            </label>
             <div className="tool-foot">
             <button type="submit" className="btn btn-primary" disabled={busy}>
               {busy ? t.analysing : t.analyse}
@@ -590,12 +601,12 @@ export default function Tool({ locale = "en" }: { locale?: Locale }) {
             {t.stageTitle}
           </h2>
           <ol className="stage-list">
-            {STAGE_LABELS.map((stage) => (
-              <li key={stage.id} className={`stage is-${state.stages[stage.id]}`}>
+            {STAGE_IDS.map((id) => (
+              <li key={id} className={`stage is-${state.stages[id]}`}>
                 <span className="stage-dot" aria-hidden="true" />
-                <span>{t.stages[stage.id]}</span>
+                <span>{t.stages[id]}</span>
                 <span className="sr-only">
-                  {t.stageStates[state.stages[stage.id]]}
+                  {t.stageStates[state.stages[id]]}
                 </span>
               </li>
             ))}

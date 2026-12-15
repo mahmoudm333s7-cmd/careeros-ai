@@ -20,10 +20,58 @@ export interface ParsedDocument {
   warnings: string[];
 }
 
-export const MAX_FILE_BYTES = 5 * 1024 * 1024;
+export const MAX_FILE_BYTES = 4 * 1024 * 1024;
 export const MAX_CHARS = 200_000;
+const MAX_DOCX_EXPANDED_BYTES = 25 * 1024 * 1024;
+const MAX_DOCX_ENTRIES = 200;
 /** Below this many non-space characters there is no CV to analyse. */
 const MIN_USEFUL_CHARS = 140;
+
+function validateDocxArchive(bytes: Uint8Array): void {
+  const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+  const minimumEocd = Math.max(0, bytes.length - 65_557);
+  let eocd = -1;
+  for (let offset = bytes.length - 22; offset >= minimumEocd; offset -= 1) {
+    if (view.getUint32(offset, true) === 0x06054b50) { eocd = offset; break; }
+  }
+  if (eocd < 0) throw new ParseError("corrupt", "That DOCX archive is incomplete or damaged.");
+  const entryCount = view.getUint16(eocd + 10, true);
+  const directorySize = view.getUint32(eocd + 12, true);
+  let cursor = view.getUint32(eocd + 16, true);
+  const directoryEnd = cursor + directorySize;
+  if (entryCount > MAX_DOCX_ENTRIES || directoryEnd > eocd || directoryEnd > bytes.length) {
+    throw new ParseError("corrupt", "That DOCX archive has an invalid or unusually large directory.");
+  }
+  let expandedBytes = 0;
+  let hasDocument = false;
+  let hasContentTypes = false;
+  for (let index = 0; index < entryCount; index += 1) {
+    if (cursor + 46 > directoryEnd || view.getUint32(cursor, true) !== 0x02014b50) {
+      throw new ParseError("corrupt", "That DOCX archive has an invalid directory entry.");
+    }
+    const compressedSize = view.getUint32(cursor + 20, true);
+    const expandedSize = view.getUint32(cursor + 24, true);
+    const nameLength = view.getUint16(cursor + 28, true);
+    const extraLength = view.getUint16(cursor + 30, true);
+    const commentLength = view.getUint16(cursor + 32, true);
+    const next = cursor + 46 + nameLength + extraLength + commentLength;
+    if (next > directoryEnd || expandedSize === 0xffffffff || compressedSize === 0xffffffff) {
+      throw new ParseError("corrupt", "That DOCX archive uses unsupported or invalid ZIP metadata.");
+    }
+    expandedBytes += expandedSize;
+    if (expandedBytes > MAX_DOCX_EXPANDED_BYTES) {
+      throw new ParseError("too_large", "The DOCX expands beyond the safe processing size. Re-save it with images removed or export a text PDF.");
+    }
+    const nameBytes = bytes.subarray(cursor + 46, cursor + 46 + nameLength);
+    const name = new TextDecoder().decode(nameBytes);
+    if (name === "word/document.xml") hasDocument = true;
+    if (name === "[Content_Types].xml") hasContentTypes = true;
+    cursor = next;
+  }
+  if (!hasDocument || !hasContentTypes) {
+    throw new ParseError("corrupt", "This ZIP file is not a valid Word DOCX document.");
+  }
+}
 
 const MIME_BY_KIND: Record<FileKind, string[]> = {
   pdf: ["application/pdf"],
@@ -81,7 +129,27 @@ export async function parseCV(input: ParseInput): Promise<ParsedDocument> {
     throw new ParseError("empty", "That file is empty (0 bytes).");
   }
   if (input.buffer.byteLength > MAX_FILE_BYTES) {
-    throw new ParseError("too_large", "That file is larger than 5 MB. Export a text-based PDF and try again.");
+    throw new ParseError("too_large", "That file is larger than 4 MB. Export a smaller text-based PDF and try again.");
+  }
+
+  const bytes = new Uint8Array(input.buffer);
+  const startsWith = (...signature: number[]) => signature.every((byte, index) => bytes[index] === byte);
+  const hasPdfHeader = bytes.subarray(0, Math.min(bytes.length, 1024)).some((_, index, prefix) =>
+    index + 5 <= prefix.length && prefix[index] === 0x25 && prefix[index + 1] === 0x50 &&
+    prefix[index + 2] === 0x44 && prefix[index + 3] === 0x46 && prefix[index + 4] === 0x2d,
+  );
+  if (kind === "pdf" && !hasPdfHeader) {
+    throw new ParseError("corrupt", "The file does not contain a valid PDF header. Re-export it as PDF and try again.");
+  }
+  if (kind === "docx" && !(startsWith(0x50, 0x4b, 0x03, 0x04) || startsWith(0x50, 0x4b, 0x05, 0x06) || startsWith(0x50, 0x4b, 0x07, 0x08))) {
+    throw new ParseError("corrupt", "The file does not look like a DOCX archive. Re-save it as DOCX and try again.");
+  }
+  if (kind === "docx") validateDocxArchive(bytes);
+  if (kind === "txt") {
+    const controlBytes = bytes.filter((byte) => (byte < 0x20 && ![0x09, 0x0a, 0x0c, 0x0d].includes(byte)) || byte === 0x7f).length;
+    if (controlBytes / Math.max(bytes.length, 1) > 0.01 || bytes.includes(0)) {
+      throw new ParseError("corrupt", "That file contains binary data, not plain text. Upload the original PDF or DOCX instead.");
+    }
   }
 
   const warnings: string[] = [];

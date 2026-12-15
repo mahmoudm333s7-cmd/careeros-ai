@@ -50,7 +50,9 @@ type PageStrings = {
     notFixTitle: string;
     notFix: string[];
     closing: (courses: number) => string;
+    policyLink: string;
   };
+  faq: { question: string; answer: string }[];
   footer: { built: string; source: string };
   storyVisual: { cards: [string, string, string]; countRows: string[]; countNote: string; rewriteNote: string; sectionTag: string };
   sample: {
@@ -120,7 +122,7 @@ export const PAGE: Record<Locale, PageStrings> = {
         "Know today's postings: the benchmark is curated, not a live crawl. A niche role falls back to the closest one, and the report says so.",
         "Read meaning in synonyms perfectly. \"Built pipelines in Airflow\" and a posting asking for \"orchestration\" is a match a human sees faster than the keyword pass.",
         "Predict a specific vendor's ATS. It scores the properties most parsers share.",
-        "Guarantee the AI review: it runs on a free tier and can be rate-limited by Google. Your score never depends on it.",
+        "Guarantee the AI review: it may be unavailable when the owner has not enabled a paid Gemini project or when Google rejects a request. Your score never depends on it.",
       ],
     },
     privacy: {
@@ -128,21 +130,28 @@ export const PAGE: Record<Locale, PageStrings> = {
       flow: ["Your browser", "This server", "Google Gemini", "Report in your tab"],
       doTitle: "What we do",
       doPoints: () => [
-        "Your CV is read in memory for one request. It is not written to a database, a bucket or a log.",
+        "CareerOS does not deliberately save uploaded CVs or reports in a database or file store. The app does not log CV text; hosting providers may process temporary technical request data.",
         "Before text is sent to Google, best-effort patterns remove recognizable name lines, email, phone numbers, profile links and labeled or common street addresses. The report lists what matched; this is not anonymisation.",
         "The report lives in this browser tab. Close it and the report is gone.",
         "No account, no email capture, no analytics, no tracking pixels.",
       ],
       notFixTitle: "What that does not fix",
       notFix: [
-        "The rest of your CV text is still sent to Google Gemini. On the free tier, Google's terms allow submitted content to be used to improve its products, and human reviewers may read it. Those terms also say not to submit personal data, and a CV is personal data.",
+        "If you opt in and the paid AI review is enabled, the remaining CV text is sent to Google Gemini. Google's paid-service terms allow limited prompt and response logs for safety and legal purposes, but not product improvement. The unpaid API route is disabled for CV review.",
         "Redaction lowers the risk; it does not remove it. A unique employer, university, project or publication can still identify you.",
-        "Google requires the paid service for users in the EEA, the UK and Switzerland. This deployment runs on the free tier, so treat it accordingly.",
+        "A CV can contain sensitive personal information. Do not upload one unless you accept the processing described here and can lawfully share it.",
         "Do not upload a CV you are not willing to send to a third-party model.",
       ],
       closing: (courses) =>
         `${courses} courses in the recommendations, each with a real provider link, checked when the list was last reviewed.`,
+      policyLink: "Read the full privacy policy",
     },
+    faq: [
+      { question: "Does CareerOS save my CV?", answer: "CareerOS does not intentionally save uploaded CV files or reports in a database. The file is processed for the request and the report stays in your browser tab. Hosting providers may process temporary request and security metadata; the AI provider may retain limited content for safety checks under its terms." },
+      { question: "Does CareerOS predict a specific ATS decision?", answer: "No. It checks common parsing and CV-writing signals. It cannot reproduce a specific employer's ATS or guarantee that a recruiter will shortlist you." },
+      { question: "Which files can I upload?", answer: "Text-based PDF, DOCX, TXT, and Markdown files up to 4 MB. Scanned PDFs without selectable text are not supported." },
+      { question: "Is CareerOS free?", answer: "The local score and report are available without an account or charge. The optional AI-written review depends on the site's Gemini configuration and may be unavailable." },
+    ],
     footer: { built: "Built by Mahmoud Khalaf-Allah", source: "Source code" },
     storyVisual: {
       cards: ["Read · sample CV", "Count · same sample CV", "Judge · one weak line"],
@@ -214,7 +223,7 @@ export const PAGE: Record<Locale, PageStrings> = {
         "أن نعرف إعلانات اليوم: النموذج مُنتقى يدويًا وليس زحفًا حيًّا. والوظيفة المتخصصة ترجع إلى أقرب نموذج، والتقرير يقول ذلك.",
         "أن نقرأ المعنى في المترادفات بدقة تامة. «بنيت خطوط أنابيب في Airflow» وإعلان يطلب «orchestration» تطابق يراه إنسان أسرع من مرور الكلمات المفتاحية.",
         "أن نتوقع نظام ATS لمزوّد بعينه. نحن نقيّم الخصائص التي تشترك فيها معظم أنظمة التحليل.",
-        "أن نضمن التحليل بالذكاء الاصطناعي: يعمل على طبقة مجانية وقد يحدّ Google من معدّله. ودرجتك لا تعتمد عليه أبدًا.",
+        "أن نضمن مراجعة الذكاء الاصطناعي: قد لا تتاح إذا لم يفعّل المالك مشروع Gemini مدفوعًا أو رفضت Google الطلب. ودرجتك لا تعتمد عليها أبدًا.",
       ],
     },
     privacy: {
@@ -222,21 +231,28 @@ export const PAGE: Record<Locale, PageStrings> = {
       flow: ["متصفحك", "هذا الخادم", "Google Gemini", "التقرير في تبويبك"],
       doTitle: "ما نفعله",
       doPoints: () => [
-        "تُقرأ سيرتك في الذاكرة لطلب واحد. لا تُكتب في قاعدة بيانات ولا في مخزن ولا في سجل.",
+        "لا يحفظ CareerOS ملفات السير أو التقارير عمدًا في قاعدة بيانات أو مخزن ملفات. ولا يسجل التطبيق نص السيرة؛ لكن قد يعالج مزود الاستضافة بيانات تقنية مؤقتة عن الطلب.",
         "قبل إرسال النص إلى Google، تحاول أنماط الإخفاء حذف أسطر الاسم والبريد وأرقام الهاتف وروابط الملف الشخصي والعناوين المعرّفة أو الشائعة. يعرض التقرير ما طابقته الأنماط، لكن ذلك لا يجعل النص مجهول الهوية.",
         "التقرير يعيش في هذا التبويب. أغلقه فيختفي التقرير.",
         "بلا حساب، وبلا جمع بريد، وبلا تحليلات، وبلا بكسلات تتبع.",
       ],
       notFixTitle: "ما لا يصلحه ذلك",
       notFix: [
-        "بقية نص سيرتك تُرسل إلى Google Gemini. وعلى الطبقة المجانية تسمح شروط Google باستخدام المحتوى المرسل لتحسين منتجاتها، وقد يقرأه مراجعون بشريون. وتنص الشروط أيضًا على عدم إرسال بيانات شخصية، والسيرة بيانات شخصية.",
+        "إذا وافقت وكانت المراجعة المدفوعة مفعلة، يُرسل باقي نص السيرة إلى Google Gemini. تسمح شروط Google المدفوعة بسجلات محدودة للطلبات والردود لأغراض السلامة والقانون، لكنها لا تسمح باستخدامها لتحسين المنتجات. مسار API المجاني متوقف عن مراجعة السير.",
         "الإخفاء يقلل الخطر ولا يزيله. صاحب عمل أو جامعة أو مشروع أو منشور فريد قد يعرّفك.",
-        "تشترط Google الخدمة المدفوعة للمستخدمين في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا. هذا النشر يعمل على الطبقة المجانية، فتعامل معه على هذا الأساس.",
+        "قد تحتوي السيرة على بيانات شخصية حساسة. لا ترفعها إلا إذا كنت تقبل المعالجة الموضحة هنا ويحق لك مشاركتها.",
         "لا ترفع سيرة لا ترغب في إرسالها إلى نموذج خارجي.",
       ],
       closing: (courses) =>
         `${courses} دورة في التوصيات، لكل منها رابط مزوّد حقيقي، روجعت عند آخر تحديث للقائمة.`,
+      policyLink: "اقرأ سياسة الخصوصية كاملة",
     },
+    faq: [
+      { question: "هل يحفظ CareerOS سيرتي الذاتية؟", answer: "لا يحفظ CareerOS ملفات السير أو التقارير عمدًا في قاعدة بيانات. يُعالج الملف للطلب، ويبقى التقرير في تبويب المتصفح. قد يعالج مزود الاستضافة بيانات تقنية مؤقتة للطلبات والأمان، وقد يحتفظ مزود الذكاء الاصطناعي بمحتوى محدود لفحوصات السلامة وفق شروطه." },
+      { question: "هل يتوقع CareerOS قرار نظام ATS بعينه؟", answer: "لا. يفحص إشارات شائعة في قراءة السير وكتابتها، لكنه لا يحاكي نظام جهة توظيف بعينها ولا يضمن اختيار مسؤول التوظيف لك." },
+      { question: "ما أنواع الملفات المدعومة؟", answer: "ملفات PDF نصية وDOCX وTXT وMarkdown بحجم لا يتجاوز 4 ميجابايت. لا يدعم ملفات PDF الممسوحة ضوئيًا التي لا تحتوي نصًا قابلًا للتحديد." },
+      { question: "هل استخدام CareerOS مجاني؟", answer: "الدرجة المحلية والتقرير متاحان بلا حساب أو رسوم. أما المراجعة الاختيارية المكتوبة بالذكاء الاصطناعي فتعتمد على إعداد Gemini في الموقع وقد لا تتوفر." },
+    ],
     footer: { built: "بُني بواسطة محمود خلف الله", source: "الكود المصدري" },
     storyVisual: {
       cards: ["يقرأ · سيرة عيّنة", "يحسب · السيرة نفسها", "يحكم · سطر ضعيف واحد"],

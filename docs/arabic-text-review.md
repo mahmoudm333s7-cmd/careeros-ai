@@ -46,7 +46,7 @@ Not in this sheet yet: the course category labels, and the words the model write
 | cvLabel | Your CV | سيرتك الذاتية |
 | cvHint | PDF, DOCX or TXT | PDF أو DOCX أو TXT |
 | chooseFile | Drop your CV here, or choose a file | أفلت سيرتك هنا، أو اختر ملفًا |
-| fileHint | PDF, DOCX or TXT, up to 5 MB | PDF أو DOCX أو TXT، حتى 5 ميجابايت |
+| fileHint | PDF, DOCX, TXT or Markdown, up to 4 MB | PDF أو DOCX أو TXT أو Markdown، حتى 4 ميجابايت |
 | replace | Replace | استبدل |
 | remove | Remove | أزل |
 | jobTitle | Job title | المسمى الوظيفي |
@@ -66,14 +66,14 @@ Not in this sheet yet: the course category labels, and the words the model write
 | beforeUpload | Before you upload | قبل أن ترفع |
 | privacyPoints0 | Your CV is read in memory for this request and not stored. | تُقرأ سيرتك في الذاكرة لهذا الطلب ولا تُخزَّن. |
 | privacyPoints1 | Best-effort patterns remove recognizable name lines, email, phone numbers, profile links and addresses before AI review. | تحاول أنماط الإخفاء حذف أسطر الاسم والبريد وأرقام الهاتف وروابط الملف الشخصي والعناوين التي يمكن التعرّف عليها قبل مراجعة الذكاء الاصطناعي. |
-| privacyPoints2 | The rest is sent to Google Gemini on the free tier. | يُرسل الباقي إلى Google Gemini على الطبقة المجانية. |
+| privacyPoints2 | The AI review uses an owner-confirmed paid Gemini API project only. | لا تتاح المراجعة إلا عبر مشروع Gemini API مدفوع ومؤكد من مالك الموقع. |
 | privacyPoints3 | Do not upload anything you are not comfortable sending to a third-party AI provider. | لا ترفع ما لا ترتاح لإرساله إلى مزوّد ذكاء اصطناعي خارجي. |
 | readPrivacy | Read privacy details | اقرأ تفاصيل الخصوصية |
 | stageTitle | Analysing your CV | جارٍ تحليل سيرتك |
 | stagesread | Reading your CV | قراءة سيرتك الذاتية |
-| stagescount | Counting what a parser sees | حساب ما يراه ATS |
-| stagesreview | Reviewing with AI | التحليل بالذكاء الاصطناعي |
-| stagesprepare | Preparing your report | إعداد تقريرك |
+| stagescount | Comparing with job description | مقارنة السيرة بوصف الوظيفة |
+| stagesreview | Finding missing keywords | العثور على الكلمات المفتاحية الناقصة |
+| stagesprepare | Preparing recommendations | إعداد التوصيات |
 | stageStatesdone | finished | انتهى |
 | stageStatesactive | in progress | جارٍ |
 | stageStatespending | waiting | في الانتظار |
@@ -82,10 +82,10 @@ Not in this sheet yet: the course category labels, and the words the model write
 | stopped | Stopped waiting. If the AI request had started, it may still use Gemini quota. | أوقفت الانتظار. إذا بدأ طلب Gemini فقد يستهلك من حصته رغم إغلاق الاتصال. |
 | errorsfileType | That file type is not supported. | نوع هذا الملف غير مدعوم. |
 | errorsfileTypeHint | Upload a PDF, DOCX or TXT file. | ارفع ملف PDF أو DOCX أو TXT. |
-| errorsfileBig | File is over 5 MB. | حجم الملف يتجاوز 5 ميجابايت. |
+| errorsfileBig | File is over 4 MB. | حجم الملف يتجاوز 4 ميجابايت. |
 | errorsfileBigHint | Export a smaller PDF and try again. | صدّر ملف PDF أصغر وحاول مرة أخرى. |
 | errorsnoFile | Choose a CV file first. | اختر ملف سيرتك أولًا. |
-| errorsnoFileHint | PDF, DOCX or TXT, up to 5 MB. | PDF أو DOCX أو TXT، حتى 5 ميجابايت. |
+| errorsnoFileHint | PDF, DOCX, TXT or Markdown, up to 4 MB. | PDF أو DOCX أو TXT أو Markdown، حتى 4 ميجابايت. |
 | errorsjobShort | The job description is too short to compare against. | وصف الوظيفة أقصر من أن يُقارن به. |
 | errorsjobShortHint | (function) | (function) |
 | errorsunreachable | We could not reach the server. | لم نتمكن من الوصول إلى الخادم. |
@@ -245,7 +245,7 @@ Not in this sheet yet: the course category labels, and the words the model write
 | limitscannot1 | Know today's postings: the benchmark is curated, not a live crawl. A niche role falls back to the closest one, and the report says so. | أن نعرف إعلانات اليوم: النموذج مُنتقى يدويًا وليس زحفًا حيًّا. والوظيفة المتخصصة ترجع إلى أقرب نموذج، والتقرير يقول ذلك. |
 | limitscannot2 | Read meaning in synonyms perfectly. "Built pipelines in Airflow" and a posting asking for "orchestration" is a match a human sees faster than the keyword pass. | أن نقرأ المعنى في المترادفات بدقة تامة. «بنيت خطوط أنابيب في Airflow» وإعلان يطلب «orchestration» تطابق يراه إنسان أسرع من مرور الكلمات المفتاحية. |
 | limitscannot3 | Predict a specific vendor's ATS. It scores the properties most parsers share. | أن نتوقع نظام ATS لمزوّد بعينه. نحن نقيّم الخصائص التي تشترك فيها معظم أنظمة التحليل. |
-| limitscannot4 | Guarantee the AI review: it runs on a free tier and can be rate-limited by Google. Your score never depends on it. | أن نضمن التحليل بالذكاء الاصطناعي: يعمل على طبقة مجانية وقد يحدّ Google من معدّله. ودرجتك لا تعتمد عليه أبدًا. |
+| limitscannot4 | Guarantee the AI review: it may be unavailable if a paid project is not enabled or Google rejects a request. Your score never depends on it. | أن نضمن مراجعة الذكاء الاصطناعي: قد لا تتاح إن لم يُفعّل مشروع مدفوع أو رفضت Google الطلب. ودرجتك لا تعتمد عليها أبدًا. |
 | privacytitle | Privacy | الخصوصية |
 | privacyflow0 | Your browser | متصفحك |
 | privacyflow1 | This server | هذا الخادم |
@@ -254,9 +254,9 @@ Not in this sheet yet: the course category labels, and the words the model write
 | privacydoTitle | What we do | ما نفعله |
 | privacydoPoints | (function) | (function) |
 | privacynotFixTitle | What that does not fix | ما لا يصلحه ذلك |
-| privacynotFix0 | The rest of your CV text is still sent to Google Gemini. On the free tier, Google's terms allow submitted content to be used to improve its products, and human reviewers may read it. Those terms also say not to submit personal data, and a CV is personal data. | بقية نص سيرتك تُرسل إلى Google Gemini. وعلى الطبقة المجانية تسمح شروط Google باستخدام المحتوى المرسل لتحسين منتجاتها، وقد يقرأه مراجعون بشريون. وتنص الشروط أيضًا على عدم إرسال بيانات شخصية، والسيرة بيانات شخصية. |
+| privacynotFix0 | With opt-in and paid review enabled, the remaining CV text is sent to Gemini. Paid terms allow limited safety and legal logs but not product improvement. | إذا وافقت وكانت المراجعة المدفوعة مفعلة، يُرسل باقي نص السيرة إلى Gemini. تسمح الشروط المدفوعة بسجلات محدودة للسلامة والقانون، لا لتحسين المنتجات. |
 | privacynotFix1 | Redaction lowers the risk; it does not remove it. A unique employer, university, project or publication can still identify you. | الإخفاء يقلل الخطر ولا يزيله. صاحب عمل أو جامعة أو مشروع أو منشور فريد قد يعرّفك. |
-| privacynotFix2 | Google requires the paid service for users in the EEA, the UK and Switzerland. This deployment runs on the free tier, so treat it accordingly. | تشترط Google الخدمة المدفوعة للمستخدمين في المنطقة الاقتصادية الأوروبية والمملكة المتحدة وسويسرا. هذا النشر يعمل على الطبقة المجانية، فتعامل معه على هذا الأساس. |
+| privacynotFix2 | Redaction is not anonymisation, and providers may process technical metadata under their policies. | الإخفاء لا يضمن عدم التعرّف على الهوية، وقد يعالج المزوّدون بيانات تقنية وفق سياساتهم. |
 | privacynotFix3 | Do not upload a CV you are not willing to send to a third-party model. | لا ترفع سيرة لا ترغب في إرسالها إلى نموذج خارجي. |
 | privacyclosing | (function) | (function) |
 | footerbuilt | Built by Mahmoud Khalaf-Allah | بُني بواسطة محمود خلف الله |

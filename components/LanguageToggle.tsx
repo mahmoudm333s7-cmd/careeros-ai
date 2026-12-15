@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { useTransition } from "react";
 import { LOCALE_COOKIE, direction, type Locale } from "@/lib/i18n";
 
@@ -11,6 +12,7 @@ import { LOCALE_COOKIE, direction, type Locale } from "@/lib/i18n";
  */
 export default function LanguageToggle({ locale }: { locale: Locale }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [pending, startTransition] = useTransition();
   const next: Locale = locale === "ar" ? "en" : "ar";
 
@@ -24,7 +26,10 @@ export default function LanguageToggle({ locale }: { locale: Locale }) {
     }
     document.documentElement.lang = next;
     document.documentElement.dir = direction(next);
-    startTransition(() => router.refresh());
+    const path = pathname === "/privacy" || pathname === "/ar/privacy"
+      ? (next === "ar" ? "/ar/privacy" : "/privacy")
+      : next === "ar" ? "/ar" : "/";
+    startTransition(() => router.push(path));
   }
 
   const visible = next === "ar" ? "عربي" : "EN";

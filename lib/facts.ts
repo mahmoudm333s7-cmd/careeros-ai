@@ -31,10 +31,10 @@ export const SECTION_LABELS: Record<SectionKey, string> = {
 };
 
 const SECTION_PATTERNS: Record<SectionKey, RegExp> = {
-  summary: /^(professional\s+)?(summary|profile|objective|about( me)?|personal statement|career objective)\b/i,
-  experience: /^(work|professional|employment|relevant|research|industry)?\s*(experience|history|background)\b/i,
-  education: /^(education|academic background|academics|qualifications|education & training)\b/i,
-  skills: /^(technical\s+)?(skills|competencies|expertise|technologies|tech stack|tools|core competencies|technical proficiencies)\b/i,
+  summary: /^(professional\s+)?(summary|profile|objective|about( me)?|personal statement|career objective|الملخص|نبذة مهنية|الهدف المهني)(?=$|[^A-Za-z0-9])/i,
+  experience: /^(work|professional|employment|relevant|research|industry)?\s*(experience|history|background|الخبرة|الخبرات|التاريخ المهني)(?=$|[^A-Za-z0-9])/i,
+  education: /^(education|academic background|academics|qualifications|education & training|التعليم|المؤهلات)(?=$|[^A-Za-z0-9])/i,
+  skills: /^(technical\s+)?(skills|competencies|expertise|technologies|tech stack|tools|core competencies|technical proficiencies|المهارات|الكفاءات)(?=$|[^A-Za-z0-9])/i,
   projects: /^(projects|personal projects|selected projects|portfolio|side projects)\b/i,
   certifications: /^(certifications?|licenses?|courses?|training|certificates?)\b/i,
   publications: /^(publications?|papers?|research output|conference papers?|preprints?|posters?)\b/i,

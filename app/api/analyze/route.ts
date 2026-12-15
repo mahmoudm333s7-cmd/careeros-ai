@@ -9,6 +9,15 @@ export const dynamic = "force-dynamic";
 
 const MIN_JOB_WORDS = 25;
 const MAX_JOB_CHARS = 12_000;
+const MAX_MULTIPART_BYTES = MAX_FILE_BYTES + MAX_JOB_CHARS + 256 * 1024;
+
+function isSameOrigin(request: NextRequest): boolean {
+  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try { return new URL(origin).origin === request.nextUrl.origin; }
+  catch { return false; }
+}
 
 function fail(code: string, message: string, status: number, hint?: string) {
   const body: ApiError = { ok: false, error: { code, message, ...(hint ? { hint } : {}) } };
@@ -21,6 +30,11 @@ function fail(code: string, message: string, status: number, hint?: string) {
  * score the text itself straight away.
  */
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return fail("cross_origin", "Cross-origin uploads are not accepted.", 403);
+  const declaredLength = Number(request.headers.get("content-length"));
+  if (Number.isFinite(declaredLength) && declaredLength > MAX_MULTIPART_BYTES) {
+    return fail("request_too_large", "The upload request is too large.", 413, "Keep the CV under 4 MB and the job description under 12,000 characters.");
+  }
   let form: FormData;
   try {
     form = await request.formData();
@@ -37,7 +51,7 @@ export async function POST(request: NextRequest) {
     return fail("no_file", "No CV file was attached.", 400, "Attach a PDF, DOCX or TXT file.");
   }
   if (file.size > MAX_FILE_BYTES) {
-    return fail("file_too_large", "File is over 5 MB.", 400, "Export a smaller PDF and try again.");
+    return fail("file_too_large", "File is over 4 MB.", 400, "Export a smaller PDF and try again.");
   }
 
   const jobTitle = typeof jobTitleRaw === "string" ? jobTitleRaw.trim().slice(0, 120) : "";

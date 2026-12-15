@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SAMPLE } from "@/lib/sample";
+import { SAMPLE, SAMPLE_AR } from "@/lib/sample";
 import { isBulletLine, stripBulletMarker } from "@/lib/text";
 import { PAGE } from "@/lib/i18n/page";
 import type { Locale } from "@/lib/i18n";
@@ -14,6 +14,7 @@ import type { Locale } from "@/lib/i18n";
  */
 export default function SamplePaper({ locale }: { locale: Locale }) {
   const t = PAGE[locale].sample;
+  const sample = locale === "ar" ? SAMPLE_AR : SAMPLE;
   const [revealed, setRevealed] = useState(false);
   const [found, setFound] = useState(false);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -50,13 +51,13 @@ export default function SamplePaper({ locale }: { locale: Locale }) {
     return () => window.clearTimeout(timer);
   }, [revealed]);
 
-  const lines = SAMPLE.cvText.split("\n");
-  const weak = new Map(SAMPLE.weakLines.map((line) => [line.text, line]));
+  const lines = sample.cvText.split("\n");
+  const weak = new Map(sample.weakLines.map((line) => [line.text, line]));
 
   return (
     <div className="hero-art" id="sample" ref={sheetRef}>
       <figure className="sample-figure">
-        <div className="paper sample-paper" dir="ltr">
+        <div className="paper sample-paper" dir={locale === "ar" ? "rtl" : "ltr"}>
           <div className="beam" aria-hidden="true" />
           <span className="paper-tag">{t.tag}</span>
           <div className="sample-body">
@@ -78,7 +79,9 @@ export default function SamplePaper({ locale }: { locale: Locale }) {
                 );
               }
 
-              const isHeading = /^[A-Z][A-Z\s]+$/.test(trimmed) && trimmed.length < 24;
+              const isHeading = locale === "ar"
+                ? ["الملخص المهني", "المهارات", "الخبرة العملية", "التعليم"].includes(trimmed)
+                : /^[A-Z][A-Z\s]+$/.test(trimmed) && trimmed.length < 24;
               const isTitle = index === 0;
               return (
                 <p key={index} className={`paper-line${isHeading ? " paper-h" : ""}${isTitle ? " paper-title" : ""}${index === 1 ? " paper-sub" : ""}`}>
@@ -89,7 +92,7 @@ export default function SamplePaper({ locale }: { locale: Locale }) {
           </div>
 
           <div className="chips hero-chips">
-            {SAMPLE.missingKeywords.map((term) => (
+            {sample.missingKeywords.map((term) => (
               <span className="chip chip-missing" key={term}>
                 {term}
               </span>
@@ -99,10 +102,10 @@ export default function SamplePaper({ locale }: { locale: Locale }) {
 
         <figcaption className="sample-caption">
           <span className={`sample-score num${found ? " is-found" : ""}`}>
-            {found ? t.found(SAMPLE.opportunities) : t.before}
+            {found ? t.found(sample.opportunities) : t.before}
           </span>
           <span className="sample-score-detail">
-            {t.detail(SAMPLE.score, SAMPLE.missingKeywords.length, SAMPLE.weakLines.length)}
+            {t.detail(sample.score, sample.missingKeywords.length, sample.weakLines.length)}
           </span>
           <span className="small muted">{t.caption}</span>
         </figcaption>

@@ -22,7 +22,7 @@ export function normaliseForMatch(input: string): string {
     .toLowerCase()
     .normalize("NFKD")
     .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9+#]+/g, " ")
+    .replace(/[^a-z0-9\u0600-\u06ff+#]+/g, " ")
     .replace(/\s+/g, " ")
     .trim();
 }
@@ -61,7 +61,7 @@ export function looksLikeHeading(line: string): boolean {
   if (!t || t.length > 48) return false;
   if (isBulletLine(t)) return false;
   if (/[.!?]$/.test(t)) return false;
-  const letters = t.replace(/[^A-Za-z]/g, "");
+  const letters = t.replace(/[^A-Za-z\u0600-\u06ff]/g, "");
   if (letters.length < 3) return false;
   return letters.length / t.length > 0.55;
 }
@@ -97,6 +97,7 @@ export const ACTION_VERBS = [
   "accelerated","cut","saved","grew","doubled","tripled","eliminated","standardised","standardized",
   "wrote","run","ran","made","took","gave","kept","set","reviewed","organised","organized",
   "translated","taught","supervised","scheduled","planned","produced","prepared","processed","handled",
+  "حللت","طورت","خفضت","أنشأت","بنيت","أتمت","صممت","قدمت","حسنت","سرعت","أدرت","قست",
 ];
 
 const ACTION_VERB_SET = new Set(ACTION_VERBS);

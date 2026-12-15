@@ -12,6 +12,14 @@ export const dynamic = "force-dynamic";
 const MAX_CV_CHARS = 200_000;
 const MAX_JOB_CHARS = 12_000;
 
+function isSameOrigin(request: NextRequest): boolean {
+  if (request.headers.get("sec-fetch-site") === "cross-site") return false;
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try { return new URL(origin).origin === request.nextUrl.origin; }
+  catch { return false; }
+}
+
 function fail(code: string, message: string, status: number, hint?: string) {
   const body: ApiError = { ok: false, error: { code, message, ...(hint ? { hint } : {}) } };
   return NextResponse.json(body, { status, headers: { "cache-control": "no-store" } });
@@ -29,12 +37,14 @@ function fail(code: string, message: string, status: number, hint?: string) {
  * never any CV text.
  */
 export async function POST(request: NextRequest) {
+  if (!isSameOrigin(request)) return fail("cross_origin", "Cross-origin AI requests are not accepted.", 403);
   let body: {
     cvText?: unknown;
     jobTitle?: unknown;
     jobDescription?: unknown;
     roleId?: unknown;
     outputLanguage?: unknown;
+    consentToGemini?: unknown;
   };
   try {
     body = (await request.json()) as typeof body;
@@ -56,9 +66,22 @@ export async function POST(request: NextRequest) {
   // The written review can be returned in Arabic without changing the
   // deterministic score or the CV's source language.
   const outputLanguage: OutputLanguage = body.outputLanguage === "ar" ? "ar" : "en";
+  if (body.consentToGemini !== true) {
+    return fail("consent_required", "Explicit consent is required before sending CV text to the AI provider.", 400);
+  }
 
   const apiKey = process.env.GEMINI_API_KEY?.trim() ?? "";
   const stubMode = process.env.GEMINI_MODE?.trim().toLowerCase() === "stub";
+
+  if (!stubMode && process.env.GEMINI_PAID_SERVICE_CONFIRMED !== "true") {
+    return fail(
+      "ai_provider_not_ready",
+      outputLanguage === "ar"
+        ? "مراجعة الذكاء الاصطناعي متوقفة حتى يضبط مالك الموقع مشروع Gemini API مدفوعًا. تظل الدرجة المحلية متاحة."
+        : "The AI review is paused until the site owner confirms an eligible paid Gemini API project. Your local score remains available.",
+      503,
+    );
+  }
 
   if (!apiKey) {
     return fail(
@@ -135,9 +158,7 @@ export async function POST(request: NextRequest) {
           error instanceof AIError
             ? error.message
             : "The written review failed. Your score is unaffected.";
-        if (!(error instanceof AIError)) {
-          console.error("explain failed", error instanceof Error ? error.message : error);
-        }
+        if (!(error instanceof AIError)) console.error("explain failed", error instanceof Error ? error.name : "Unknown error");
         send({ type: "ai_unavailable", message });
       } finally {
         send({ type: "done" });
