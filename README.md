@@ -102,9 +102,9 @@ URL was checked by HTTP request when the file was last reviewed; the app prints 
 ## Gemini quota, honestly
 
 CareerOS does not impose a per-visitor daily analysis limit or request-count cap. Google's own
-project quota and billing controls still apply. The written review is disabled unless
-`GEMINI_PAID_SERVICE_CONFIRMED=true` is set after verifying that the API key belongs to a project with
-active billing. The deterministic score, keyword analysis and course recommendations remain
+project quota still applies. The written review runs on the free Gemini tier, and that tier's terms
+allow submitted content to be used to improve Google's products, so the review is opt-in and the
+Privacy page says so. The deterministic score, keyword analysis and course recommendations remain
 available without Gemini.
 
 ## Privacy
@@ -128,7 +128,6 @@ Environment:
 | Variable | Purpose |
 | --- | --- |
 | `GEMINI_API_KEY` | Google AI Studio key for the selected project. |
-| `GEMINI_PAID_SERVICE_CONFIRMED=true` | Required to enable AI CV review. Set only after confirming active Cloud Billing on the Gemini API project. |
 | `GEMINI_MODEL` | Optional. Defaults to `gemini-flash-lite-latest`, falling back to `gemini-3.1-flash-lite` then `gemini-flash-latest`. Measured 2026-12-13 on this exact prompt: lite answered in 2.5s, full flash in 82s, which exceeds the 60s serverless limit. Pinned names get retired: `gemini-2.5-flash` already returns 404 "no longer available to new users". |
 | `GEMINI_MODE=stub` | Development only. Runs the pipeline with a locally generated, clearly badged STUB analysis so the UI can be built without a key. Never set this in production. |
 
@@ -171,7 +170,7 @@ The repo is set up for Vercel as a single project: the Next.js app and its API r
 no separate server.
 
 1. Vercel → **Add New… → Project → Import** `careeros-ai`.
-2. Add `GEMINI_API_KEY` for the Gemini project. Set `GEMINI_PAID_SERVICE_CONFIRMED=true` only if its billing status is actually active; otherwise leave AI review paused.
+2. Add `GEMINI_API_KEY` for the Gemini project. That is the only variable the AI review needs; it runs on the free tier.
 3. Deploy. Every push to `main` redeploys from then on.
 
 `/api/health` reports whether a key is configured, how many roles and courses are loaded, and when
